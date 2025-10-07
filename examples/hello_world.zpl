@@ -1,0 +1,10 @@
+^XA
+^FO50,50
+^FDHello World!^FS
+^FO50,100
+^FDZPL to PNG Converter^FS
+^FO50,150
+^GB200,100,5^FS
+^FO300,150
+^FDBox Demo^FS
+^XZ
