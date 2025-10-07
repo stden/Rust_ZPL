@@ -18,8 +18,11 @@ cargo build                          # Debug сборка
 cargo test                          # Запуск тестов
 cargo clippy -- -D warnings         # Линтер
 
-# Рендеринг ZPL
-cargo run -- -i examples/hello_world.zpl -o /tmp/out.png
+# Рендеринг ZPL (позиционные аргументы)
+cargo run -- examples/hello_world.zpl /tmp/out.png
+
+# С опциями размера
+cargo run -- examples/hello_world.zpl /tmp/out.png -w 800 -H 600
 
 # Сравнение с Labelary
 cargo build --release --bin compare_with_labelary
@@ -56,8 +59,14 @@ cargo test -- --show-output     # Emit captured stdout/stderr
 
 ## Running the CLI Locally
 ```bash
-cargo run -- --input examples/hello_world.zpl --output /tmp/hello.png
-cargo run -- -i examples/shipping_label.zpl -o /tmp/label.png --width 800 --height 600
+# Простой синтаксис (позиционные аргументы)
+cargo run -- examples/hello_world.zpl /tmp/hello.png
+
+# С параметрами размера
+cargo run -- examples/shipping_label.zpl /tmp/label.png -w 800 -H 600
+
+# Справка по всем опциям
+cargo run -- --help
 ```
 
 ## Сравнение с Labelary
