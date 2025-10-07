@@ -1,0 +1,281 @@
+# Rust_ZPL
+Конвертер ZPL (Zebra Printer Language) в PNG на языке Rust
+
+## Описание
+
+Это утилита командной строки для преобразования файлов ZPL (Zebra Printer Language) в изображения PNG. Поддерживает основные команды ZPL, включая рендеринг текста, графических примитивов и штрихкодов.
+
+## Руководство для контрибьюторов
+
+Новым участникам следует ознакомиться с [`AGENTS.md`](AGENTS.md) и [`CLAUDE.md`](CLAUDE.md) для понимания структуры репозитория, требований к стилю кода и рабочего процесса перед созданием pull request.
+
+## Возможности
+
+- Преобразование ZPL файлов в PNG изображения
+- Настраиваемые размеры выходного изображения
+- Поддержка 12+ команд ZPL:
+  - `^XA` / `^XZ` - Начало/конец метки
+  - `^FO` - Позиционирование поля (Field Origin)
+  - `^FD` / `^FS` - Данные поля и разделитель
+  - `^GB` - Графический прямоугольник
+  - `^BC` - Штрихкод Code128
+  - `^BQ` - QR код
+  - `^PW` / `^LL` - Ширина и длина печати
+  - `^LH` - Начало метки (Label Home)
+  - `^MM` - Режим печати
+  - `^CI` - Кодировка (UTF-8, CP1252, USA1)
+  - `^A` / `^CF` - Шрифты
+
+## Установка
+
+### Готовые бинарные файлы
+
+Скачайте последнюю версию для вашей платформы со страницы [Releases](https://github.com/stden/Rust_ZPL/releases):
+- `rust_zpl-linux-x86_64` - Linux исполняемый файл
+- `rust_zpl-windows-x86_64.exe` - Windows исполняемый файл
+
+### Сборка из исходников
+
+1. Установите Rust: https://rustup.rs/
+2. Клонируйте репозиторий:
+   ```bash
+   git clone https://github.com/stden/Rust_ZPL.git
+   cd Rust_ZPL
+   ```
+3. Соберите проект:
+   ```bash
+   cargo build --release
+   ```
+4. Исполняемый файл будет в `target/release/rust_zpl` (или `rust_zpl.exe` в Windows)
+
+## Использование
+
+```bash
+rust_zpl --input <ВХОДНОЙ_ФАЙЛ> --output <ВЫХОДНОЙ_ФАЙЛ> [ОПЦИИ]
+```
+
+### Опции
+
+- `-i, --input <INPUT>` - Путь к входному ZPL файлу (обязательно)
+- `-o, --output <OUTPUT>` - Путь к выходному PNG файлу (обязательно)
+- `-w, --width <WIDTH>` - Ширина изображения в пикселях (по умолчанию: 600)
+- `-H, --height <HEIGHT>` - Высота изображения в пикселях (по умолчанию: 400)
+- `-d, --dpi <DPI>` - DPI для рендеринга (по умолчанию: 203)
+- `-h, --help` - Показать справку
+- `-V, --version` - Показать версию
+
+### Примеры
+
+```bash
+# Конвертировать ZPL файл в PNG
+rust_zpl --input label.zpl --output label.png
+
+# Конвертировать с пользовательскими размерами
+rust_zpl --input label.zpl --output label.png --width 800 --height 600
+```
+
+### Пример ZPL файла
+
+Создайте файл `sample.zpl`:
+
+```zpl
+^XA
+^FO50,50
+^FDПривет, мир!^FS
+^FO50,100
+^FDZPL to PNG Конвертер^FS
+^FO50,150
+^GB200,100,5^FS
+^FO300,150
+^FDДемонстрация прямоугольника^FS
+^XZ
+```
+
+Затем конвертируйте:
+
+```bash
+rust_zpl --input sample.zpl --output sample.png
+```
+
+## Архитектура
+
+### Модульная структура
+
+```
+src/
+├── lib.rs              # Публичный API библиотеки
+├── main.rs             # CLI интерфейс
+└── zebrash/            # Модульная архитектура
+    ├── parser/         # Парсеры ZPL команд
+    │   ├── mod.rs
+    │   ├── tokenizer.rs
+    │   └── commands/   # 12 обработчиков команд
+    ├── drawers/        # Рендеринг PNG
+    │   ├── mod.rs
+    │   └── barcodes.rs # Рендеринг штрихкодов
+    ├── elements/       # Типы данных
+    │   ├── mod.rs
+    │   ├── font.rs
+    │   ├── field_*.rs
+    │   └── label_*.rs
+    └── printers/       # Состояние виртуального принтера
+        └── mod.rs
+```
+
+### Поддерживаемые штрихкоды
+
+- Code128 (режимы A, B, C, D, N, U)
+- Code39
+- QR коды
+- EAN13
+- Codabar
+- PDF417
+- DataMatrix
+
+## Сравнение с Labelary
+
+Инструмент `compare_with_labelary` автоматически сравнивает результаты рендеринга с эталонным Labelary API:
+
+```bash
+# Сборка инструмента сравнения
+cargo build --release --bin compare_with_labelary
+
+# Запуск сравнения всех 96 тестовых ZPL файлов
+./target/release/compare_with_labelary
+
+# Результаты:
+# - comparison/ours/      - наши PNG
+# - comparison/labelary/  - PNG от Labelary
+# - comparison/diff/      - визуализация различий (красным)
+```
+
+**Текущая точность (2025-10-07):**
+- ✅ 6/84 файлов - идеальное совпадение (≥99.9%)
+- ⚠️ 48/84 файлов - хорошее совпадение (95-99.9%)
+- ❌ 30/84 файлов - требуют доработки (<95%)
+- **Средний процент совпадения: 90.45%**
+
+Подробный отчёт: [docs/COMPARISON_REPORT.md](docs/COMPARISON_REPORT.md)
+
+## Тестирование
+
+Проект включает комплексные тесты:
+
+```bash
+# Запуск всех тестов
+cargo test
+
+# Тесты с подробным выводом
+cargo test -- --show-output
+
+# Только тесты парсера
+cargo test --lib parser
+
+# Только тесты drawer
+cargo test drawer_tests
+```
+
+### Покрытие тестами
+
+- **parser_tests** - 23 теста парсинга команд
+- **drawer_tests** - 23 теста рендеринга
+- **integration_tests** - 18 интеграционных тестов
+- Всего: **96 тестовых ZPL файлов** для валидации
+
+## Линтинг и форматирование
+
+```bash
+# Проверка стиля кода
+cargo clippy -- -D warnings
+
+# Форматирование кода
+cargo fmt
+
+# Быстрая проверка компиляции
+cargo check
+```
+
+## Непрерывная интеграция (CI/CD)
+
+Проект использует GitHub Actions для автоматической сборки:
+- Сборка для Linux и Windows при каждом push
+- Создание релизов при push тегов `v*` (например, `v1.0.0`)
+- Запуск тестов и линтеров
+
+Workflow файлы:
+- `.github/workflows/build.yml` - сборка исполняемых файлов
+- `.github/workflows/ci.yml` - тесты и проверки качества кода
+
+## Использование как библиотеки
+
+```rust
+use rust_zpl::{ZplDocument, ZplCommand};
+
+// Создание нового ZPL документа
+let mut doc = ZplDocument::new();
+doc.add_command(ZplCommand::StartFormat);
+doc.add_command(ZplCommand::FieldOrigin { x: 100, y: 200 });
+doc.add_command(ZplCommand::FieldData("Привет, мир!".to_string()));
+doc.add_command(ZplCommand::FieldSeparator);
+doc.add_command(ZplCommand::EndFormat);
+
+// Валидация документа
+assert!(doc.is_valid());
+
+// Преобразование в ZPL строку
+let zpl_string = doc.to_zpl();
+println!("{}", zpl_string); // ^XA^FO100,200^FDПривет, мир!^FS^XZ
+
+// Парсинг ZPL строки
+let parsed_doc = ZplDocument::parse("^XA^FO50,100^FDТест^FS^XZ").unwrap();
+assert!(parsed_doc.is_valid());
+```
+
+## Производительность
+
+Benchmarks доступны через:
+
+```bash
+cargo bench
+```
+
+Результаты включают замеры:
+- Скорости парсинга различных ZPL файлов
+- Времени рендеринга PNG
+- Производительности штрихкодов
+
+## Что дальше?
+
+### Планируется реализовать:
+
+**Для 95%+ совпадения с Labelary:**
+1. Tilde-команды (~JO, ~CC, ~DGR)
+2. Команды медиа (^MT, ^MN, ^PO)
+3. Калибровка размеров штрихкодов
+4. Округлённые углы ^GB
+
+**Для 100% совпадения:**
+5. Растровые шрифты Zebra
+6. Точные режимы Code128
+7. Команды ^GC, ^GD, ^FR, ^FW, ^BY
+8. Загрузка графики (^GF, ^GFA)
+
+См. [CLAUDE.md](CLAUDE.md) для детального плана разработки.
+
+## Содействие проекту
+
+Приветствуются pull requests! Пожалуйста:
+1. Ознакомьтесь с [AGENTS.md](AGENTS.md) и [CLAUDE.md](CLAUDE.md)
+2. Убедитесь, что `cargo test` и `cargo clippy` проходят
+3. Добавьте тесты для новой функциональности
+4. Обновите документацию при необходимости
+
+## Лицензия
+
+Этот проект является открытым исходным кодом и доступен под лицензией MIT.
+
+## Благодарности
+
+- [Labelary](http://labelary.com/) - эталонный онлайн рендерер ZPL
+- Zebra Technologies - за спецификацию ZPL
+- Сообщество Rust за отличные библиотеки (image, imageproc, ab_glyph)

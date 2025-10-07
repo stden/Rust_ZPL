@@ -1,0 +1,1 @@
+^XA^FO50,50^BQN,2,10^FDQA,https://example.com^FS^XZ

@@ -1,0 +1,6 @@
+^XA
+^FO100,100
+^A0N,50,50
+^FDFont Test^FS
+^XZ
+

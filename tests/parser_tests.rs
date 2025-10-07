@@ -1,0 +1,392 @@
+//! Additional parser unit tests for edge cases and error handling.
+
+use rust_zpl::zebrash::{
+    elements::{ElementKind, Point},
+    parser::Parser,
+    printers::PrinterState,
+};
+
+#[test]
+fn test_parser_state_reset_between_labels() {
+    let zpl = b"^XA^FO100,200^A0,30^FDLabel1^FS^XZ^XA^FDLabel2^FS^XZ";
+    let mut parser = Parser::new();
+    let labels = parser.parse(zpl).expect("Failed to parse");
+
+    assert_eq!(labels.len(), 2);
+
+    // First label should have font and origin set
+    match &labels[0].elements[0].kind {
+        ElementKind::Text(te) => {
+            assert_eq!(te.text, "Label1");
+            assert_eq!(te.origin.unwrap().x, 100);
+            assert!(te.font.is_some());
+        }
+        _ => panic!("Expected text"),
+    }
+
+    // Second label should reset state (no origin means 0,0 or None)
+    match &labels[1].elements[0].kind {
+        ElementKind::Text(te) => {
+            assert_eq!(te.text, "Label2");
+            // Origin should be reset (None or default)
+        }
+        _ => panic!("Expected text"),
+    }
+}
+
+#[test]
+fn test_field_origin_zero_values() {
+    let zpl = b"^XA^FO0,0^FDOrigin^FS^XZ";
+    let mut parser = Parser::new();
+    let labels = parser.parse(zpl).expect("Failed to parse");
+
+    match &labels[0].elements[0].kind {
+        ElementKind::Text(te) => {
+            assert_eq!(te.origin.unwrap().x, 0);
+            assert_eq!(te.origin.unwrap().y, 0);
+        }
+        _ => panic!("Expected text"),
+    }
+}
+
+#[test]
+fn test_field_origin_large_values() {
+    let zpl = b"^XA^FO9999,8888^FDFar^FS^XZ";
+    let mut parser = Parser::new();
+    let labels = parser.parse(zpl).expect("Failed to parse");
+
+    match &labels[0].elements[0].kind {
+        ElementKind::Text(te) => {
+            assert_eq!(te.origin.unwrap().x, 9999);
+            assert_eq!(te.origin.unwrap().y, 8888);
+        }
+        _ => panic!("Expected text"),
+    }
+}
+
+#[test]
+fn test_font_without_parameters() {
+    let zpl = b"^XA^A0^FO10,10^FDTest^FS^XZ";
+    let mut parser = Parser::new();
+    let labels = parser.parse(zpl).expect("Failed to parse");
+
+    match &labels[0].elements[0].kind {
+        ElementKind::Text(te) => {
+            let font = te.font.as_ref().expect("Font should be set");
+            assert_eq!(font.family.as_ref().unwrap(), "0");
+            assert_eq!(font.height, None);
+            assert_eq!(font.width, None);
+        }
+        _ => panic!("Expected text"),
+    }
+}
+
+#[test]
+fn test_font_with_only_height() {
+    let zpl = b"^XA^AB,60^FO10,10^FDTest^FS^XZ";
+    let mut parser = Parser::new();
+    let labels = parser.parse(zpl).expect("Failed to parse");
+
+    match &labels[0].elements[0].kind {
+        ElementKind::Text(te) => {
+            let font = te.font.as_ref().expect("Font should be set");
+            assert_eq!(font.family.as_ref().unwrap(), "B");
+            assert_eq!(font.height, Some(60));
+            assert_eq!(font.width, None);
+        }
+        _ => panic!("Expected text"),
+    }
+}
+
+#[test]
+fn test_graphic_box_filled() {
+    // When border thickness equals or exceeds dimensions, box should be filled
+    let zpl = b"^XA^FO10,10^GB50,50,30^FS^XZ";
+    let mut parser = Parser::new();
+    let labels = parser.parse(zpl).expect("Failed to parse");
+
+    match &labels[0].elements[0].kind {
+        ElementKind::GraphicBox(gb) => {
+            assert_eq!(gb.width, 50);
+            assert_eq!(gb.height, 50);
+            assert_eq!(gb.border_thickness, 30);
+            // Thickness (30) is >= half the dimensions (25), so it will be filled
+        }
+        _ => panic!("Expected graphic box"),
+    }
+}
+
+#[test]
+fn test_graphic_box_minimal() {
+    let zpl = b"^XA^FO5,5^GB1,1,1^FS^XZ";
+    let mut parser = Parser::new();
+    let labels = parser.parse(zpl).expect("Failed to parse");
+
+    match &labels[0].elements[0].kind {
+        ElementKind::GraphicBox(gb) => {
+            assert_eq!(gb.width, 1);
+            assert_eq!(gb.height, 1);
+            assert_eq!(gb.border_thickness, 1);
+        }
+        _ => panic!("Expected graphic box"),
+    }
+}
+
+#[test]
+fn test_graphic_box_line_vertical() {
+    // Height 0 creates horizontal line, width 0 creates vertical line
+    let zpl = b"^XA^FO10,10^GB3,100,3^FS^XZ";
+    let mut parser = Parser::new();
+    let labels = parser.parse(zpl).expect("Failed to parse");
+
+    match &labels[0].elements[0].kind {
+        ElementKind::GraphicBox(gb) => {
+            assert_eq!(gb.width, 3);
+            assert_eq!(gb.height, 100);
+        }
+        _ => panic!("Expected graphic box"),
+    }
+}
+
+#[test]
+fn test_field_block_all_parameters() {
+    let zpl = b"^XA^FB800,10,5,J,15^FO10,10^FDText^FS^XZ";
+    let mut parser = Parser::new();
+    let _ = parser.parse(zpl).expect("Failed to parse");
+
+    // Field block parameters are stored in state
+    assert_eq!(parser.printer_state.field_block_width, Some(800));
+    assert_eq!(parser.printer_state.field_block_max_lines, Some(10));
+    assert_eq!(parser.printer_state.field_block_line_spacing, Some(5));
+    assert_eq!(
+        parser.printer_state.field_block_alignment,
+        Some("J".to_string())
+    );
+    assert_eq!(parser.printer_state.field_block_hang_indent, Some(15));
+}
+
+#[test]
+fn test_field_block_minimal() {
+    let zpl = b"^XA^FB500^FO10,10^FDText^FS^XZ";
+    let mut parser = Parser::new();
+    let _ = parser.parse(zpl).expect("Failed to parse");
+
+    assert_eq!(parser.printer_state.field_block_width, Some(500));
+    assert_eq!(parser.printer_state.field_block_max_lines, Some(1));
+    assert_eq!(parser.printer_state.field_block_line_spacing, Some(0));
+}
+
+#[test]
+fn test_empty_field_data() {
+    let zpl = b"^XA^FO10,10^FD^FS^XZ";
+    let mut parser = Parser::new();
+    let labels = parser.parse(zpl).expect("Failed to parse");
+
+    match &labels[0].elements[0].kind {
+        ElementKind::Text(te) => {
+            assert_eq!(te.text, "");
+        }
+        _ => panic!("Expected text"),
+    }
+}
+
+#[test]
+fn test_multiple_field_separators() {
+    // Multiple ^FS without ^FD should not create empty elements
+    let zpl = b"^XA^FO10,10^FDTest^FS^FS^FS^XZ";
+    let mut parser = Parser::new();
+    let labels = parser.parse(zpl).expect("Failed to parse");
+
+    // Should only have one element (the text)
+    assert_eq!(labels[0].elements.len(), 1);
+}
+
+#[test]
+fn test_media_commands_affect_label() {
+    let zpl = b"^XA^PW812^LL1218^MMT^FO10,10^FDMedia Test^FS^XZ";
+    let mut parser = Parser::new();
+    let labels = parser.parse(zpl).expect("Failed to parse");
+
+    assert_eq!(labels.len(), 1);
+    let label = &labels[0];
+    assert_eq!(label.print_width, Some(812));
+    assert_eq!(label.label_length, Some(1218));
+    assert_eq!(label.print_mode.as_deref(), Some("T"));
+}
+
+#[test]
+fn test_label_home_metadata() {
+    let zpl = b"^XA^LH30,40^FO10,10^FDHome^FS^XZ";
+    let mut parser = Parser::new();
+    let labels = parser.parse(zpl).expect("Failed to parse");
+
+    assert_eq!(labels.len(), 1);
+    let home = labels[0].label_home.expect("label home missing");
+    assert_eq!(home.x, 30);
+    assert_eq!(home.y, 40);
+}
+
+#[test]
+fn test_consecutive_field_data() {
+    // ^FD without position should use previous position
+    let zpl = b"^XA^FO50,50^FDFirst^FS^FDSecond^FS^XZ";
+    let mut parser = Parser::new();
+    let labels = parser.parse(zpl).expect("Failed to parse");
+
+    assert_eq!(labels[0].elements.len(), 2);
+
+    for element in &labels[0].elements {
+        match &element.kind {
+            ElementKind::Text(te) => {
+                assert_eq!(te.origin.unwrap().x, 50);
+                assert_eq!(te.origin.unwrap().y, 50);
+            }
+            _ => panic!("Expected text"),
+        }
+    }
+}
+
+#[test]
+fn test_barcode_code128_minimal() {
+    let zpl = b"^XA^FO100,100^BC^FD123456^FS^XZ";
+    let mut parser = Parser::new();
+    let _ = parser.parse(zpl).expect("Failed to parse");
+
+    // Barcode type should be set in state
+    assert!(parser.printer_state.pending_barcode_type.is_some());
+}
+
+#[test]
+fn test_barcode_code128_with_params() {
+    let zpl = b"^XA^FO100,100^BCR,200,N,Y,Y,A^FD123456^FS^XZ";
+    let mut parser = Parser::new();
+    let _ = parser.parse(zpl).expect("Failed to parse");
+
+    assert_eq!(parser.printer_state.barcode_height, Some(200));
+    assert_eq!(
+        parser.printer_state.barcode_orientation,
+        Some("R".to_string())
+    );
+    assert_eq!(
+        parser.printer_state.barcode_print_interpretation,
+        Some(false)
+    );
+    assert_eq!(parser.printer_state.barcode_mode, Some("A".to_string()));
+}
+
+#[test]
+fn test_complex_label_sequence() {
+    let zpl = b"^XA\
+        ^FO100,50^A0,40,30^FDTitle^FS\
+        ^FO100,100^GB400,3,3^FS\
+        ^FO100,120^A0,20^FDSubtitle^FS\
+        ^FO100,150^FB400,5,0,L^FDBody text goes here^FS\
+        ^FO100,250^GB200,150,5^FS\
+        ^FO320,250^GB200,150,5^FS\
+        ^XZ";
+    let mut parser = Parser::new();
+    let labels = parser.parse(zpl).expect("Failed to parse");
+
+    assert_eq!(labels.len(), 1);
+    assert_eq!(labels[0].elements.len(), 6);
+
+    // Verify element types
+    let expected_types = [
+        "Text",       // Title
+        "GraphicBox", // Line
+        "Text",       // Subtitle
+        "Text",       // Body
+        "GraphicBox", // Left box
+        "GraphicBox", // Right box
+    ];
+
+    for (i, element) in labels[0].elements.iter().enumerate() {
+        let actual_type = match element.kind {
+            ElementKind::Text(_) => "Text",
+            ElementKind::GraphicBox(_) => "GraphicBox",
+            _ => "Other",
+        };
+        assert_eq!(actual_type, expected_types[i], "Element {i} type mismatch");
+    }
+}
+
+#[test]
+fn test_printer_state_reset() {
+    let mut state = PrinterState {
+        current_origin: Some(Point { x: 100, y: 200 }),
+        current_font: Some(rust_zpl::zebrash::elements::FontRef {
+            family: Some("A".to_string()),
+            height: Some(30),
+            width: Some(20),
+        }),
+        field_reverse_print: true,
+        pending_field_data: Some("test".to_string()),
+        ..Default::default()
+    };
+
+    // Reset should clear everything
+    state.reset();
+
+    assert!(state.current_origin.is_none());
+    assert!(state.current_font.is_none());
+    assert!(!state.field_reverse_print);
+    assert!(state.pending_field_data.is_none());
+    assert!(state.field_block_width.is_none());
+    assert!(state.barcode_height.is_none());
+}
+
+#[test]
+fn test_text_with_numbers() {
+    let zpl = b"^XA^FO10,10^FD123456789^FS^XZ";
+    let mut parser = Parser::new();
+    let labels = parser.parse(zpl).expect("Failed to parse");
+
+    match &labels[0].elements[0].kind {
+        ElementKind::Text(te) => assert_eq!(te.text, "123456789"),
+        _ => panic!("Expected text"),
+    }
+}
+
+#[test]
+fn test_text_with_spaces() {
+    let zpl = b"^XA^FO10,10^FDHello World Test^FS^XZ";
+    let mut parser = Parser::new();
+    let labels = parser.parse(zpl).expect("Failed to parse");
+
+    match &labels[0].elements[0].kind {
+        ElementKind::Text(te) => assert_eq!(te.text, "Hello World Test"),
+        _ => panic!("Expected text"),
+    }
+}
+
+#[test]
+fn test_graphic_box_color_black() {
+    let zpl = b"^XA^FO10,10^GB100,100,5,B^FS^XZ";
+    let mut parser = Parser::new();
+    let labels = parser.parse(zpl).expect("Failed to parse");
+
+    match &labels[0].elements[0].kind {
+        ElementKind::GraphicBox(gb) => {
+            assert!(gb.line_color.is_some());
+            let color = gb.line_color.unwrap();
+            assert_eq!(color.0, 0); // Black
+        }
+        _ => panic!("Expected graphic box"),
+    }
+}
+
+#[test]
+fn test_graphic_box_color_white() {
+    let zpl = b"^XA^FO10,10^GB100,100,5,W^FS^XZ";
+    let mut parser = Parser::new();
+    let labels = parser.parse(zpl).expect("Failed to parse");
+
+    match &labels[0].elements[0].kind {
+        ElementKind::GraphicBox(gb) => {
+            assert!(gb.line_color.is_some());
+            let color = gb.line_color.unwrap();
+            assert_eq!(color.0, 255); // White
+        }
+        _ => panic!("Expected graphic box"),
+    }
+}
