@@ -1,0 +1,20 @@
+^XA
+^FO50,30
+^FDShipping Label^FS
+^FO50,70
+^GB500,2,2^FS
+^FO50,90
+^FDFrom: ABC Company^FS
+^FO50,120
+^FD123 Main Street^FS
+^FO50,150
+^FDNew York, NY 10001^FS
+^FO50,200
+^GB500,2,2^FS
+^FO50,220
+^FDTo: John Doe^FS
+^FO50,250
+^FD456 Oak Avenue^FS
+^FO50,280
+^FDLos Angeles, CA 90001^FS
+^XZ

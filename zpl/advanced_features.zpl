@@ -1,0 +1,1 @@
+^XA^CI28^A@N,50,50,E:TT0003M_.FNT^FO50,50^FDHello, World!^FS^FO50,120^BQN,2,10,H^FDQA,https://example.com^FS^FO50,400^FB600,5,0,C,0^A0N,30,30^FDThis is a block of centered text that will wrap automatically if it is too long to fit on a single line.^FS^XZ

@@ -1,0 +1,7 @@
+^XA
+^FO50,50
+^BY2,3,50
+^BCN,100,Y,N,N
+^FDABC123^FS
+^XZ
+
