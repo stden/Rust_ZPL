@@ -1,0 +1,2595 @@
+{
+  "total_files": 88,
+  "average_similarity": 87.6357784618695,
+  "min_similarity": 39.0625,
+  "max_similarity": 100.0,
+  "time_elapsed": 66.8808946609497,
+  "results": [
+    {
+      "file": "aztec_ec",
+      "similarity": 39.0625,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.78125,
+          "distance": 14,
+          "hash1": "00df20df2020df99",
+          "hash2": "0031ce31399e31ce"
+        },
+        "ssim": {
+          "score": null
+        },
+        "pixel_level": {
+          "similarity": 0.0,
+          "different_pixels": 0,
+          "total_pixels": 0
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "fedex",
+      "similarity": 39.0625,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.78125,
+          "distance": 14,
+          "hash1": "004af0dd0ff00bf0",
+          "hash2": "000111599eabbeba"
+        },
+        "ssim": {
+          "score": null
+        },
+        "pixel_level": {
+          "similarity": 0.0,
+          "different_pixels": 0,
+          "total_pixels": 0
+        },
+        "barcode_regions": {
+          "detected_ours": 1,
+          "detected_labelary": 2,
+          "regions_ours": [
+            [
+              0,
+              989,
+              800,
+              198
+            ]
+          ],
+          "regions_labelary": [
+            [
+              0,
+              31,
+              812,
+              198
+            ],
+            [
+              0,
+              627,
+              812,
+              159
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "file": "text_fallback_default",
+      "similarity": 40.625,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.8125,
+          "distance": 12,
+          "hash1": "00327e0e0f03337e",
+          "hash2": "0036e0795e83813f"
+        },
+        "ssim": {
+          "score": null
+        },
+        "pixel_level": {
+          "similarity": 0.0,
+          "different_pixels": 0,
+          "total_pixels": 0
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 1,
+          "regions_ours": [],
+          "regions_labelary": [
+            [
+              0,
+              151,
+              812,
+              28
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "file": "ups_surepost",
+      "similarity": 62.33744615427599,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.84375,
+          "distance": 10,
+          "hash1": "002a00f7d580aaff",
+          "hash2": "0040057fda2aa9fc"
+        },
+        "ssim": {
+          "score": 0.3860798042124046
+        },
+        "pixel_level": {
+          "similarity": 0.7193917995259935,
+          "different_pixels": 277526,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 3,
+          "regions_ours": [],
+          "regions_labelary": [
+            [
+              0,
+              67,
+              812,
+              144
+            ],
+            [
+              0,
+              446,
+              812,
+              29
+            ],
+            [
+              0,
+              521,
+              812,
+              140
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "file": "ups",
+      "similarity": 66.89469163120711,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.796875,
+          "distance": 13,
+          "hash1": "0055d5aa5555aa2a",
+          "hash2": "00af104094fd7d3a"
+        },
+        "ssim": {
+          "score": 0.4943485896165969
+        },
+        "pixel_level": {
+          "similarity": 0.773816601551441,
+          "different_pixels": 223699,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 2,
+          "regions_ours": [],
+          "regions_labelary": [
+            [
+              0,
+              207,
+              812,
+              206
+            ],
+            [
+              0,
+              494,
+              812,
+              42
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "file": "kmart",
+      "similarity": 68.32213675090857,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.84375,
+          "distance": 10,
+          "hash1": "00c7c1be3c4186e9",
+          "hash2": "009bd1eee4416bc0"
+        },
+        "ssim": {
+          "score": 0.49063106412931096
+        },
+        "pixel_level": {
+          "similarity": 0.7794798061912042,
+          "different_pixels": 218098,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 1,
+          "regions_ours": [],
+          "regions_labelary": [
+            [
+              0,
+              925,
+              812,
+              276
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "file": "pnldpd",
+      "similarity": 71.3051322765519,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.8125,
+          "distance": 12,
+          "hash1": "001fe16616691ee1",
+          "hash2": "00b05669cd54be45"
+        },
+        "ssim": {
+          "score": 0.5755205604263798
+        },
+        "pixel_level": {
+          "similarity": 0.7969769953165571,
+          "different_pixels": 200793,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 1,
+          "regions_ours": [],
+          "regions_labelary": [
+            [
+              0,
+              539,
+              812,
+              29
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "file": "usps",
+      "similarity": 73.50818206865182,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.78125,
+          "distance": 14,
+          "hash1": "009fda410457484a",
+          "hash2": "005471e915fad1d0"
+        },
+        "ssim": {
+          "score": 0.6250676353266719
+        },
+        "pixel_level": {
+          "similarity": 0.8355992218528315,
+          "different_pixels": 162595,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 1,
+          "regions_ours": [],
+          "regions_labelary": [
+            [
+              0,
+              833,
+              812,
+              168
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "file": "dhlpaket",
+      "similarity": 74.88685058060378,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.796875,
+          "distance": 13,
+          "hash1": "001e41cfbe41be41",
+          "hash2": "00ff95051410ee7c"
+        },
+        "ssim": {
+          "score": 0.6525589490924929
+        },
+        "pixel_level": {
+          "similarity": 0.8292747538968025,
+          "different_pixels": 168850,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 3,
+          "regions_ours": [],
+          "regions_labelary": [
+            [
+              0,
+              114,
+              812,
+              100
+            ],
+            [
+              0,
+              258,
+              812,
+              100
+            ],
+            [
+              0,
+              983,
+              812,
+              208
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "file": "porterbuddy",
+      "similarity": 77.49510652646053,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.78125,
+          "distance": 14,
+          "hash1": "00f02f1cf807077c",
+          "hash2": "00c3098739b3b339"
+        },
+        "ssim": {
+          "score": 0.6990568852367881
+        },
+        "pixel_level": {
+          "similarity": 0.8698443705663003,
+          "different_pixels": 128726,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 1,
+          "regions_ours": [],
+          "regions_labelary": [
+            [
+              0,
+              50,
+              812,
+              85
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "file": "labelary",
+      "similarity": 77.61534767987742,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.8125,
+          "distance": 12,
+          "hash1": "003c81e0fcf8e0f8",
+          "hash2": "009be450eaead0e4"
+        },
+        "ssim": {
+          "score": 0.6912766249727418
+        },
+        "pixel_level": {
+          "similarity": 0.8529760893655917,
+          "different_pixels": 145409,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 1,
+          "regions_ours": [],
+          "regions_labelary": [
+            [
+              0,
+              550,
+              812,
+              270
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "file": "pocztex",
+      "similarity": 77.85237181678937,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.78125,
+          "distance": 14,
+          "hash1": "00c639c63939c639",
+          "hash2": "000bf40ff0c74a74"
+        },
+        "ssim": {
+          "score": 0.693893447243365
+        },
+        "pixel_level": {
+          "similarity": 0.8886377975684923,
+          "different_pixels": 110139,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 1,
+          "regions_ours": [],
+          "regions_labelary": [
+            [
+              0,
+              921,
+              812,
+              186
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "file": "dhlparceluk",
+      "similarity": 78.8208057400127,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.8125,
+          "distance": 12,
+          "hash1": "005595a56a95a56a",
+          "hash2": "0051786b0f6d874a"
+        },
+        "ssim": {
+          "score": 0.7063268695795719
+        },
+        "pixel_level": {
+          "similarity": 0.8730910318943272,
+          "different_pixels": 125515,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "glsdk_return",
+      "similarity": 79.67379215208014,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.8125,
+          "distance": 12,
+          "hash1": "00ff0d0d2d0d0d2d",
+          "hash2": "00311d1c0d1c9bbf"
+        },
+        "ssim": {
+          "score": 0.721189804287334
+        },
+        "pixel_level": {
+          "similarity": 0.8817066660195588,
+          "different_pixels": 116994,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 1,
+          "detected_labelary": 1,
+          "regions_ours": [
+            [
+              0,
+              19,
+              812,
+              79
+            ]
+          ],
+          "regions_labelary": [
+            [
+              0,
+              225,
+              812,
+              59
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "file": "amazon",
+      "similarity": 80.65041529696364,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.796875,
+          "distance": 13,
+          "hash1": "00e619b3e6196619",
+          "hash2": "003430bb9bf01fe0"
+        },
+        "ssim": {
+          "score": 0.7495004475494277
+        },
+        "pixel_level": {
+          "similarity": 0.8921382464995511,
+          "different_pixels": 106677,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 2,
+          "regions_ours": [],
+          "regions_labelary": [
+            [
+              0,
+              947,
+              812,
+              21
+            ],
+            [
+              0,
+              997,
+              812,
+              164
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "file": "dbs",
+      "similarity": 81.27114863292891,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.8125,
+          "distance": 12,
+          "hash1": "00e7113dc535c531",
+          "hash2": "00722d07d33d5334"
+        },
+        "ssim": {
+          "score": 0.75482958153217
+        },
+        "pixel_level": {
+          "similarity": 0.8900988457214039,
+          "different_pixels": 108694,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 1,
+          "detected_labelary": 2,
+          "regions_ours": [
+            [
+              0,
+              985,
+              812,
+              24
+            ]
+          ],
+          "regions_labelary": [
+            [
+              0,
+              796,
+              812,
+              36
+            ],
+            [
+              0,
+              985,
+              812,
+              24
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "file": "dpdpl",
+      "similarity": 82.69333546260773,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.84375,
+          "distance": 10,
+          "hash1": "00364a0b99eda969",
+          "hash2": "0056360ba8aac9f5"
+        },
+        "ssim": {
+          "score": 0.7510180413129426
+        },
+        "pixel_level": {
+          "similarity": 0.911337127003001,
+          "different_pixels": 87689,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "return_qrcode",
+      "similarity": 83.18500128640392,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.8125,
+          "distance": 12,
+          "hash1": "00c9411981fe1e9f",
+          "hash2": "009ce1a6a71919e6"
+        },
+        "ssim": {
+          "score": 0.775341153031752
+        },
+        "pixel_level": {
+          "similarity": 0.9265451721711276,
+          "different_pixels": 72648,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "posten",
+      "similarity": 83.35293139612706,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.796875,
+          "distance": 13,
+          "hash1": "00e1e3e91e161c1e",
+          "hash2": "000bf0f4af0f541c"
+        },
+        "ssim": {
+          "score": 0.8141035900246306
+        },
+        "pixel_level": {
+          "similarity": 0.8960845931713946,
+          "different_pixels": 102774,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 2,
+          "regions_ours": [],
+          "regions_labelary": [
+            [
+              0,
+              582,
+              812,
+              170
+            ],
+            [
+              0,
+              757,
+              812,
+              36
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "file": "swisspost",
+      "similarity": 83.72477936728622,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.796875,
+          "distance": 13,
+          "hash1": "00b6b6b639494949",
+          "hash2": "00e4e6cba4a4705b"
+        },
+        "ssim": {
+          "score": 0.8105787125970649
+        },
+        "pixel_level": {
+          "similarity": 0.9131793621134542,
+          "different_pixels": 85867,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "barcode128_mode_a",
+      "similarity": 84.97946548076757,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.78125,
+          "distance": 14,
+          "hash1": "000bf40b0ff40bf4",
+          "hash2": "00fe01fed201fe01"
+        },
+        "ssim": {
+          "score": 0.8437684155748449
+        },
+        "pixel_level": {
+          "similarity": 0.9263742952591263,
+          "different_pixels": 72817,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 1,
+          "detected_labelary": 1,
+          "regions_ours": [
+            [
+              0,
+              969,
+              812,
+              198
+            ]
+          ],
+          "regions_labelary": [
+            [
+              0,
+              969,
+              812,
+              198
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "file": "barcode128_mode_n",
+      "similarity": 85.47460738558958,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.78125,
+          "distance": 14,
+          "hash1": "000bf40b0ff40bf4",
+          "hash2": "00b649be1649b649"
+        },
+        "ssim": {
+          "score": 0.8519094179989573
+        },
+        "pixel_level": {
+          "similarity": 0.9320243555210431,
+          "different_pixels": 67229,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 1,
+          "detected_labelary": 0,
+          "regions_ours": [
+            [
+              0,
+              969,
+              812,
+              198
+            ]
+          ],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "barcode128_mode_d",
+      "similarity": 85.54032924544933,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.78125,
+          "distance": 14,
+          "hash1": "005ba45a4bb44bb4",
+          "hash2": "00b649be1649b649"
+        },
+        "ssim": {
+          "score": 0.8541682280422489
+        },
+        "pixel_level": {
+          "similarity": 0.9312033374586458,
+          "different_pixels": 68041,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 1,
+          "regions_ours": [],
+          "regions_labelary": [
+            [
+              0,
+              969,
+              812,
+              198
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "file": "barcode128_rotated",
+      "similarity": 85.66554589732928,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.78125,
+          "distance": 14,
+          "hash1": "000bf40b0ff40bf4",
+          "hash2": "00be01beb641be41"
+        },
+        "ssim": {
+          "score": 0.8567427888222491
+        },
+        "pixel_level": {
+          "similarity": 0.9319444781479774,
+          "different_pixels": 67308,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 1,
+          "detected_labelary": 0,
+          "regions_ours": [
+            [
+              0,
+              969,
+              812,
+              198
+            ]
+          ],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "barcode128_mode_u",
+      "similarity": 85.66587408074307,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.78125,
+          "distance": 14,
+          "hash1": "005ba45a4bb44bb4",
+          "hash2": "00fe11eed401fe01"
+        },
+        "ssim": {
+          "score": 0.8560601552411736
+        },
+        "pixel_level": {
+          "similarity": 0.9328655957032039,
+          "different_pixels": 66397,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "barcode128_line_above",
+      "similarity": 86.06153589511358,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.78125,
+          "distance": 14,
+          "hash1": "000bf40b0ff40bf4",
+          "hash2": "00b649b6b249b649"
+        },
+        "ssim": {
+          "score": 0.8627242502861846
+        },
+        "pixel_level": {
+          "similarity": 0.937168862788873,
+          "different_pixels": 62141,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 1,
+          "detected_labelary": 0,
+          "regions_ours": [
+            [
+              0,
+              969,
+              812,
+              198
+            ]
+          ],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "barcode128_line",
+      "similarity": 86.11529391753308,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.78125,
+          "distance": 14,
+          "hash1": "000bf40b0ff40bf4",
+          "hash2": "00b649b63649b649"
+        },
+        "ssim": {
+          "score": 0.8640682008466721
+        },
+        "pixel_level": {
+          "similarity": 0.937168862788873,
+          "different_pixels": 62141,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 1,
+          "detected_labelary": 0,
+          "regions_ours": [
+            [
+              0,
+              969,
+              812,
+              198
+            ]
+          ],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "complex_multiple_barcodes",
+      "similarity": 86.26667422101018,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.78125,
+          "distance": 14,
+          "hash1": "000038787c7c7cfc",
+          "hash2": "00e4e4e4a6071b7a"
+        },
+        "ssim": {
+          "score": 0.8675380016947803
+        },
+        "pixel_level": {
+          "similarity": 0.9375884717739652,
+          "different_pixels": 61726,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 2,
+          "regions_ours": [],
+          "regions_labelary": [
+            [
+              0,
+              60,
+              812,
+              57
+            ],
+            [
+              0,
+              123,
+              812,
+              26
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "file": "barcode128_default_width",
+      "similarity": 86.56516013590488,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.859375,
+          "distance": 9,
+          "hash1": "000bf40b0ff40bf4",
+          "hash2": "00eb14ea9b14eb14"
+        },
+        "ssim": {
+          "score": 0.8300252388983618
+        },
+        "pixel_level": {
+          "similarity": 0.9194300193323465,
+          "different_pixels": 79685,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 1,
+          "detected_labelary": 1,
+          "regions_ours": [
+            [
+              0,
+              969,
+              812,
+              198
+            ]
+          ],
+          "regions_labelary": [
+            [
+              0,
+              969,
+              812,
+              198
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "file": "advanced_features",
+      "similarity": 87.38329779307148,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.796875,
+          "distance": 13,
+          "hash1": "0042f0f8f838787c",
+          "hash2": "001bc3c3c3819cfc"
+        },
+        "ssim": {
+          "score": 0.8758292560512768
+        },
+        "pixel_level": {
+          "similarity": 0.9481292517006803,
+          "different_pixels": 51301,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "complex_layout",
+      "similarity": 87.66741709135603,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.828125,
+          "distance": 11,
+          "hash1": "00050f05af55faf0",
+          "hash2": "006929093754f66e"
+        },
+        "ssim": {
+          "score": 0.8660747635029306
+        },
+        "pixel_level": {
+          "similarity": 0.9393558850412935,
+          "different_pixels": 59978,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 1,
+          "detected_labelary": 1,
+          "regions_ours": [
+            [
+              0,
+              1100,
+              812,
+              80
+            ]
+          ],
+          "regions_labelary": [
+            [
+              0,
+              1100,
+              812,
+              80
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "file": "qr_code_ft_manual",
+      "similarity": 89.08410373182512,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.78125,
+          "distance": 14,
+          "hash1": "009fda410457484a",
+          "hash2": "003c1ec3e3e3e01c"
+        },
+        "ssim": {
+          "score": 0.9213011072731573
+        },
+        "pixel_level": {
+          "similarity": 0.9598186480299611,
+          "different_pixels": 39740,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "barcode_with_rotation",
+      "similarity": 89.16843708370534,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.78125,
+          "distance": 14,
+          "hash1": "003f3f1f1d141454",
+          "hash2": "000101497ff6b6b6"
+        },
+        "ssim": {
+          "score": 0.9217198829639238
+        },
+        "pixel_level": {
+          "similarity": 0.962071392171613,
+          "different_pixels": 37512,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "lc_complex_layout",
+      "similarity": 89.17899284962448,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.796875,
+          "distance": 13,
+          "hash1": "000707070ff4f8f8",
+          "hash2": "00595919b4b4b4ce"
+        },
+        "ssim": {
+          "score": 0.9119121187666377
+        },
+        "pixel_level": {
+          "similarity": 0.9598752699652988,
+          "different_pixels": 39684,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "shipping_label",
+      "similarity": 89.3103663456989,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.8125,
+          "distance": 12,
+          "hash1": "00711e1e0fe1e19c",
+          "hash2": "0049feb6060949f6"
+        },
+        "ssim": {
+          "score": 0.9015204577518904
+        },
+        "pixel_level": {
+          "similarity": 0.9624849345207762,
+          "different_pixels": 37103,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 1,
+          "regions_ours": [],
+          "regions_labelary": [
+            [
+              0,
+              421,
+              812,
+              98
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "file": "barcode128_mode_n_cba_sets",
+      "similarity": 89.44864025182106,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.78125,
+          "distance": 14,
+          "hash1": "00fe7e2626262626",
+          "hash2": "00283a7a7a3a3a3a"
+        },
+        "ssim": {
+          "score": 0.9246451495045345
+        },
+        "pixel_level": {
+          "similarity": 0.9675111423879896,
+          "different_pixels": 32132,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 1,
+          "regions_ours": [],
+          "regions_labelary": [
+            [
+              0,
+              51,
+              812,
+              98
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "file": "gb_rounded",
+      "similarity": 89.97813244716309,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.796875,
+          "distance": 13,
+          "hash1": "00232323ccdcdcdc",
+          "hash2": "003b3b3bc6c4c4c4"
+        },
+        "ssim": {
+          "score": 0.9404991650884175
+        },
+        "pixel_level": {
+          "similarity": 0.9483971947875464,
+          "different_pixels": 51036,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 1,
+          "detected_labelary": 0,
+          "regions_ours": [
+            [
+              0,
+              50,
+              812,
+              200
+            ]
+          ],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "warehouse_label",
+      "similarity": 89.99899282619788,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.796875,
+          "distance": 13,
+          "hash1": "00fcfc07030383fc",
+          "hash2": "00666e898199f87c"
+        },
+        "ssim": {
+          "score": 0.9246544074867072
+        },
+        "pixel_level": {
+          "similarity": 0.9702188842243199,
+          "different_pixels": 29454,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "asset_tag",
+      "similarity": 90.9083134370733,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.828125,
+          "distance": 11,
+          "hash1": "00c8c3c3c3c3dc3c",
+          "hash2": "0078713131317cfc"
+        },
+        "ssim": {
+          "score": 0.9222095565764482
+        },
+        "pixel_level": {
+          "similarity": 0.9725393724671795,
+          "different_pixels": 27159,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "product_barcode",
+      "similarity": 91.10921066058663,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.8125,
+          "distance": 12,
+          "hash1": "003c31c1c3c3e63e",
+          "hash2": "00eec6010111fefe"
+        },
+        "ssim": {
+          "score": 0.9363868251547686
+        },
+        "pixel_level": {
+          "similarity": 0.9759579218131962,
+          "different_pixels": 23778,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "inventory_tag",
+      "similarity": 91.43272052583723,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.828125,
+          "distance": 11,
+          "hash1": "00838383c3c3fc7c",
+          "hash2": "00b9911111b1fcfc"
+        },
+        "ssim": {
+          "score": 0.9321203416724664
+        },
+        "pixel_level": {
+          "similarity": 0.976805228631286,
+          "different_pixels": 22940,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "name_badge",
+      "similarity": 91.61233231275203,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.8125,
+          "distance": 12,
+          "hash1": "0022e3e3c1dc1e1e",
+          "hash2": "008e8e8cf1f1660e"
+        },
+        "ssim": {
+          "score": 0.9460270980102637
+        },
+        "pixel_level": {
+          "similarity": 0.9798749464113826,
+          "different_pixels": 19904,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "food_label",
+      "similarity": 91.74621942129299,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.84375,
+          "distance": 10,
+          "hash1": "00c3c3838383fc7c",
+          "hash2": "00b933111131fcfc"
+        },
+        "ssim": {
+          "score": 0.9285947205902003
+        },
+        "pixel_level": {
+          "similarity": 0.9763310199228324,
+          "different_pixels": 23409,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "text_multiline",
+      "similarity": 91.84429684041856,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.78125,
+          "distance": 14,
+          "hash1": "004a4a6ab5b5b54a",
+          "hash2": "00868686797979c6"
+        },
+        "ssim": {
+          "score": 0.967631883203189
+        },
+        "pixel_level": {
+          "similarity": 0.9900507170763668,
+          "different_pixels": 9840,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "text_ft_auto_pos",
+      "similarity": 91.91344735320524,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.78125,
+          "distance": 14,
+          "hash1": "009fda410457484a",
+          "hash2": "004d6d696133b2b2"
+        },
+        "ssim": {
+          "score": 0.9718024669842963
+        },
+        "pixel_level": {
+          "similarity": 0.9867949557944462,
+          "different_pixels": 13060,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "lc_code128",
+      "similarity": 91.94086297441291,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.8125,
+          "distance": 12,
+          "hash1": "000070f8f8f8f8f8",
+          "hash2": "000066666e6e6e6e"
+        },
+        "ssim": {
+          "score": 0.9551177517730237
+        },
+        "pixel_level": {
+          "similarity": 0.9787050967830652,
+          "different_pixels": 21061,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "pdf417",
+      "similarity": 92.06969959953946,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.796875,
+          "distance": 13,
+          "hash1": "00000e2e2f2f2f3f",
+          "hash2": "003c3c3c3c3c3c3c"
+        },
+        "ssim": {
+          "score": 0.9643297547546785
+        },
+        "pixel_level": {
+          "similarity": 0.9863419803117442,
+          "different_pixels": 13508,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "barcode128",
+      "similarity": 92.09687077649009,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.78125,
+          "distance": 14,
+          "hash1": "0000f0f0f8f8f8f8",
+          "hash2": "003c3c3c3c3c3c3c"
+        },
+        "ssim": {
+          "score": 0.9744740289308041
+        },
+        "pixel_level": {
+          "similarity": 0.9893469873085976,
+          "different_pixels": 10536,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "barcode_code128",
+      "similarity": 92.09687077649009,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.78125,
+          "distance": 14,
+          "hash1": "0000f0f0f8f8f8f8",
+          "hash2": "003c3c3c3c3c3c3c"
+        },
+        "ssim": {
+          "score": 0.9744740289308041
+        },
+        "pixel_level": {
+          "similarity": 0.9893469873085976,
+          "different_pixels": 10536,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "barcode39",
+      "similarity": 92.13669167865754,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.78125,
+          "distance": 14,
+          "hash1": "0000f0f0f8f8f8f8",
+          "hash2": "00183c3c3c3c7c7c"
+        },
+        "ssim": {
+          "score": 0.9755112596070026
+        },
+        "pixel_level": {
+          "similarity": 0.989291376479248,
+          "different_pixels": 10591,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "barcode_code39",
+      "similarity": 92.13669167865754,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.78125,
+          "distance": 14,
+          "hash1": "0000f0f0f8f8f8f8",
+          "hash2": "00183c3c3c3c7c7c"
+        },
+        "ssim": {
+          "score": 0.9755112596070026
+        },
+        "pixel_level": {
+          "similarity": 0.989291376479248,
+          "different_pixels": 10591,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "lc_qr",
+      "similarity": 92.17699585685686,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.859375,
+          "distance": 9,
+          "hash1": "003c3c3c3c3c3c3c",
+          "hash2": "0003c3c3c3fc3c3c"
+        },
+        "ssim": {
+          "score": 0.9348070451935345
+        },
+        "pixel_level": {
+          "similarity": 0.9667821349705161,
+          "different_pixels": 32853,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "ean13",
+      "similarity": 92.32247245855477,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.8125,
+          "distance": 12,
+          "hash1": "00007878f8f8f8f8",
+          "hash2": "00008cdcdcdcdcdc"
+        },
+        "ssim": {
+          "score": 0.9602050781046515
+        },
+        "pixel_level": {
+          "similarity": 0.9846423111456235,
+          "different_pixels": 15189,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "qr_code_label",
+      "similarity": 92.70393300165134,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.84375,
+          "distance": 10,
+          "hash1": "003c3c3c1c835a7e",
+          "hash2": "003838393939cece"
+        },
+        "ssim": {
+          "score": 0.9486018300401913
+        },
+        "pixel_level": {
+          "similarity": 0.981578660001456,
+          "different_pixels": 18219,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "special_characters",
+      "similarity": 92.76587021753582,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.78125,
+          "distance": 14,
+          "hash1": "003c3c3c3c3c3c3c",
+          "hash2": "0096969696969696"
+        },
+        "ssim": {
+          "score": 0.9858755419292106
+        },
+        "pixel_level": {
+          "similarity": 0.9964449513455799,
+          "different_pixels": 3516,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "special_chars",
+      "similarity": 92.76587021753582,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.78125,
+          "distance": 14,
+          "hash1": "003c3c3c3c3c3c3c",
+          "hash2": "0096969696969696"
+        },
+        "ssim": {
+          "score": 0.9858755419292106
+        },
+        "pixel_level": {
+          "similarity": 0.9964449513455799,
+          "different_pixels": 3516,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "simple_text",
+      "similarity": 92.89758252237874,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.78125,
+          "distance": 14,
+          "hash1": "00f0f0f0f0f0f0f0",
+          "hash2": "003c3c3c3c3c3c3c"
+        },
+        "ssim": {
+          "score": 0.9896324471988556
+        },
+        "pixel_level": {
+          "similarity": 0.9958261544808173,
+          "different_pixels": 4128,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "example",
+      "similarity": 93.05358224755953,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.78125,
+          "distance": 14,
+          "hash1": "00f0f0f0f0f0f0f0",
+          "hash2": "009c9c9c9c9c9c9c"
+        },
+        "ssim": {
+          "score": 0.9919043069109179
+        },
+        "pixel_level": {
+          "similarity": 0.9979969990374271,
+          "different_pixels": 1981,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "high_dpi",
+      "similarity": 93.13650480271195,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.78125,
+          "distance": 14,
+          "hash1": "00f0f0f0f0f0f0f0",
+          "hash2": "0038383c3c3c7c7c"
+        },
+        "ssim": {
+          "score": 0.99371650544478
+        },
+        "pixel_level": {
+          "similarity": 0.998344819497359,
+          "different_pixels": 1637,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "complex_label",
+      "similarity": 93.20917310772553,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.8125,
+          "distance": 12,
+          "hash1": "000f0f0f0f0ff0f0",
+          "hash2": "00878383c3e0f8fc"
+        },
+        "ssim": {
+          "score": 0.9775860185859044
+        },
+        "pixel_level": {
+          "similarity": 0.9910244121429784,
+          "different_pixels": 8877,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "test_complex",
+      "similarity": 93.20917310772553,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.8125,
+          "distance": 12,
+          "hash1": "000f0f0f0f0ff0f0",
+          "hash2": "00878383c3e0f8fc"
+        },
+        "ssim": {
+          "score": 0.9775860185859044
+        },
+        "pixel_level": {
+          "similarity": 0.9910244121429784,
+          "different_pixels": 8877,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "text_ft_n",
+      "similarity": 93.23850025530287,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.78125,
+          "distance": 14,
+          "hash1": "009fda410457484a",
+          "hash2": "00f0f0f0f0f0f0f0"
+        },
+        "ssim": {
+          "score": 0.9962398502273629
+        },
+        "pixel_level": {
+          "similarity": 0.9983802082069451,
+          "different_pixels": 1602,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "gs1_databar_stacked",
+      "similarity": 93.5661233006491,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.8125,
+          "distance": 12,
+          "hash1": "009919193c3c7c7c",
+          "hash2": "00819191d1f0fc7e"
+        },
+        "ssim": {
+          "score": 0.9832117984520667
+        },
+        "pixel_level": {
+          "similarity": 0.9954217120855476,
+          "different_pixels": 4528,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "rotation",
+      "similarity": 93.56740031450653,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.796875,
+          "distance": 13,
+          "hash1": "000078787c7c7c7c",
+          "hash2": "000707070ff8f8f8"
+        },
+        "ssim": {
+          "score": 0.9929885421330897
+        },
+        "pixel_level": {
+          "similarity": 0.9980536209727648,
+          "different_pixels": 1925,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "text_ft_r",
+      "similarity": 93.70725025530281,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.796875,
+          "distance": 13,
+          "hash1": "009fda410457484a",
+          "hash2": "00fffff0e0c0c080"
+        },
+        "ssim": {
+          "score": 0.9962398502273615
+        },
+        "pixel_level": {
+          "similarity": 0.9983802082069451,
+          "different_pixels": 1602,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "datamatrix",
+      "similarity": 93.71448437812376,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.84375,
+          "distance": 10,
+          "hash1": "0078787878787878",
+          "hash2": "00070730f8f8f8f8"
+        },
+        "ssim": {
+          "score": 0.9715102430525501
+        },
+        "pixel_level": {
+          "similarity": 0.9847191552007247,
+          "different_pixels": 15113,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "text_ft_b",
+      "similarity": 93.84854130272745,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.796875,
+          "distance": 13,
+          "hash1": "009fda410457484a",
+          "hash2": "00fffef0e0c0c0c0"
+        },
+        "ssim": {
+          "score": 0.9988924642032662
+        },
+        "pixel_level": {
+          "similarity": 0.999553091153227,
+          "different_pixels": 442,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "text_ft_i",
+      "similarity": 93.84861282975483,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.796875,
+          "distance": 13,
+          "hash1": "009fda410457484a",
+          "hash2": "00fffef0e0c0c0c0"
+        },
+        "ssim": {
+          "score": 0.9988934940494592
+        },
+        "pixel_level": {
+          "similarity": 0.9995541022592153,
+          "different_pixels": 441,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "different_text_2",
+      "similarity": 93.93058082722364,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.8125,
+          "distance": 12,
+          "hash1": "00007878f8f8f8f8",
+          "hash2": "0004ccccccccecfc"
+        },
+        "ssim": {
+          "score": 0.9907216447311626
+        },
+        "pixel_level": {
+          "similarity": 0.9975571679325713,
+          "different_pixels": 2416,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "font",
+      "similarity": 93.97498330712467,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.8125,
+          "distance": 12,
+          "hash1": "00001878f8f8fcfc",
+          "hash2": "00cc3c3c3c3c3c3c"
+        },
+        "ssim": {
+          "score": 0.9922139047922182
+        },
+        "pixel_level": {
+          "similarity": 0.9970475705145316,
+          "different_pixels": 2920,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "font_command",
+      "similarity": 93.97498330712467,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.8125,
+          "distance": 12,
+          "hash1": "00001878f8f8fcfc",
+          "hash2": "00cc3c3c3c3c3c3c"
+        },
+        "ssim": {
+          "score": 0.9922139047922182
+        },
+        "pixel_level": {
+          "similarity": 0.9970475705145316,
+          "different_pixels": 2920,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "qrcode",
+      "similarity": 94.28957087868213,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.828125,
+          "distance": 11,
+          "hash1": "003c3c3c3c3c3c3c",
+          "hash2": "0003030378fcfcfc"
+        },
+        "ssim": {
+          "score": 0.9891780816020845
+        },
+        "pixel_level": {
+          "similarity": 0.9959565871532917,
+          "different_pixels": 3999,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "qr_code_offset",
+      "similarity": 94.45293879624882,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.875,
+          "distance": 8,
+          "hash1": "00f0f0f0f0f0f0f0",
+          "hash2": "000f0f0f0ff0f0f0"
+        },
+        "ssim": {
+          "score": 0.9664893620657001
+        },
+        "pixel_level": {
+          "similarity": 0.984778810454027,
+          "different_pixels": 15054,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "itf",
+      "similarity": 94.68906524645413,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.859375,
+          "distance": 9,
+          "hash1": "00f0f0f0f0f0f0f0",
+          "hash2": "00007878f8f8f8f8"
+        },
+        "ssim": {
+          "score": 0.9792412813287927
+        },
+        "pixel_level": {
+          "similarity": 0.9912721331100811,
+          "different_pixels": 8632,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "codabar",
+      "similarity": 95.39222739817208,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.890625,
+          "distance": 7,
+          "hash1": "0020f0f0f0f8f8f8",
+          "hash2": "00030378f8f8f8f8"
+        },
+        "ssim": {
+          "score": 0.975993763559704
+        },
+        "pixel_level": {
+          "similarity": 0.9877908951927977,
+          "different_pixels": 12075,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "hello_world",
+      "similarity": 96.69024012608538,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.90625,
+          "distance": 6,
+          "hash1": "0041e3e3e1783c3c",
+          "hash2": "00e3e3e3e3181c1c"
+        },
+        "ssim": {
+          "score": 0.9889084713629624
+        },
+        "pixel_level": {
+          "similarity": 0.9982133757188963,
+          "different_pixels": 1767,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "reverse",
+      "similarity": 96.8857364834331,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.9375,
+          "distance": 4,
+          "hash1": "000101067e7e7e7e",
+          "hash2": "008181023e7e7e7e"
+        },
+        "ssim": {
+          "score": 0.9773805113845244
+        },
+        "pixel_level": {
+          "similarity": 0.9888505342684042,
+          "different_pixels": 11027,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 1,
+          "detected_labelary": 0,
+          "regions_ours": [
+            [
+              0,
+              100,
+              812,
+              70
+            ]
+          ],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "text_fo_b",
+      "similarity": 96.89766250042408,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.90625,
+          "distance": 6,
+          "hash1": "00f0f0f0f0f0f0f0",
+          "hash2": "00fffff0e0c0c080"
+        },
+        "ssim": {
+          "score": 0.9942638965274431
+        },
+        "pixel_level": {
+          "similarity": 0.9979868879775453,
+          "different_pixels": 1991,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "text_fo_r",
+      "similarity": 96.89927450266971,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.90625,
+          "distance": 6,
+          "hash1": "00f0f0f0f0f0f0f0",
+          "hash2": "00fffff0e0c0c080"
+        },
+        "ssim": {
+          "score": 0.9943148131964598
+        },
+        "pixel_level": {
+          "similarity": 0.9979727324937109,
+          "different_pixels": 2005,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "position_1",
+      "similarity": 97.0384859579142,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.90625,
+          "distance": 6,
+          "hash1": "00fef8f0e0e0e0e0",
+          "hash2": "00f0f0f0f0f0f0f0"
+        },
+        "ssim": {
+          "score": 0.9968365711007828
+        },
+        "pixel_level": {
+          "similarity": 0.999250770462763,
+          "different_pixels": 741,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "upca_barcode",
+      "similarity": 97.11237288173096,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.953125,
+          "distance": 3,
+          "hash1": "00c3c3838f3c3c3c",
+          "hash2": "00c3c3c3833e3c3c"
+        },
+        "ssim": {
+          "score": 0.9710789392688802
+        },
+        "pixel_level": {
+          "similarity": 0.9891821770325253,
+          "different_pixels": 10699,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "ean13_barcode",
+      "similarity": 97.55849121406666,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 0.96875,
+          "distance": 2,
+          "hash1": "003c3cc3c3c3c33c",
+          "hash2": "003c3cf0c3c3c33c"
+        },
+        "ssim": {
+          "score": 0.9706693634524453
+        },
+        "pixel_level": {
+          "similarity": 0.9889738891989613,
+          "different_pixels": 10905,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "text_fo_i",
+      "similarity": 99.79205144640493,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 1.0,
+          "distance": 0,
+          "hash1": "00f0f0f0f0f0f0f0",
+          "hash2": "00f0f0f0f0f0f0f0"
+        },
+        "ssim": {
+          "score": 0.9960199216523701
+        },
+        "pixel_level": {
+          "similarity": 0.9983751526770042,
+          "different_pixels": 1607,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "text_fo_n",
+      "similarity": 99.82148580188448,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 1.0,
+          "distance": 0,
+          "hash1": "00f0f0f0f0f0f0f0",
+          "hash2": "00f0f0f0f0f0f0f0"
+        },
+        "ssim": {
+          "score": 0.9965752981204696
+        },
+        "pixel_level": {
+          "similarity": 0.9986157959021896,
+          "different_pixels": 1369,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "graphic_box",
+      "similarity": 99.87971425721472,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 1.0,
+          "distance": 0,
+          "hash1": "00f8f8f878383838",
+          "hash2": "00f8f8f878383838"
+        },
+        "ssim": {
+          "score": 0.9973894627542291
+        },
+        "pixel_level": {
+          "similarity": 0.999471191568185,
+          "different_pixels": 523,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "gb_0_height",
+      "similarity": 100.0,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 1.0,
+          "distance": 0,
+          "hash1": "003c3c3c3c3c3c3c",
+          "hash2": "003c3c3c3c3c3c3c"
+        },
+        "ssim": {
+          "score": 1.0
+        },
+        "pixel_level": {
+          "similarity": 1.0,
+          "different_pixels": 0,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "gb_0_width",
+      "similarity": 100.0,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 1.0,
+          "distance": 0,
+          "hash1": "00fffffff0000000",
+          "hash2": "00fffffff0000000"
+        },
+        "ssim": {
+          "score": 1.0
+        },
+        "pixel_level": {
+          "similarity": 1.0,
+          "different_pixels": 0,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    },
+    {
+      "file": "gb_normal",
+      "similarity": 100.0,
+      "metrics": {
+        "perceptual_hash": {
+          "similarity": 1.0,
+          "distance": 0,
+          "hash1": "003b3b3bc6c4c4c4",
+          "hash2": "003b3b3bc6c4c4c4"
+        },
+        "ssim": {
+          "score": 1.0
+        },
+        "pixel_level": {
+          "similarity": 1.0,
+          "different_pixels": 0,
+          "total_pixels": 989016
+        },
+        "barcode_regions": {
+          "detected_ours": 0,
+          "detected_labelary": 0,
+          "regions_ours": [],
+          "regions_labelary": []
+        }
+      }
+    }
+  ]
+}

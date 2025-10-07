@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="description" content="Documentation for the Labelary ZPL rendering engine: which ZPL commands are supported, which are not, and other information.">
+        <link rel="icon" type="image/png" href="favicon.png">
+        <link rel="canonical" href="https://labelary.com/docs.html">
+        <title>Labelary Documentation</title>
+
+        <!-- Font Awesome -->
+        <link rel="stylesheet" href="libs/font-awesome-4.0.3/css/font-awesome.min.css">
+
+        <!-- Bootstrap -->
+        <link rel="stylesheet" href="libs/bootstrap-3.4.1/css/bootstrap.min.css">
+
+        <!-- Custom styling -->
+        <style>
+            #logo {
+                margin-right: 0.2em;
+            }
+            a.navbar-brand {
+                letter-spacing: 0.15em;
+            }
+            /* https://getbootstrap.com/docs/3.4/components/#navbar */
+            /* https://stackoverflow.com/questions/19679982/how-to-make-bootstrap-3-dropdown-menu-working-for-no-js-user */
+            .dropdown:hover .dropdown-menu {
+                display: block;
+            }
+            /* apply same coloring used for regular top-level active navbar elements to: */
+            /* 1. dropdown navbar elements with an active child */
+            /* 2. that selfsame active child within the dropdown */
+            .navbar-nav > li.dropdown:has(ul > li.active) > a,
+            .navbar-nav > li.dropdown > ul.dropdown-menu > li.active > a {
+                color: #555;
+                background-color: #e7e7e7;
+            }
+            /* non-active dropdown children are colored like non-active regular top-level navbar elements */
+            .navbar-nav > li.dropdown > ul.dropdown-menu > li > a {
+                color: #777;
+            }
+        </style>
+
+<style>
+    /* https://stackoverflow.com/questions/10405945/html-ordered-list-1-1-1-2-nested-counters-and-scope-not-working */
+    ol {
+        counter-reset: item;
+    }
+    ol > li {
+        counter-increment: item;
+    }
+    ol ol > li {
+        display: block;
+    }
+    ol ol > li:before {
+        content: counters(item, ".") ". ";
+        margin-left: -20px;
+    }
+    td {
+        padding: 0.4em;
+    }
+    tr:nth-child(odd) {
+        background-color: #f6f6f6;
+    }
+    .fa-check {
+        color: #90a05f;
+    }
+    .fa-times {
+        color: #e58b1a;
+    }
+    .tech {
+        padding: 0.2em;
+        font-family: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, Liberation Mono, monospace;
+        background-color: #fff6ea;
+    }
+    dl dt:not(:first-child) {
+        padding-top: 1em;
+    }
+    section {
+        /* no collapsing margins */
+        overflow: auto;
+    }
+    section > p, section > h2, section > h3, section > h4, section > dl, section > table {
+        /* improves target animation look */
+        margin-left: 7px;
+        margin-right: 7px;
+    }
+    body, dd, dt {
+        /* dd and dt are needed to override high-specificity Bootstrap rules... */
+        line-height: 1.6;
+    }
+    section > ul > li, section > ol > li {
+        /* applies to lists, but not to the table of contents */
+        line-height: 1.8;
+    }
+    h2 {
+        margin-bottom: 1em;
+    }
+    h3, h4 {
+        margin-top: 0.75em;
+        margin-bottom: 0.75em;
+    }
+    :target {
+        animation: 2s highlightTarget cubic-bezier(0.3,0.9,0.4,0.9) 2 alternate;
+    }
+    @keyframes highlightTarget {
+        from {                              }
+        to   { background-color: peachpuff; }
+    }
+    section:last-of-type {
+        /* a little space at the bottom of the page */
+        margin-bottom: 2em;
+    }
+</style>
+
+        <script>
+            'use strict';
+            var publicWeb = (window.location.hostname == 'labelary.com');
+            if (publicWeb) {
+                // public website: gather usage insights, leave header links visible, use public API
+                (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+                (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+                m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+                })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+                ga('create', 'UA-50317107-1', 'labelary.com');
+                ga('send', 'pageview');
+                var apiServer = 'https://api.labelary.com';
+            } else {
+                // private instance: don't gather usage insights, hide header links, use private API
+                const last = document.styleSheets.length - 1;
+                document.styleSheets[last].insertRule(".navbar-collapse.collapse { display: none !important; }");
+                var apiServer = '';
+            }
+        </script>
+
+    </head>
+    <body>
+
+        <!-- Static navbar -->
+        <div class="navbar navbar-default navbar-static-top" role="navigation">
+            <div class="container">
+                <div class="navbar-header">
+                    <a class="navbar-brand" href="/">
+                        <svg id="logo" width="16" height="16" viewBox="0 0 16 16">
+                            <path fill="currentColor" d="M 0 0 H 12 V 4 H 4 V 12 H 0 Z" />
+                            <path fill="currentColor" d="M 16 16 H 4 V 12 H 12 V 4 H 16 Z" />
+                            <path fill="currentColor" d="M 6 6 H 10 V 10 H 6 Z" />
+                        </svg>
+                        LABELARY
+                    </a>
+                </div>
+                <div class="navbar-collapse collapse">
+                    <ul class="nav navbar-nav">
+                        <li class="dropdown">
+                            <a href="/viewer.html" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">Labels <span class="caret"></span></a>
+                            <ul class="dropdown-menu">
+                                <li><a href="/viewer.html">Label Viewer</a></li>
+                                <li><a href="/service.html">Label API</a></li>
+                                <li class="active"><a href="/docs.html">Label Docs</a></li>
+                                <li><a href="/zpl.html">ZPL Intro</a></li>
+                            </ul>
+                        </li>
+                        <li class="dropdown">
+                            <a href="/barcodes/generator.html" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">Barcodes <span class="caret"></span></a>
+                            <ul class="dropdown-menu">
+                                <li><a href="/barcodes/generator.html">Barcode Generator</a></li>
+                                <li><a href="/barcodes/api.html">Barcode API</a></li>
+                            </ul>
+                        </li>
+                        <li><a href="/faq.html">FAQ</a></li>
+                        <li><a href="mailto:support@labelary.com">Support</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+
+<div class="row">
+    <div class="col-md-12">
+
+        <h2>Labelary Engine Documentation</h2>
+
+        <ol>
+            <li><a href="#commands">ZPL Command Support</a></li>
+            <li><a href="#label-stock">ZPL Extensions for Simulating Colored Label Stock</a></li>
+            <li><a href="#system-properties">Configuration via System Properties</a></li>
+        </ol>
+
+        <section id="commands">
+
+        <h3>1. ZPL Command Support</h3>
+
+        <p>The Labelary ZPL rendering engine supports most of the ZPL formatting commands; check below to see which commands
+            are supported and which are still being worked on. If there is a specific unsupported command which you would like
+            us to prioritize, feel free to <a href="mailto:support@labelary.com">get in touch with us</a>.</p>
+
+        <p>Most of the unsupported commands do not affect label formatting (e.g. printer serial communication commands and
+            printer hardware configuration commands). Unsupported commands do not prevent rendering, they are merely skipped.</p>
+
+        <p><i class="fa fa-check"></i> = Supported</p>
+        <p><i class="fa fa-times"></i> = Unsupported</p>
+
+        <table>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^A font, height, width</b></td><td>Set field font (using font name)</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^A@ orientation, height, width, path</b></td><td>Set field font (using font path)</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^B0 orientation, magnification, eci, size, readerInit, symbols, id</b></td><td>Aztec bar code (alternate command: <b>^BO</b>)</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^B1 orientation, checkDigit, height, line, lineAbove</b></td><td>Code 11 bar code</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^B2 orientation, height, line, lineAbove, checkDigit</b></td><td>Interleaved 2 of 5 bar code</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^B3 orientation, checkDigit, height, line, lineAbove</b></td><td>Code 39 bar code</td></tr>
+            <tr><td><i class="fa fa-times"></i></td><td><b>^B4 orientation, heightMultiplier, line, mode</b></td><td>Code 49 bar code</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^B5 orientation, height, line, lineAbove</b></td><td>Planet Code bar code</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^B7 orientation, rowHeight, security, columns, rows, truncate</b></td><td>PDF417 bar code</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^B8 orientation, height, line, lineAbove</b></td><td>EAN-8 bar code</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^B9 orientation, height, line, lineAbove, checkDigit</b></td><td>UPC-E bar code</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^BA orientation, height, line, lineAbove, checkDigit</b></td><td>Code 93 bar code</td></tr>
+            <tr><td><i class="fa fa-times"></i></td><td><b>^BB orientation, height, checkDigit, columns, rows, mode</b></td><td>Codablock bar code</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^BC orientation, height, line, lineAbove, checkDigit, mode</b></td><td>Code 128 bar code</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^BD mode, position, total</b></td><td>UPS MaxiCode bar code</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^BE orientation, height, line, lineAbove</b></td><td>EAN-13 bar code</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^BF orientation, rowHeight, mode</b></td><td>MicroPDF417 bar code</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^BI orientation, height, line, lineAbove</b></td><td>Industrial 2 of 5 bar code</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^BJ orientation, height, line, lineAbove</b></td><td>Standard 2 of 5 bar code</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^BK orientation, checkDigit, height, line, lineAbove, startChar, stopChar</b></td><td>ANSI Codabar bar code</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^BL orientation, height, lineAbove</b></td><td>LOGMARS bar code</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^BM orientation, checkDigitType, height, line, lineAbove, checkDigit</b></td><td>MSI bar code</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^BO orientation, magnification, eci, size, readerInit, symbols, id</b></td><td>Aztec bar code (alternate command: <b>^B0</b>)</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^BP orientation, checkDigit, height, line, lineAbove</b></td><td>Plessey bar code</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^BQ orientation, model, magnification, errorCorrection, mask</b></td><td>QR Code bar code (model 2 only; no mixed mode or Kanji)</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^BR orientation, type, magnification, sepHeight, height, segWidth</b></td><td>GS1 DataBar (RSS) bar code</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^BS orientation, height, line, lineAbove</b></td><td>UPC/EAN extension</td></tr>
+            <tr><td><i class="fa fa-times"></i></td><td><b>^BT orientation, width, widthRatio, height, pdfWidth, pdfHeight</b></td><td>TLC 39 bar code</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^BU orientation, height, line, lineAbove, checkDigit</b></td><td>UPC-A bar code</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^BX orientation, height, quality, columns, rows, format, escape, ratio</b></td><td>Data Matrix bar code (quality 200 only)</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^BY width, widthRatio, height</b></td><td>Bar code field defaults</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^BZ orientation, height, line, lineAbove, type</b></td><td>Postal bar code</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^CC caret</b></td><td>Change caret (alternate command: <b>~CC</b>)</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^CD delim</b></td><td>Change delimiter (alternate command: <b>~CD</b>)</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^CF fontName, height, width</b></td><td>Change default font</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^CI charset, src1, dest1, src2, dest2, ...</b></td><td>Change encoding (charsets 0-13, 15, 27, 28, 31, 33-36 only)</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^CM bAlias, eAlias, rAlias, aAlias, multiple</b></td><td>Change memory letter designation</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^CN override</b></td><td>Cut now</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^CO on, kilobytes, type</b></td><td>Cache on</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^CP mode</b></td><td>Remove label</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^CT tilde</b></td><td>Change tilde (alternate command: <b>~CT</b>)</td></tr>
+            <tr><td><i class="fa fa-times"></i></td><td><b>^CV validate</b></td><td>Code validation (use the Labelary linter instead)</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^CW fontName, path</b></td><td>Set font identifier</td></tr>
+            <tr><td><i class="fa fa-times"></i></td><td><b>~DB path, orient, height, width, ascent, space, glyphs, copyright, data</b></td><td>Download bitmap font</td></tr>
+            <tr><td><i class="fa fa-times"></i></td><td><b>~DE path, size, data</b></td><td>Download encoding</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^DF path</b></td><td>Download format</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>~DG path, totalBytes, rowBytes, data</b></td><td>Download graphics</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>~DN</b></td><td>Abort download graphics</td></tr>
+            <tr><td><i class="fa fa-times"></i></td><td><b>~DS path, size, data</b></td><td>Download scalable font</td></tr>
+            <tr><td><i class="fa fa-times"></i></td><td><b>~DT path, size, data</b></td><td>Download TrueType font</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>~DU path, size, data</b></td><td>Download unbounded TrueType font</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>~DY path, format, extension, totalBytes, rowBytes, data</b></td><td>Download objects (extensions G, B, P and T only)</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>~EG</b></td><td>Erase all graphics (alternate command: <b>^EG</b>)</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^FB maxWidth, maxLines, lineSpacing, alignment, hangingIndent</b></td><td>Field block</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^FC indicator1, indicator2, indicator3</b></td><td>Field clock</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^FD data</b></td><td>Field data</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^FE embedChar</b></td><td>Field data embed character</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^FH hexIndicator</b></td><td>Field hexadecimal indicator</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^FL extensionPath, basePath, link</b></td><td>Font link</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^FM x1, y1, x2, y2, ...</b></td><td>Field multiple origin locations</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^FN fieldNumber</b></td><td>Field number</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^FO x, y, alignment</b></td><td>Field origin</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^FP direction, characterSpacing</b></td><td>Field parameter</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^FR</b></td><td>Field reverse print</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^FS</b></td><td>Field separator (alternate command: <b>0x0F</b>)</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^FT x, y, alignment</b></td><td>Field typeset</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^FV data</b></td><td>Field variable</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^FW orientation, alignment</b></td><td>Field orientation</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^FX comment</b></td><td>Comment</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^GB width, height, thickness, color, rounding</b></td><td>Graphic box</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^GC diameter, thickness, color</b></td><td>Graphic circle</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^GD width, height, thickness, color, orientation</b></td><td>Graphic diagonal line</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^GE width, height, thickness, color</b></td><td>Graphic ellipse</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^GF format, dataBytes, totalBytes, rowBytes, data</b></td><td>Graphic field</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^GS orientation, height, width</b></td><td>Graphic symbol</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>~HB</b></td><td>Battery status</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>~HD</b></td><td>Head diagnostic</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^HF path</b></td><td>Host format</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^HG path</b></td><td>Host graphic</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^HH</b></td><td>Configuration label return</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>~HI</b></td><td>Host identification</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^HL</b></td><td>Send RFID data log to host (alternate command: <b>~HL</b>)</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>~HM</b></td><td>Host RAM status</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>~HQ query</b></td><td>Host query</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^HR prefix, suffix, start, end, antennaSelection</b></td><td>Calibrate RFID tag position</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>~HS</b></td><td>Host status return</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^HT</b></td><td>Host linked font list</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>~HU</b></td><td>Host alert configuration</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^HV fieldNumber, bytes, prefix, suffix, mode</b></td><td>Host verification</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^HW path, format</b></td><td>Host directory list</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^HY path</b></td><td>Upload graphics</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^HZ selector, path, longFilenames</b></td><td>Display description information</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^ID path</b></td><td>Delete object</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^IL path</b></td><td>Image load</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^IM path</b></td><td>Image move</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^IS path, print</b></td><td>Image save</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>~JA</b></td><td>Cancel all</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^JB device</b></td><td>Initialize flash memory</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>~JB</b></td><td>Reset optional memory</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>~JC</b></td><td>Set media sensor calibration</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>~JD</b></td><td>Enable communications diagnostics</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>~JE</b></td><td>Disable communications diagnostics</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>~JF pause</b></td><td>Set battery condition</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>~JG</b></td><td>Graphing sensor calibration</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^JH settings</b></td><td>Set early warning settings</td></tr>
+            <tr><td><i class="fa fa-times"></i></td><td><b>^JI path, console, echo, memory</b></td><td>Start ZBI (alternate command: <b>~JI</b>)</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^JJ opMode, appMode, signalMode, errMode, reprintMode, ribbonMode</b></td><td>Set auxiliary port</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>~JL</b></td><td>Set label length</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^JM adjustment</b></td><td>Set print density</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>~JN</b></td><td>Head test fatal</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>~JO</b></td><td>Head test not fatal</td></tr>
+            <tr><td><i class="fa fa-times"></i></td><td><b>~JP</b></td><td>Pause and cancel format</td></tr>
+            <tr><td><i class="fa fa-times"></i></td><td><b>~JQ</b></td><td>Stop ZBI</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>~JR</b></td><td>Power on reset</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^JS sensor</b></td><td>Sensor select</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>~JS sequence</b></td><td>Change backfeed sequence</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^JT interval, manual, first, last</b></td><td>Set head test interval</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^JU configuration</b></td><td>Configuration update</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^JW tension</b></td><td>Set ribbon tension</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>~JX</b></td><td>Cancel current format</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^JZ reprint</b></td><td>Reprint after error</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>~KB</b></td><td>Kill battery</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^KC enable, device, prefix, identifier</b></td><td>Set DHCP client ID</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^KD format</b></td><td>Select date and time format</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^KL language</b></td><td>Select language</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^KN name, description</b></td><td>Set printer name</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^KP password, level</b></td><td>Set control panel password</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^KV cutAmount, cutMargin, presentType, presentTimeout, loopLen</b></td><td>Kiosk values</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^LF</b></td><td>List font links</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^LH x, y</b></td><td>Label home</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^LL length, allMedia</b></td><td>Label length</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^LR reverse</b></td><td>Label reverse print</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^LS distance</b></td><td>Label shift</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^LT distance</b></td><td>Label top</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^MA type, print, threshold, frequency, units</b></td><td>Maintenance alerts</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^MC clear</b></td><td>Map clear</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^MD darknessModifier</b></td><td>Modify darkness</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^MF powerupAction, closingAction</b></td><td>Media feed</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^MI type, message</b></td><td>Adjust maintenance information message</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^ML maxLength</b></td><td>Set max label length</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^MM mode, prepeel</b></td><td>Print mode</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^MN media, offset</b></td><td>Media tracking</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^MP function</b></td><td>Mode protection</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^MT mediaType</b></td><td>Media type</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^MU units, baseDpi, desiredDpi</b></td><td>Set units of measurement</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^MW enable</b></td><td>Modify head cold warning</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^NB check</b></td><td>Set network boot print server check</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^NC device</b></td><td>Set primary network device</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>~NC networkId</b></td><td>Network connect</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^ND device, res, ip, mask, gateway, wins, timeout, secs, arp, port</b></td><td>Modify network settings</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^NI networkId</b></td><td>Network ID number</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^NN name, contact, location, getCommunity, setCommunity, trapCommunity</b></td><td>Configure SNMP</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^NP device</b></td><td>Set primary device</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>~NR</b></td><td>Set all network printers transparent</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^NS res, ip, mask, gateway, wins, timeout, secs, arp, port</b></td><td>Modify wired network settings</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>~NT</b></td><td>Set current printer transparent</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^NT server, domain</b></td><td>Configure SMTP</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^NW timeout</b></td><td>Set password timeout</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^PA defaultGlyph, bidi, charShaping, openTypeSupport</b></td><td>Advanced text properties</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^PF rows</b></td><td>Slew rows</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^PH</b></td><td>Slew to home position (alternate command: <b>~PH</b>)</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>~PL length</b></td><td>Additional present length</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^PM mirror</b></td><td>Print mirror image</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>~PM serialNumber, wipeCount</b></td><td>Decommission printer</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^PN length</b></td><td>Present now</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^PO orientation</b></td><td>Print orientation</td></tr>
+            <tr><td><i class="fa fa-times"></i></td><td><b>^PP</b></td><td>Programmable pause (alternate command: <b>~PP</b>)</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^PQ labels, labelsBetweenPauses, replicates, noPause, cutOnError</b></td><td>Print quantity</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^PR printSpeed, slewSpeed, backfeedSpeed</b></td><td>Print rate</td></tr>
+            <tr><td><i class="fa fa-times"></i></td><td><b>~PR</b></td><td>Applicator reprint</td></tr>
+            <tr><td><i class="fa fa-times"></i></td><td><b>~PS</b></td><td>Print start</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^PW width</b></td><td>Print width</td></tr>
+            <tr><td><i class="fa fa-times"></i></td><td><b>^RA fieldNumber, format, retries, motion, byteType</b></td><td>Read RFID AFI or DSFID byte</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^RB totalBits, partition1, partition2, ... , partition16</b></td><td>Configure RFID EPC data structure</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^RE enable, retries</b></td><td>Enable RFID EAS bit</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^RF operation, format, passwordOrBlock, bytes, memoryBank</b></td><td>Read or write RFID data (write operations only)</td></tr>
+            <tr><td><i class="fa fa-times"></i></td><td><b>^RI fieldNumber, order, retries, motion</b></td><td>Read RFID tag ID</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^RL lockAction, p1, p2, epcOp, userOp</b></td><td>Lock and unlock RFID tag memory</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^RM enable</b></td><td>Configure RFID motion</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^RN enable</b></td><td>Configure RFID multiple tag detection</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>~RO counter</b></td><td>Reset counter</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^RQ format, chipType, option</b></td><td>Write RFID EPC data and passwords</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^RR retries, adaptive</b></td><td>Configure RFID retries and adaptive antenna</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^RS type, pos, voidLen, labels, onError, signal, deprecated, voidSpeed</b></td><td>Configure RFID</td></tr>
+            <tr><td><i class="fa fa-times"></i></td><td><b>^RT fieldNumber, startBlock, blocks, format, retries, motion, mode</b></td><td>Read RFID tag</td></tr>
+            <tr><td><i class="fa fa-times"></i></td><td><b>^RU prefix, escapeChar</b></td><td>Read RFID tag ID</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>~RV enable</b></td><td>Configure RFID reporting</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^RW readPower, writePower, antennaElement</b></td><td>Configure RFID power levels</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^RZ password, passwordType, lockType</b></td><td>Set RFID tag password</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^SC baud, wordBits, parity, stopBits, mode, protocol</b></td><td>Set serial communications</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>~SD darkness</b></td><td>Set darkness</td></tr>
+            <tr><td><i class="fa fa-times"></i></td><td><b>^SE path</b></td><td>Select encoding</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^SF mask, increment</b></td><td>Serialized field</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^SI setting, value</b></td><td>Set sensor intensity</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^SL mode, language</b></td><td>Set RTC mode and language</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^SN start, increment, pad</b></td><td>Serialized data</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^SO clock, months, days, years, hours, minutes, seconds</b></td><td>Set RTC offset</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^SP row</b></td><td>Start print</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^SQ condition, destination, stop</b></td><td>Stop and start alerts</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^SR resistance</b></td><td>Set printhead resistance</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^SS web, media, ribbon, length, int1, int2, sense, mediaSense, ledSense</b></td><td>Set media sensors</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^ST month, day, year, hour, minute, second, format</b></td><td>Set RTC date and time</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^SX condition, destination, set, clear, setting, port</b></td><td>Set alert</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^SZ version</b></td><td>Set ZPL version (version 2 only)</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>~TA adjustment</b></td><td>Tear-off adjust position</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^TB orientation, maxWidth, maxHeight</b></td><td>Text block</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^TO from, to</b></td><td>Transfer object</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^WA receive, transmit</b></td><td>Configure wireless antenna</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>~WC</b></td><td>Print configuration label</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^WD path</b></td><td>Print directory label</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^WE mode, index, authType, keyType, key1, key2, key3, key4</b></td><td>Configure WEP</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^WF retries, motion, protect, format, type</b></td><td>Write RFID AFI or DSFID byte</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^WI res, ip, mask, gateway, wins, timeout, secs, arp, port</b></td><td>Modify wireless network settings</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^WL mode, username, password</b></td><td>Configure LEAP</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>~WL</b></td><td>Print network configuration label</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^WP oldPassword, newPassword</b></td><td>Set wireless password</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>~WQ query</b></td><td>Write query</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^WR rate1, rate2, rate55, rate11, power</b></td><td>Set wireless transmit rate</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>~WR</b></td><td>Reset wireless radio card</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^WS essid, mode, preamble, pulse, interval, mask, international</b></td><td>Configure wireless radio card</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^WT block, retries, motion, protect, format, verify</b></td><td>Write RFID tag</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^WV enable</b></td><td>Configure RFID write verify</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^WX securityType, parameters</b></td><td>Configure wireless security</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^XA</b></td><td>Start format (alternate command: <b>0x02</b>)</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^XB</b></td><td>Supress backfeed</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^XF path</b></td><td>Recall format</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^XG path, magnificationX, magnificationY</b></td><td>Recall graphics</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^XS length, threshold, gain</b></td><td>Set dynamic calibration</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^XZ</b></td><td>End format (alternate command: <b>0x03</b>)</td></tr>
+            <tr><td><i class="fa fa-check"></i></td><td><b>^ZZ seconds, immediate</b></td><td>Printer sleep</td></tr>
+        </table>
+
+        </section>
+        <section id="label-stock">
+
+        <h3>2. ZPL Extensions for Simulating Colored Label Stock</h3>
+
+        <p>You can simulate colored (or partially colored) label stock by using the non-standard <span class="tech">~BR</span> ("background rectangle") and
+            <span class="tech">~BI</span> ("background image") commands.</p>
+        <p>These commands are ignored by physical printers, but Labelary will interpret them as requests to draw colored rectangles and images, respectively.</p>
+        <h4 id="br">~BR: Background Rectangle</h4>
+        <p>The <span class="tech">~BR</span> command draws a colored rectangle on the label background. This command has 7 parameters:</p>
+        <ul>
+            <li><span class="tech">x</span>: The x-coordinate position of the rectangle's top left corner, in pixels.</li>
+            <li><span class="tech">y</span>: The y-coordinate position of the rectangle's top left corner, in pixels.</li>
+            <li><span class="tech">width</span>: The width of the rectangle, in pixels.</li>
+            <li><span class="tech">height</span>: The height of the rectangle, in pixels.</li>
+            <li><span class="tech">r</span>: The R (red) component of the rectangle color (0 to 255).</li>
+            <li><span class="tech">g</span>: The G (green) component of the rectangle color (0 to 255).</li>
+            <li><span class="tech">b</span>: The B (blue) component of the rectangle color (0 to 255).</li>
+        </ul>
+        <p>A <span class="tech">~BR</span> command without any parameters clears any previously registered background rectangles.</p>
+        <p>This <a href="viewer.html?density=8&width=2&height=1&units=inches&zpl=~BR200%2C0%2C220%2C220%2C252%2C252%2C121%0A%5EXA%0A%5EFO140%2C85%5EA0%2C30%5EFDTEST%20LABEL%5EFS%0A%5EXZ">~BR command example</a>
+            simulates label stock where the left side is white and the right side is yellow.</p>
+        <h4 id="bi">~BI: Background Image</h4>
+        <p>The <span class="tech">~BI</span> command draws a color image on the label background. This command has 4 parameters:</p>
+        <ul>
+            <li><span class="tech">x</span>: The x-coordinate position of the image's top left corner, in pixels.</li>
+            <li><span class="tech">y</span>: The y-coordinate position of the image's top left corner, in pixels.</li>
+            <li><span class="tech">magnification</span>: The magnification to apply to the image.</li>
+            <li><span class="tech">image</span>: The image file to draw (usually a PNG file), encoded using the Base64 encoding scheme.</li>
+        </ul>
+        <p>A <span class="tech">~BI</span> command without any parameters clears any previously registered background images.</p>
+        <p>This <a href="viewer.html?density=8&width=2&height=1&units=inches&zpl=%5EXA%0A%5EFO140%2C85%5EA0%2C30%5EFDTEST%20LABEL%5EFS%0A%5EXZ%0A%0A~BI225%2C10%2C1%2CiVBORw0KGgoAAAANSUhEUgAAAKkAAAAdCAIAAABe7NsbAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAARwSURBVGhD7ZixTiNBDIZ5lnsMnuHEY1DS8RiRUlNeS0UKugiJioKKDiEhRUjomkgRQqKggMzsjP3bY%2B9O5oiU0%2B4vF3e79uzcfLbHuaOvSWPVxH68mtiPVxP7fWl5%2F%2FvXVbCTx5f0qEJtUW2a2O9Hb5cnEWGw%2B7v0cFBtUa1C9p%2Fzxd%2BjP77dfiTHMen58SzBuDq7eEsPC71c3GRmN5fPImqHCm6Lahay%2FzhVsJUt3p%2BS54iEPM5f00Ot1xn5JGb8ZLaMLlVqi2rVLuxHWfcGVy1d9P%2BLHPbjxGxq8A6G5HAbw0Fqd%2FarTfJRbpv34%2Fz8dCWf5Mvi%2BjYHBttcx4csWjku%2B%2FSwxr%2BCdH86fvhMb5Rwq8HW8016wxr2uTvvYw9vueihE6gQSJRo2Nv9qCD4UGdGj6EV0mhCvxqCFWs21D2OhHxSzJXGAs6GzbU%2B4mQpSzqRz%2BJ9jlkCc4bMHjTFzJtb0a3GZ6u%2Blu5MA8wJrglYRxjhN6O28gKDyU5DK8yW2K7IJP6mno8gkyfHMk7oBL5B9Tv54bSN0ngp7hmF0fZqfKLw6NUIBrWIx2rdAqIE0Sif7LujKHdlmI60ws2ZAT6Y2H%2F1rCeyQZc%2BnyP%2BFtDsiY34EHdsxV7lH66GryAqL8XbE9dB9Mxca3ySAJs4O%2B%2Fnn%2FXc7QT0V3M1kTGMGROCnbEJBcv%2BsIjYZzV7hLoVklis6c%2Fi1ISPDEfMBBIfKn8s0%2BIV94O0FKSmSiBWjU%2BSw9gpejNXoAN782B%2FlLpuELPdWsDf2X9j3QcZHdjPj2Icg29RFLBXlbfVUMOPlpfSzhbdGp8kqxt7ByruCMoJdftKkFFGlFevQcaW8G4S%2FkZWRTXd9510Sy%2BA9bHHWyPfBX3s0d83Tj4zj9UQV%2BMTBeRyizZ7eCf7lSjKzkS3KKOAZZErVt17fchd5x%2FYY4uOpgFXsq%2Bq%2Bzr2ctvmNKdWrvEpwcDRi0oKske2IASWjCAZUR7LIKMluN9112lmb8KQRfOTPd%2FKlVrJ%2BrbD%2B33U8elUQPl3QZLMgJQ6RpTRbEiwn1zK7nf9UaOVPXNaz1fQ%2FDEQLwV1mtgzKKSPPV7PxX8KVQjq2w33fUTbXNIpG9e2e7migFPyMaJwRJD1itlDaeF%2Bl%2FuBzsU29soTewCUvh4I8oHK54y5l71Il4JfzAz6dNyPzLYidWp8WMZtXZRRlDGyRVTIo7yAjShR3IANwUPymSsE9eSiw960fFJQH%2Fm4zTrW7C3D0%2B9nb98yaMS%2B9x%2BStlfjwxIn3plV9NZ1AFQKyz72JWImHBjWsXcNlXnG2p09EuUzskofPI8Xxkily2uA%2FVb9O5R1r992Rl%2Bs8QHBJNWZVfRDI5syKtCaMU2bbOAVK8icCEL2Q4UV2UNjpLMOEgNzlxPIPsx6cv2itirYR1ntpPc3ZLJizRqfLPUDXfZVErQHZFOWvmi%2FTlRS2XLKtHNX8Ae9rZD9T0uzn3RYmtiPVxP78WpiP17tkz2M5RP7A9Re2U86YH19fQO3hwri9g2prQAAAABJRU5ErkJggg%3D%3D">~BI command example</a>
+            simulates label stock with a color logo pre-printed in the upper right corner.</p>
+
+        </section>
+        <section id="system-properties">
+
+        <h3>3. Configuration via System Properties</h3>
+
+        <p>If you've licensed Labelary for on-premise, offline use, there are a number of system properties that you can use to
+            customize the behavior of the Labelary rendering engine:</p>
+        <dl>
+            <dt>labelary.license.path</dt>
+            <dd>Used to specify the path to your license file.</dd>
+            <dt>labelary.port</dt>
+            <dd>When deploying Labelary in API mode, used to specify the port to use (defaults to port 80).</dd>
+            <dt>labelary.host</dt>
+            <dd>When deploying Labelary in API mode, used to specify the listen host address to bind to. This can be used to improve the security of the system by restricting clients to the specified IP address or hostname. If set to <span class="tech">localhost</span>, only local clients will be able to access the system, and only via the <span class="tech">localhost</span> hostname. By default, any host address may be used.</dd>
+            <dt>labelary.access.log.dir</dt>
+            <dd>When specified, enables the creation of NCSA-format access logs in the specified directory. The access log files are rotated daily and deleted after 90 days.</dd>
+            <dt>labelary.png.compression.quality</dt>
+            <dd>Specify a value between 0.0 and 1.0 to customize the tradeoff between output PNG file size and system performance. A value of 0.0 tells Labelary to spend as much
+                time as necessary to achieve the smallest PNG file size possible, sacrificing performance for the sake of smaller output PNG files. A value of 1.0 tells Labelary
+                to not spend any time optimizing the PNG file size, sacrificing file size for the sake of system performance. The default value is 0.2, which is the optimal
+                setting for most labels.</dd>
+            <dt>labelary.font.[fontName].printerPath, labelary.font.[fontName].file</dt>
+            <dd>Used to automatically load a custom font into the Labelary virtual printer memory, rather than having to include a <span class="tech">~DU</span> (upload font)
+                command in every label template. For example, in order to register the font file at <span class="tech">C:\fonts\MyFont.ttf</span> with Labelary as
+                font <span class="tech">Z</span> at printer path <span class="tech">B:MY.TTF</span>, you would set <span class="tech">labelary.font.z.file=C:\fonts\MyFont.ttf</span>
+                and <span class="tech">labelary.font.z.printerPath=B:MY.TTF</span>. When choosing a font name for your custom font, do not use a ZPL standard font name (<span class="tech">A</span>,
+                <span class="tech">B</span>, <span class="tech">C</span>, <span class="tech">D</span>, <span class="tech">E</span>, <span class="tech">F</span>, <span class="tech">G</span>,
+                <span class="tech">H</span>, <span class="tech">P</span>, <span class="tech">Q</span>, <span class="tech">R</span>, <span class="tech">S</span>, <span class="tech">T</span>,
+                <span class="tech">U</span>, <span class="tech">V</span>, <span class="tech">0</span>) or a Labelary standard font name (<span class="tech">J</span>, <span class="tech">L</span>,
+                <span class="tech">N</span>).</dd>
+        </dl>
+
+        </section>
+
+    </div>
+</div>
+        </div>
+
+    </body>
+</html>

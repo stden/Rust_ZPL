@@ -1,0 +1,1382 @@
+[
+  {
+    "command": "^A",
+    "parameters": "font, height, width",
+    "description": "Set field font (using font name)",
+    "supported": true
+  },
+  {
+    "command": "^A@",
+    "parameters": "orientation, height, width, path",
+    "description": "Set field font (using font path)",
+    "supported": true
+  },
+  {
+    "command": "^B0",
+    "parameters": "orientation, magnification, eci, size, readerInit, symbols, id",
+    "description": "Aztec bar code (alternate command: ^BO )",
+    "supported": true
+  },
+  {
+    "command": "^B1",
+    "parameters": "orientation, checkDigit, height, line, lineAbove",
+    "description": "Code 11 bar code",
+    "supported": true
+  },
+  {
+    "command": "^B2",
+    "parameters": "orientation, height, line, lineAbove, checkDigit",
+    "description": "Interleaved 2 of 5 bar code",
+    "supported": true
+  },
+  {
+    "command": "^B3",
+    "parameters": "orientation, checkDigit, height, line, lineAbove",
+    "description": "Code 39 bar code",
+    "supported": true
+  },
+  {
+    "command": "^B4",
+    "parameters": "orientation, heightMultiplier, line, mode",
+    "description": "Code 49 bar code",
+    "supported": false
+  },
+  {
+    "command": "^B5",
+    "parameters": "orientation, height, line, lineAbove",
+    "description": "Planet Code bar code",
+    "supported": true
+  },
+  {
+    "command": "^B7",
+    "parameters": "orientation, rowHeight, security, columns, rows, truncate",
+    "description": "PDF417 bar code",
+    "supported": true
+  },
+  {
+    "command": "^B8",
+    "parameters": "orientation, height, line, lineAbove",
+    "description": "EAN-8 bar code",
+    "supported": true
+  },
+  {
+    "command": "^B9",
+    "parameters": "orientation, height, line, lineAbove, checkDigit",
+    "description": "UPC-E bar code",
+    "supported": true
+  },
+  {
+    "command": "^BA",
+    "parameters": "orientation, height, line, lineAbove, checkDigit",
+    "description": "Code 93 bar code",
+    "supported": true
+  },
+  {
+    "command": "^BB",
+    "parameters": "orientation, height, checkDigit, columns, rows, mode",
+    "description": "Codablock bar code",
+    "supported": false
+  },
+  {
+    "command": "^BC",
+    "parameters": "orientation, height, line, lineAbove, checkDigit, mode",
+    "description": "Code 128 bar code",
+    "supported": true
+  },
+  {
+    "command": "^BD",
+    "parameters": "mode, position, total",
+    "description": "UPS MaxiCode bar code",
+    "supported": true
+  },
+  {
+    "command": "^BE",
+    "parameters": "orientation, height, line, lineAbove",
+    "description": "EAN-13 bar code",
+    "supported": true
+  },
+  {
+    "command": "^BF",
+    "parameters": "orientation, rowHeight, mode",
+    "description": "MicroPDF417 bar code",
+    "supported": true
+  },
+  {
+    "command": "^BI",
+    "parameters": "orientation, height, line, lineAbove",
+    "description": "Industrial 2 of 5 bar code",
+    "supported": true
+  },
+  {
+    "command": "^BJ",
+    "parameters": "orientation, height, line, lineAbove",
+    "description": "Standard 2 of 5 bar code",
+    "supported": true
+  },
+  {
+    "command": "^BK",
+    "parameters": "orientation, checkDigit, height, line, lineAbove, startChar, stopChar",
+    "description": "ANSI Codabar bar code",
+    "supported": true
+  },
+  {
+    "command": "^BL",
+    "parameters": "orientation, height, lineAbove",
+    "description": "LOGMARS bar code",
+    "supported": true
+  },
+  {
+    "command": "^BM",
+    "parameters": "orientation, checkDigitType, height, line, lineAbove, checkDigit",
+    "description": "MSI bar code",
+    "supported": true
+  },
+  {
+    "command": "^BO",
+    "parameters": "orientation, magnification, eci, size, readerInit, symbols, id",
+    "description": "Aztec bar code (alternate command: ^B0 )",
+    "supported": true
+  },
+  {
+    "command": "^BP",
+    "parameters": "orientation, checkDigit, height, line, lineAbove",
+    "description": "Plessey bar code",
+    "supported": true
+  },
+  {
+    "command": "^BQ",
+    "parameters": "orientation, model, magnification, errorCorrection, mask",
+    "description": "QR Code bar code (model 2 only; no mixed mode or Kanji)",
+    "supported": true
+  },
+  {
+    "command": "^BR",
+    "parameters": "orientation, type, magnification, sepHeight, height, segWidth",
+    "description": "GS1 DataBar (RSS) bar code",
+    "supported": true
+  },
+  {
+    "command": "^BS",
+    "parameters": "orientation, height, line, lineAbove",
+    "description": "UPC/EAN extension",
+    "supported": true
+  },
+  {
+    "command": "^BT",
+    "parameters": "orientation, width, widthRatio, height, pdfWidth, pdfHeight",
+    "description": "TLC 39 bar code",
+    "supported": false
+  },
+  {
+    "command": "^BU",
+    "parameters": "orientation, height, line, lineAbove, checkDigit",
+    "description": "UPC-A bar code",
+    "supported": true
+  },
+  {
+    "command": "^BX",
+    "parameters": "orientation, height, quality, columns, rows, format, escape, ratio",
+    "description": "Data Matrix bar code (quality 200 only)",
+    "supported": true
+  },
+  {
+    "command": "^BY",
+    "parameters": "width, widthRatio, height",
+    "description": "Bar code field defaults",
+    "supported": true
+  },
+  {
+    "command": "^BZ",
+    "parameters": "orientation, height, line, lineAbove, type",
+    "description": "Postal bar code",
+    "supported": true
+  },
+  {
+    "command": "^CC",
+    "parameters": "caret",
+    "description": "Change caret (alternate command: ~CC )",
+    "supported": true
+  },
+  {
+    "command": "^CD",
+    "parameters": "delim",
+    "description": "Change delimiter (alternate command: ~CD )",
+    "supported": true
+  },
+  {
+    "command": "^CF",
+    "parameters": "fontName, height, width",
+    "description": "Change default font",
+    "supported": true
+  },
+  {
+    "command": "^CI",
+    "parameters": "charset, src1, dest1, src2, dest2, ...",
+    "description": "Change encoding (charsets 0-13, 15, 27, 28, 31, 33-36 only)",
+    "supported": true
+  },
+  {
+    "command": "^CM",
+    "parameters": "bAlias, eAlias, rAlias, aAlias, multiple",
+    "description": "Change memory letter designation",
+    "supported": true
+  },
+  {
+    "command": "^CN",
+    "parameters": "override",
+    "description": "Cut now",
+    "supported": true
+  },
+  {
+    "command": "^CO",
+    "parameters": "on, kilobytes, type",
+    "description": "Cache on",
+    "supported": true
+  },
+  {
+    "command": "^CP",
+    "parameters": "mode",
+    "description": "Remove label",
+    "supported": true
+  },
+  {
+    "command": "^CT",
+    "parameters": "tilde",
+    "description": "Change tilde (alternate command: ~CT )",
+    "supported": true
+  },
+  {
+    "command": "^CV",
+    "parameters": "validate",
+    "description": "Code validation (use the Labelary linter instead)",
+    "supported": false
+  },
+  {
+    "command": "^CW",
+    "parameters": "fontName, path",
+    "description": "Set font identifier",
+    "supported": true
+  },
+  {
+    "command": "~DB",
+    "parameters": "path, orient, height, width, ascent, space, glyphs, copyright, data",
+    "description": "Download bitmap font",
+    "supported": false
+  },
+  {
+    "command": "~DE",
+    "parameters": "path, size, data",
+    "description": "Download encoding",
+    "supported": false
+  },
+  {
+    "command": "^DF",
+    "parameters": "path",
+    "description": "Download format",
+    "supported": true
+  },
+  {
+    "command": "~DG",
+    "parameters": "path, totalBytes, rowBytes, data",
+    "description": "Download graphics",
+    "supported": true
+  },
+  {
+    "command": "~DN",
+    "parameters": "",
+    "description": "Abort download graphics",
+    "supported": true
+  },
+  {
+    "command": "~DS",
+    "parameters": "path, size, data",
+    "description": "Download scalable font",
+    "supported": false
+  },
+  {
+    "command": "~DT",
+    "parameters": "path, size, data",
+    "description": "Download TrueType font",
+    "supported": false
+  },
+  {
+    "command": "~DU",
+    "parameters": "path, size, data",
+    "description": "Download unbounded TrueType font",
+    "supported": true
+  },
+  {
+    "command": "~DY",
+    "parameters": "path, format, extension, totalBytes, rowBytes, data",
+    "description": "Download objects (extensions G, B, P and T only)",
+    "supported": true
+  },
+  {
+    "command": "~EG",
+    "parameters": "",
+    "description": "Erase all graphics (alternate command: ^EG )",
+    "supported": true
+  },
+  {
+    "command": "^FB",
+    "parameters": "maxWidth, maxLines, lineSpacing, alignment, hangingIndent",
+    "description": "Field block",
+    "supported": true
+  },
+  {
+    "command": "^FC",
+    "parameters": "indicator1, indicator2, indicator3",
+    "description": "Field clock",
+    "supported": true
+  },
+  {
+    "command": "^FD",
+    "parameters": "data",
+    "description": "Field data",
+    "supported": true
+  },
+  {
+    "command": "^FE",
+    "parameters": "embedChar",
+    "description": "Field data embed character",
+    "supported": true
+  },
+  {
+    "command": "^FH",
+    "parameters": "hexIndicator",
+    "description": "Field hexadecimal indicator",
+    "supported": true
+  },
+  {
+    "command": "^FL",
+    "parameters": "extensionPath, basePath, link",
+    "description": "Font link",
+    "supported": true
+  },
+  {
+    "command": "^FM",
+    "parameters": "x1, y1, x2, y2, ...",
+    "description": "Field multiple origin locations",
+    "supported": true
+  },
+  {
+    "command": "^FN",
+    "parameters": "fieldNumber",
+    "description": "Field number",
+    "supported": true
+  },
+  {
+    "command": "^FO",
+    "parameters": "x, y, alignment",
+    "description": "Field origin",
+    "supported": true
+  },
+  {
+    "command": "^FP",
+    "parameters": "direction, characterSpacing",
+    "description": "Field parameter",
+    "supported": true
+  },
+  {
+    "command": "^FR",
+    "parameters": "",
+    "description": "Field reverse print",
+    "supported": true
+  },
+  {
+    "command": "^FS",
+    "parameters": "",
+    "description": "Field separator (alternate command: 0x0F )",
+    "supported": true
+  },
+  {
+    "command": "^FT",
+    "parameters": "x, y, alignment",
+    "description": "Field typeset",
+    "supported": true
+  },
+  {
+    "command": "^FV",
+    "parameters": "data",
+    "description": "Field variable",
+    "supported": true
+  },
+  {
+    "command": "^FW",
+    "parameters": "orientation, alignment",
+    "description": "Field orientation",
+    "supported": true
+  },
+  {
+    "command": "^FX",
+    "parameters": "comment",
+    "description": "Comment",
+    "supported": true
+  },
+  {
+    "command": "^GB",
+    "parameters": "width, height, thickness, color, rounding",
+    "description": "Graphic box",
+    "supported": true
+  },
+  {
+    "command": "^GC",
+    "parameters": "diameter, thickness, color",
+    "description": "Graphic circle",
+    "supported": true
+  },
+  {
+    "command": "^GD",
+    "parameters": "width, height, thickness, color, orientation",
+    "description": "Graphic diagonal line",
+    "supported": true
+  },
+  {
+    "command": "^GE",
+    "parameters": "width, height, thickness, color",
+    "description": "Graphic ellipse",
+    "supported": true
+  },
+  {
+    "command": "^GF",
+    "parameters": "format, dataBytes, totalBytes, rowBytes, data",
+    "description": "Graphic field",
+    "supported": true
+  },
+  {
+    "command": "^GS",
+    "parameters": "orientation, height, width",
+    "description": "Graphic symbol",
+    "supported": true
+  },
+  {
+    "command": "~HB",
+    "parameters": "",
+    "description": "Battery status",
+    "supported": true
+  },
+  {
+    "command": "~HD",
+    "parameters": "",
+    "description": "Head diagnostic",
+    "supported": true
+  },
+  {
+    "command": "^HF",
+    "parameters": "path",
+    "description": "Host format",
+    "supported": true
+  },
+  {
+    "command": "^HG",
+    "parameters": "path",
+    "description": "Host graphic",
+    "supported": true
+  },
+  {
+    "command": "^HH",
+    "parameters": "",
+    "description": "Configuration label return",
+    "supported": true
+  },
+  {
+    "command": "~HI",
+    "parameters": "",
+    "description": "Host identification",
+    "supported": true
+  },
+  {
+    "command": "^HL",
+    "parameters": "",
+    "description": "Send RFID data log to host (alternate command: ~HL )",
+    "supported": true
+  },
+  {
+    "command": "~HM",
+    "parameters": "",
+    "description": "Host RAM status",
+    "supported": true
+  },
+  {
+    "command": "~HQ",
+    "parameters": "query",
+    "description": "Host query",
+    "supported": true
+  },
+  {
+    "command": "^HR",
+    "parameters": "prefix, suffix, start, end, antennaSelection",
+    "description": "Calibrate RFID tag position",
+    "supported": true
+  },
+  {
+    "command": "~HS",
+    "parameters": "",
+    "description": "Host status return",
+    "supported": true
+  },
+  {
+    "command": "^HT",
+    "parameters": "",
+    "description": "Host linked font list",
+    "supported": true
+  },
+  {
+    "command": "~HU",
+    "parameters": "",
+    "description": "Host alert configuration",
+    "supported": true
+  },
+  {
+    "command": "^HV",
+    "parameters": "fieldNumber, bytes, prefix, suffix, mode",
+    "description": "Host verification",
+    "supported": true
+  },
+  {
+    "command": "^HW",
+    "parameters": "path, format",
+    "description": "Host directory list",
+    "supported": true
+  },
+  {
+    "command": "^HY",
+    "parameters": "path",
+    "description": "Upload graphics",
+    "supported": true
+  },
+  {
+    "command": "^HZ",
+    "parameters": "selector, path, longFilenames",
+    "description": "Display description information",
+    "supported": true
+  },
+  {
+    "command": "^ID",
+    "parameters": "path",
+    "description": "Delete object",
+    "supported": true
+  },
+  {
+    "command": "^IL",
+    "parameters": "path",
+    "description": "Image load",
+    "supported": true
+  },
+  {
+    "command": "^IM",
+    "parameters": "path",
+    "description": "Image move",
+    "supported": true
+  },
+  {
+    "command": "^IS",
+    "parameters": "path, print",
+    "description": "Image save",
+    "supported": true
+  },
+  {
+    "command": "~JA",
+    "parameters": "",
+    "description": "Cancel all",
+    "supported": true
+  },
+  {
+    "command": "^JB",
+    "parameters": "device",
+    "description": "Initialize flash memory",
+    "supported": true
+  },
+  {
+    "command": "~JB",
+    "parameters": "",
+    "description": "Reset optional memory",
+    "supported": true
+  },
+  {
+    "command": "~JC",
+    "parameters": "",
+    "description": "Set media sensor calibration",
+    "supported": true
+  },
+  {
+    "command": "~JD",
+    "parameters": "",
+    "description": "Enable communications diagnostics",
+    "supported": true
+  },
+  {
+    "command": "~JE",
+    "parameters": "",
+    "description": "Disable communications diagnostics",
+    "supported": true
+  },
+  {
+    "command": "~JF",
+    "parameters": "pause",
+    "description": "Set battery condition",
+    "supported": true
+  },
+  {
+    "command": "~JG",
+    "parameters": "",
+    "description": "Graphing sensor calibration",
+    "supported": true
+  },
+  {
+    "command": "^JH",
+    "parameters": "settings",
+    "description": "Set early warning settings",
+    "supported": true
+  },
+  {
+    "command": "^JI",
+    "parameters": "path, console, echo, memory",
+    "description": "Start ZBI (alternate command: ~JI )",
+    "supported": false
+  },
+  {
+    "command": "^JJ",
+    "parameters": "opMode, appMode, signalMode, errMode, reprintMode, ribbonMode",
+    "description": "Set auxiliary port",
+    "supported": true
+  },
+  {
+    "command": "~JL",
+    "parameters": "",
+    "description": "Set label length",
+    "supported": true
+  },
+  {
+    "command": "^JM",
+    "parameters": "adjustment",
+    "description": "Set print density",
+    "supported": true
+  },
+  {
+    "command": "~JN",
+    "parameters": "",
+    "description": "Head test fatal",
+    "supported": true
+  },
+  {
+    "command": "~JO",
+    "parameters": "",
+    "description": "Head test not fatal",
+    "supported": true
+  },
+  {
+    "command": "~JP",
+    "parameters": "",
+    "description": "Pause and cancel format",
+    "supported": false
+  },
+  {
+    "command": "~JQ",
+    "parameters": "",
+    "description": "Stop ZBI",
+    "supported": false
+  },
+  {
+    "command": "~JR",
+    "parameters": "",
+    "description": "Power on reset",
+    "supported": true
+  },
+  {
+    "command": "^JS",
+    "parameters": "sensor",
+    "description": "Sensor select",
+    "supported": true
+  },
+  {
+    "command": "~JS",
+    "parameters": "sequence",
+    "description": "Change backfeed sequence",
+    "supported": true
+  },
+  {
+    "command": "^JT",
+    "parameters": "interval, manual, first, last",
+    "description": "Set head test interval",
+    "supported": true
+  },
+  {
+    "command": "^JU",
+    "parameters": "configuration",
+    "description": "Configuration update",
+    "supported": true
+  },
+  {
+    "command": "^JW",
+    "parameters": "tension",
+    "description": "Set ribbon tension",
+    "supported": true
+  },
+  {
+    "command": "~JX",
+    "parameters": "",
+    "description": "Cancel current format",
+    "supported": true
+  },
+  {
+    "command": "^JZ",
+    "parameters": "reprint",
+    "description": "Reprint after error",
+    "supported": true
+  },
+  {
+    "command": "~KB",
+    "parameters": "",
+    "description": "Kill battery",
+    "supported": true
+  },
+  {
+    "command": "^KC",
+    "parameters": "enable, device, prefix, identifier",
+    "description": "Set DHCP client ID",
+    "supported": true
+  },
+  {
+    "command": "^KD",
+    "parameters": "format",
+    "description": "Select date and time format",
+    "supported": true
+  },
+  {
+    "command": "^KL",
+    "parameters": "language",
+    "description": "Select language",
+    "supported": true
+  },
+  {
+    "command": "^KN",
+    "parameters": "name, description",
+    "description": "Set printer name",
+    "supported": true
+  },
+  {
+    "command": "^KP",
+    "parameters": "password, level",
+    "description": "Set control panel password",
+    "supported": true
+  },
+  {
+    "command": "^KV",
+    "parameters": "cutAmount, cutMargin, presentType, presentTimeout, loopLen",
+    "description": "Kiosk values",
+    "supported": true
+  },
+  {
+    "command": "^LF",
+    "parameters": "",
+    "description": "List font links",
+    "supported": true
+  },
+  {
+    "command": "^LH",
+    "parameters": "x, y",
+    "description": "Label home",
+    "supported": true
+  },
+  {
+    "command": "^LL",
+    "parameters": "length, allMedia",
+    "description": "Label length",
+    "supported": true
+  },
+  {
+    "command": "^LR",
+    "parameters": "reverse",
+    "description": "Label reverse print",
+    "supported": true
+  },
+  {
+    "command": "^LS",
+    "parameters": "distance",
+    "description": "Label shift",
+    "supported": true
+  },
+  {
+    "command": "^LT",
+    "parameters": "distance",
+    "description": "Label top",
+    "supported": true
+  },
+  {
+    "command": "^MA",
+    "parameters": "type, print, threshold, frequency, units",
+    "description": "Maintenance alerts",
+    "supported": true
+  },
+  {
+    "command": "^MC",
+    "parameters": "clear",
+    "description": "Map clear",
+    "supported": true
+  },
+  {
+    "command": "^MD",
+    "parameters": "darknessModifier",
+    "description": "Modify darkness",
+    "supported": true
+  },
+  {
+    "command": "^MF",
+    "parameters": "powerupAction, closingAction",
+    "description": "Media feed",
+    "supported": true
+  },
+  {
+    "command": "^MI",
+    "parameters": "type, message",
+    "description": "Adjust maintenance information message",
+    "supported": true
+  },
+  {
+    "command": "^ML",
+    "parameters": "maxLength",
+    "description": "Set max label length",
+    "supported": true
+  },
+  {
+    "command": "^MM",
+    "parameters": "mode, prepeel",
+    "description": "Print mode",
+    "supported": true
+  },
+  {
+    "command": "^MN",
+    "parameters": "media, offset",
+    "description": "Media tracking",
+    "supported": true
+  },
+  {
+    "command": "^MP",
+    "parameters": "function",
+    "description": "Mode protection",
+    "supported": true
+  },
+  {
+    "command": "^MT",
+    "parameters": "mediaType",
+    "description": "Media type",
+    "supported": true
+  },
+  {
+    "command": "^MU",
+    "parameters": "units, baseDpi, desiredDpi",
+    "description": "Set units of measurement",
+    "supported": true
+  },
+  {
+    "command": "^MW",
+    "parameters": "enable",
+    "description": "Modify head cold warning",
+    "supported": true
+  },
+  {
+    "command": "^NB",
+    "parameters": "check",
+    "description": "Set network boot print server check",
+    "supported": true
+  },
+  {
+    "command": "^NC",
+    "parameters": "device",
+    "description": "Set primary network device",
+    "supported": true
+  },
+  {
+    "command": "~NC",
+    "parameters": "networkId",
+    "description": "Network connect",
+    "supported": true
+  },
+  {
+    "command": "^ND",
+    "parameters": "device, res, ip, mask, gateway, wins, timeout, secs, arp, port",
+    "description": "Modify network settings",
+    "supported": true
+  },
+  {
+    "command": "^NI",
+    "parameters": "networkId",
+    "description": "Network ID number",
+    "supported": true
+  },
+  {
+    "command": "^NN",
+    "parameters": "name, contact, location, getCommunity, setCommunity, trapCommunity",
+    "description": "Configure SNMP",
+    "supported": true
+  },
+  {
+    "command": "^NP",
+    "parameters": "device",
+    "description": "Set primary device",
+    "supported": true
+  },
+  {
+    "command": "~NR",
+    "parameters": "",
+    "description": "Set all network printers transparent",
+    "supported": true
+  },
+  {
+    "command": "^NS",
+    "parameters": "res, ip, mask, gateway, wins, timeout, secs, arp, port",
+    "description": "Modify wired network settings",
+    "supported": true
+  },
+  {
+    "command": "~NT",
+    "parameters": "",
+    "description": "Set current printer transparent",
+    "supported": true
+  },
+  {
+    "command": "^NT",
+    "parameters": "server, domain",
+    "description": "Configure SMTP",
+    "supported": true
+  },
+  {
+    "command": "^NW",
+    "parameters": "timeout",
+    "description": "Set password timeout",
+    "supported": true
+  },
+  {
+    "command": "^PA",
+    "parameters": "defaultGlyph, bidi, charShaping, openTypeSupport",
+    "description": "Advanced text properties",
+    "supported": true
+  },
+  {
+    "command": "^PF",
+    "parameters": "rows",
+    "description": "Slew rows",
+    "supported": true
+  },
+  {
+    "command": "^PH",
+    "parameters": "",
+    "description": "Slew to home position (alternate command: ~PH )",
+    "supported": true
+  },
+  {
+    "command": "~PL",
+    "parameters": "length",
+    "description": "Additional present length",
+    "supported": true
+  },
+  {
+    "command": "^PM",
+    "parameters": "mirror",
+    "description": "Print mirror image",
+    "supported": true
+  },
+  {
+    "command": "~PM",
+    "parameters": "serialNumber, wipeCount",
+    "description": "Decommission printer",
+    "supported": true
+  },
+  {
+    "command": "^PN",
+    "parameters": "length",
+    "description": "Present now",
+    "supported": true
+  },
+  {
+    "command": "^PO",
+    "parameters": "orientation",
+    "description": "Print orientation",
+    "supported": true
+  },
+  {
+    "command": "^PP",
+    "parameters": "",
+    "description": "Programmable pause (alternate command: ~PP )",
+    "supported": false
+  },
+  {
+    "command": "^PQ",
+    "parameters": "labels, labelsBetweenPauses, replicates, noPause, cutOnError",
+    "description": "Print quantity",
+    "supported": true
+  },
+  {
+    "command": "^PR",
+    "parameters": "printSpeed, slewSpeed, backfeedSpeed",
+    "description": "Print rate",
+    "supported": true
+  },
+  {
+    "command": "~PR",
+    "parameters": "",
+    "description": "Applicator reprint",
+    "supported": false
+  },
+  {
+    "command": "~PS",
+    "parameters": "",
+    "description": "Print start",
+    "supported": false
+  },
+  {
+    "command": "^PW",
+    "parameters": "width",
+    "description": "Print width",
+    "supported": true
+  },
+  {
+    "command": "^RA",
+    "parameters": "fieldNumber, format, retries, motion, byteType",
+    "description": "Read RFID AFI or DSFID byte",
+    "supported": false
+  },
+  {
+    "command": "^RB",
+    "parameters": "totalBits, partition1, partition2, ... , partition16",
+    "description": "Configure RFID EPC data structure",
+    "supported": true
+  },
+  {
+    "command": "^RE",
+    "parameters": "enable, retries",
+    "description": "Enable RFID EAS bit",
+    "supported": true
+  },
+  {
+    "command": "^RF",
+    "parameters": "operation, format, passwordOrBlock, bytes, memoryBank",
+    "description": "Read or write RFID data (write operations only)",
+    "supported": true
+  },
+  {
+    "command": "^RI",
+    "parameters": "fieldNumber, order, retries, motion",
+    "description": "Read RFID tag ID",
+    "supported": false
+  },
+  {
+    "command": "^RL",
+    "parameters": "lockAction, p1, p2, epcOp, userOp",
+    "description": "Lock and unlock RFID tag memory",
+    "supported": true
+  },
+  {
+    "command": "^RM",
+    "parameters": "enable",
+    "description": "Configure RFID motion",
+    "supported": true
+  },
+  {
+    "command": "^RN",
+    "parameters": "enable",
+    "description": "Configure RFID multiple tag detection",
+    "supported": true
+  },
+  {
+    "command": "~RO",
+    "parameters": "counter",
+    "description": "Reset counter",
+    "supported": true
+  },
+  {
+    "command": "^RQ",
+    "parameters": "format, chipType, option",
+    "description": "Write RFID EPC data and passwords",
+    "supported": true
+  },
+  {
+    "command": "^RR",
+    "parameters": "retries, adaptive",
+    "description": "Configure RFID retries and adaptive antenna",
+    "supported": true
+  },
+  {
+    "command": "^RS",
+    "parameters": "type, pos, voidLen, labels, onError, signal, deprecated, voidSpeed",
+    "description": "Configure RFID",
+    "supported": true
+  },
+  {
+    "command": "^RT",
+    "parameters": "fieldNumber, startBlock, blocks, format, retries, motion, mode",
+    "description": "Read RFID tag",
+    "supported": false
+  },
+  {
+    "command": "^RU",
+    "parameters": "prefix, escapeChar",
+    "description": "Read RFID tag ID",
+    "supported": false
+  },
+  {
+    "command": "~RV",
+    "parameters": "enable",
+    "description": "Configure RFID reporting",
+    "supported": true
+  },
+  {
+    "command": "^RW",
+    "parameters": "readPower, writePower, antennaElement",
+    "description": "Configure RFID power levels",
+    "supported": true
+  },
+  {
+    "command": "^RZ",
+    "parameters": "password, passwordType, lockType",
+    "description": "Set RFID tag password",
+    "supported": true
+  },
+  {
+    "command": "^SC",
+    "parameters": "baud, wordBits, parity, stopBits, mode, protocol",
+    "description": "Set serial communications",
+    "supported": true
+  },
+  {
+    "command": "~SD",
+    "parameters": "darkness",
+    "description": "Set darkness",
+    "supported": true
+  },
+  {
+    "command": "^SE",
+    "parameters": "path",
+    "description": "Select encoding",
+    "supported": false
+  },
+  {
+    "command": "^SF",
+    "parameters": "mask, increment",
+    "description": "Serialized field",
+    "supported": true
+  },
+  {
+    "command": "^SI",
+    "parameters": "setting, value",
+    "description": "Set sensor intensity",
+    "supported": true
+  },
+  {
+    "command": "^SL",
+    "parameters": "mode, language",
+    "description": "Set RTC mode and language",
+    "supported": true
+  },
+  {
+    "command": "^SN",
+    "parameters": "start, increment, pad",
+    "description": "Serialized data",
+    "supported": true
+  },
+  {
+    "command": "^SO",
+    "parameters": "clock, months, days, years, hours, minutes, seconds",
+    "description": "Set RTC offset",
+    "supported": true
+  },
+  {
+    "command": "^SP",
+    "parameters": "row",
+    "description": "Start print",
+    "supported": true
+  },
+  {
+    "command": "^SQ",
+    "parameters": "condition, destination, stop",
+    "description": "Stop and start alerts",
+    "supported": true
+  },
+  {
+    "command": "^SR",
+    "parameters": "resistance",
+    "description": "Set printhead resistance",
+    "supported": true
+  },
+  {
+    "command": "^SS",
+    "parameters": "web, media, ribbon, length, int1, int2, sense, mediaSense, ledSense",
+    "description": "Set media sensors",
+    "supported": true
+  },
+  {
+    "command": "^ST",
+    "parameters": "month, day, year, hour, minute, second, format",
+    "description": "Set RTC date and time",
+    "supported": true
+  },
+  {
+    "command": "^SX",
+    "parameters": "condition, destination, set, clear, setting, port",
+    "description": "Set alert",
+    "supported": true
+  },
+  {
+    "command": "^SZ",
+    "parameters": "version",
+    "description": "Set ZPL version (version 2 only)",
+    "supported": true
+  },
+  {
+    "command": "~TA",
+    "parameters": "adjustment",
+    "description": "Tear-off adjust position",
+    "supported": true
+  },
+  {
+    "command": "^TB",
+    "parameters": "orientation, maxWidth, maxHeight",
+    "description": "Text block",
+    "supported": true
+  },
+  {
+    "command": "^TO",
+    "parameters": "from, to",
+    "description": "Transfer object",
+    "supported": true
+  },
+  {
+    "command": "^WA",
+    "parameters": "receive, transmit",
+    "description": "Configure wireless antenna",
+    "supported": true
+  },
+  {
+    "command": "~WC",
+    "parameters": "",
+    "description": "Print configuration label",
+    "supported": true
+  },
+  {
+    "command": "^WD",
+    "parameters": "path",
+    "description": "Print directory label",
+    "supported": true
+  },
+  {
+    "command": "^WE",
+    "parameters": "mode, index, authType, keyType, key1, key2, key3, key4",
+    "description": "Configure WEP",
+    "supported": true
+  },
+  {
+    "command": "^WF",
+    "parameters": "retries, motion, protect, format, type",
+    "description": "Write RFID AFI or DSFID byte",
+    "supported": true
+  },
+  {
+    "command": "^WI",
+    "parameters": "res, ip, mask, gateway, wins, timeout, secs, arp, port",
+    "description": "Modify wireless network settings",
+    "supported": true
+  },
+  {
+    "command": "^WL",
+    "parameters": "mode, username, password",
+    "description": "Configure LEAP",
+    "supported": true
+  },
+  {
+    "command": "~WL",
+    "parameters": "",
+    "description": "Print network configuration label",
+    "supported": true
+  },
+  {
+    "command": "^WP",
+    "parameters": "oldPassword, newPassword",
+    "description": "Set wireless password",
+    "supported": true
+  },
+  {
+    "command": "~WQ",
+    "parameters": "query",
+    "description": "Write query",
+    "supported": true
+  },
+  {
+    "command": "^WR",
+    "parameters": "rate1, rate2, rate55, rate11, power",
+    "description": "Set wireless transmit rate",
+    "supported": true
+  },
+  {
+    "command": "~WR",
+    "parameters": "",
+    "description": "Reset wireless radio card",
+    "supported": true
+  },
+  {
+    "command": "^WS",
+    "parameters": "essid, mode, preamble, pulse, interval, mask, international",
+    "description": "Configure wireless radio card",
+    "supported": true
+  },
+  {
+    "command": "^WT",
+    "parameters": "block, retries, motion, protect, format, verify",
+    "description": "Write RFID tag",
+    "supported": true
+  },
+  {
+    "command": "^WV",
+    "parameters": "enable",
+    "description": "Configure RFID write verify",
+    "supported": true
+  },
+  {
+    "command": "^WX",
+    "parameters": "securityType, parameters",
+    "description": "Configure wireless security",
+    "supported": true
+  },
+  {
+    "command": "^XA",
+    "parameters": "",
+    "description": "Start format (alternate command: 0x02 )",
+    "supported": true
+  },
+  {
+    "command": "^XB",
+    "parameters": "",
+    "description": "Supress backfeed",
+    "supported": true
+  },
+  {
+    "command": "^XF",
+    "parameters": "path",
+    "description": "Recall format",
+    "supported": true
+  },
+  {
+    "command": "^XG",
+    "parameters": "path, magnificationX, magnificationY",
+    "description": "Recall graphics",
+    "supported": true
+  },
+  {
+    "command": "^XS",
+    "parameters": "length, threshold, gain",
+    "description": "Set dynamic calibration",
+    "supported": true
+  },
+  {
+    "command": "^XZ",
+    "parameters": "",
+    "description": "End format (alternate command: 0x03 )",
+    "supported": true
+  },
+  {
+    "command": "^ZZ",
+    "parameters": "seconds, immediate",
+    "description": "Printer sleep",
+    "supported": true
+  }
+]
