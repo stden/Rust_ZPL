@@ -47,6 +47,9 @@ impl Parser {
         parser.register_handler(Box::new(commands::LabelLengthHandler));
         parser.register_handler(Box::new(commands::LabelHomeHandler));
         parser.register_handler(Box::new(commands::PrintModeHandler));
+        parser.register_handler(Box::new(commands::PrintOrientationParser));
+        parser.register_handler(Box::new(commands::MediaTypeParser));
+        parser.register_handler(Box::new(commands::MediaTrackingParser));
         parser.register_handler(Box::new(commands::FontHandler));
         parser.register_handler(Box::new(commands::FieldOriginHandler));
         parser.register_handler(Box::new(commands::FieldBlockHandler));
@@ -78,6 +81,7 @@ impl Parser {
             if command.eq_ignore_ascii_case("^XA") {
                 // Start of new label: reset state and buffer
                 self.printer_state.reset_preserving_graphics();
+                self.printer_state.reset_for_new_label();
                 elements.clear();
                 in_label = true;
                 continue;

@@ -19,3 +19,25 @@ impl FieldOrientation {
         }
     }
 }
+
+impl From<FieldOrientation> for super::Orientation {
+    fn from(value: FieldOrientation) -> Self {
+        match value {
+            FieldOrientation::Normal => super::Orientation::Normal,
+            FieldOrientation::Rotate90 => super::Orientation::Rotated90,
+            FieldOrientation::Rotate180 => super::Orientation::Rotated180,
+            FieldOrientation::Rotate270 => super::Orientation::Rotated270,
+        }
+    }
+}
+
+impl From<super::Orientation> for FieldOrientation {
+    fn from(value: super::Orientation) -> Self {
+        match value {
+            super::Orientation::Normal => FieldOrientation::Normal,
+            super::Orientation::Rotated90 => FieldOrientation::Rotate90,
+            super::Orientation::Rotated180 => FieldOrientation::Rotate180,
+            super::Orientation::Rotated270 => FieldOrientation::Rotate270,
+        }
+    }
+}
