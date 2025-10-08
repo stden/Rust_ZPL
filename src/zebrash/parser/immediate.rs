@@ -1,0 +1,121 @@
+//! Immediate (tilde-prefixed) command handling.
+//!
+//! ZPL uses "tilde" commands that execute outside of the normal ^XA/^XZ
+//! format blocks. The parser handles a subset of these commands to keep the
+//! virtual printer state in sync with what a physical printer would do.
+
+use std::io::Read;
+
+use base64::Engine;
+use base64::engine::general_purpose::STANDARD as BASE64_STANDARD;
+use flate2::read::ZlibDecoder;
+
+use super::ParserError;
+use crate::zebrash::{Element, PrinterState};
+
+/// Attempt to handle an immediate (tilde-prefixed) command.
+///
+/// Returns `Ok(true)` when the command is recognised and processed, `Ok(false)`
+/// when the caller should treat it as unsupported.
+pub fn handle_immediate_command(
+    command: &str,
+    state: &mut PrinterState,
+    in_label: &mut bool,
+    elements: &mut Vec<Element>,
+) -> Result<bool, ParserError> {
+    if command.eq_ignore_ascii_case("~JO") {
+        state.reset_preserving_graphics();
+        elements.clear();
+        *in_label = false;
+        return Ok(true);
+    }
+
+    if command.len() >= 3 && command[..3].eq_ignore_ascii_case("~CC") {
+        // Tokenizer already updated the caret character. No additional state
+        // changes are necessary here.
+        return Ok(true);
+    }
+
+    if command.len() >= 3 && command[..3].eq_ignore_ascii_case("~CT") {
+        // Similar to ~CC: the tokenizer remaps the tilde character, so there is
+        // nothing else to track in the printer state.
+        return Ok(true);
+    }
+
+    if command.len() >= 4 && command[..4].eq_ignore_ascii_case("~DGR") {
+        download_graphic(&command[4..], state)?;
+        return Ok(true);
+    }
+
+    Ok(false)
+}
+
+fn download_graphic(params: &str, state: &mut PrinterState) -> Result<(), ParserError> {
+    let mut payload = params.trim_start();
+    if payload.starts_with(':') {
+        payload = &payload[1..];
+    }
+
+    if payload.is_empty() {
+        return Ok(());
+    }
+
+    let mut iter = payload.splitn(4, ',');
+    let name = iter.next().unwrap_or("").trim();
+    let total_bytes = iter
+        .next()
+        .and_then(|value| value.trim().parse::<usize>().ok());
+    let _bytes_per_row = iter
+        .next()
+        .and_then(|value| value.trim().parse::<usize>().ok());
+    let data_segment = iter.next().unwrap_or("").trim();
+
+    if name.is_empty() || data_segment.is_empty() {
+        return Ok(());
+    }
+
+    let graphic = decode_graphic_data(data_segment)?;
+
+    if let Some(expected) = total_bytes {
+        if expected != graphic.len() {
+            // Zebra printers accept commands even when the byte count does not
+            // match, but logging a mismatch helps to spot malformed fixtures.
+            // We keep the decoded data regardless of this discrepancy.
+        }
+    }
+
+    state.stored_graphics.insert(name.to_string(), graphic);
+
+    Ok(())
+}
+
+fn decode_graphic_data(data: &str) -> Result<Vec<u8>, ParserError> {
+    let cleaned = data.trim();
+    if let Some(rest) = cleaned.strip_prefix(":Z64:") {
+        let (encoded, _) = rest.split_once(':').unwrap_or((rest, ""));
+        let bytes = BASE64_STANDARD
+            .decode(encoded)
+            .map_err(|_| ParserError::InvalidCommand("~DGR".to_string()))?;
+        let mut decoder = ZlibDecoder::new(&bytes[..]);
+        let mut output = Vec::new();
+        decoder
+            .read_to_end(&mut output)
+            .map_err(|_| ParserError::InvalidCommand("~DGR".to_string()))?;
+        return Ok(output);
+    }
+
+    let mut ascii = String::with_capacity(cleaned.len());
+    for ch in cleaned.chars() {
+        if !ch.is_ascii_whitespace() {
+            ascii.push(ch);
+        }
+    }
+
+    if ascii.is_empty() {
+        return Ok(Vec::new());
+    }
+
+    let decoded =
+        hex::decode(ascii).map_err(|_| ParserError::InvalidCommand("~DGR".to_string()))?;
+    Ok(decoded)
+}

@@ -84,4 +84,10 @@ impl PrinterState {
         // Label home defaults to 0,0 per Zebra spec
         self.label_home = Point { x: 0, y: 0 };
     }
+
+    pub fn reset_preserving_graphics(&mut self) {
+        let stored = std::mem::take(&mut self.stored_graphics);
+        self.reset();
+        self.stored_graphics = stored;
+    }
 }
