@@ -31,6 +31,20 @@ pub enum ZplCommand {
         color: char,
         rounding: u32,
     },
+    /// Graphic Circle (^GC) - diameter, thickness, color
+    GraphicCircle {
+        diameter: u32,
+        thickness: u32,
+        color: char,
+    },
+    /// Graphic Diagonal Line (^GD) - width, height, thickness, color, orientation
+    GraphicDiagonalLine {
+        width: u32,
+        height: u32,
+        thickness: u32,
+        color: char,
+        orientation: char,
+    },
 }
 
 /// Represents a ZPL document
@@ -133,6 +147,30 @@ impl ZplDocument {
                         rounding,
                     });
                 }
+            } else if let Some(params_str) = part.strip_prefix("GC") {
+                let params: Vec<&str> = params_str.split(',').collect();
+                let diameter = params.first().and_then(|s| s.parse().ok()).unwrap_or(0);
+                let thickness = params.get(1).and_then(|s| s.parse().ok()).unwrap_or(0);
+                let color = params.get(2).and_then(|s| s.chars().next()).unwrap_or('B');
+                doc.add_command(ZplCommand::GraphicCircle {
+                    diameter,
+                    thickness,
+                    color,
+                });
+            } else if let Some(params_str) = part.strip_prefix("GD") {
+                let params: Vec<&str> = params_str.split(',').collect();
+                let width = params.first().and_then(|s| s.parse().ok()).unwrap_or(0);
+                let height = params.get(1).and_then(|s| s.parse().ok()).unwrap_or(0);
+                let thickness = params.get(2).and_then(|s| s.parse().ok()).unwrap_or(0);
+                let color = params.get(3).and_then(|s| s.chars().next()).unwrap_or('B');
+                let orientation = params.get(4).and_then(|s| s.chars().next()).unwrap_or('R');
+                doc.add_command(ZplCommand::GraphicDiagonalLine {
+                    width,
+                    height,
+                    thickness,
+                    color,
+                    orientation,
+                });
             }
         }
 
@@ -163,6 +201,20 @@ impl ZplDocument {
                     rounding,
                 } => result.push_str(&format!(
                     "^GB{width},{height},{thickness},{color},{rounding}"
+                )),
+                ZplCommand::GraphicCircle {
+                    diameter,
+                    thickness,
+                    color,
+                } => result.push_str(&format!("^GC{diameter},{thickness},{color}")),
+                ZplCommand::GraphicDiagonalLine {
+                    width,
+                    height,
+                    thickness,
+                    color,
+                    orientation,
+                } => result.push_str(&format!(
+                    "^GD{width},{height},{thickness},{color},{orientation}"
                 )),
             }
         }
@@ -429,5 +481,73 @@ mod tests {
 
         let zpl = doc.to_zpl();
         assert_eq!(zpl, "^XA^FO10,20^GB100,200,3,B,5^FS^XZ");
+    }
+
+    #[test]
+    fn test_parse_graphic_circle() {
+        let zpl = "^XA^FO50,50^GC100,5,W^FS^XZ";
+        let doc = ZplDocument::parse(zpl).unwrap();
+
+        assert!(doc.is_valid());
+        assert_eq!(doc.commands.len(), 5);
+        if let ZplCommand::GraphicCircle {
+            diameter,
+            thickness,
+            color,
+        } = &doc.commands[2]
+        {
+            assert_eq!(*diameter, 100);
+            assert_eq!(*thickness, 5);
+            assert_eq!(*color, 'W');
+        } else {
+            panic!("Expected graphic circle");
+        }
+    }
+
+    #[test]
+    fn test_parse_graphic_diagonal_line() {
+        let zpl = "^XA^FO0,0^GD200,150,4,B,L^FS^XZ";
+        let doc = ZplDocument::parse(zpl).unwrap();
+
+        assert!(doc.is_valid());
+        assert_eq!(doc.commands.len(), 5);
+        if let ZplCommand::GraphicDiagonalLine {
+            width,
+            height,
+            thickness,
+            color,
+            orientation,
+        } = &doc.commands[2]
+        {
+            assert_eq!(*width, 200);
+            assert_eq!(*height, 150);
+            assert_eq!(*thickness, 4);
+            assert_eq!(*color, 'B');
+            assert_eq!(*orientation, 'L');
+        } else {
+            panic!("Expected graphic diagonal line");
+        }
+    }
+
+    #[test]
+    fn test_to_zpl_graphic_circle_and_diagonal() {
+        let mut doc = ZplDocument::new();
+        doc.add_command(ZplCommand::StartFormat);
+        doc.add_command(ZplCommand::GraphicCircle {
+            diameter: 80,
+            thickness: 3,
+            color: 'B',
+        });
+        doc.add_command(ZplCommand::GraphicDiagonalLine {
+            width: 120,
+            height: 60,
+            thickness: 2,
+            color: 'W',
+            orientation: 'R',
+        });
+        doc.add_command(ZplCommand::EndFormat);
+
+        let zpl = doc.to_zpl();
+        assert_eq!(zpl, "^XA^GC80,3,B^GD120,60,2,W,R^XZ");
     }
 }

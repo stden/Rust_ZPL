@@ -149,6 +149,40 @@ fn test_graphic_box_line_vertical() {
 }
 
 #[test]
+fn test_graphic_circle_command() {
+    let zpl = b"^XA^FO20,30^GC80,4,B^FS^XZ";
+    let mut parser = Parser::new();
+    let labels = parser.parse(zpl).expect("Failed to parse");
+
+    match &labels[0].elements[0].kind {
+        ElementKind::GraphicCircle(circle) => {
+            assert_eq!(circle.origin.unwrap().x, 20);
+            assert_eq!(circle.origin.unwrap().y, 30);
+            assert_eq!(circle.diameter, 80);
+            assert_eq!(circle.border_thickness, 4);
+        }
+        other => panic!("Expected graphic circle, got {other:?}"),
+    }
+}
+
+#[test]
+fn test_graphic_diagonal_line_command() {
+    let zpl = b"^XA^FO0,0^GD100,50,3,W,L^FS^XZ";
+    let mut parser = Parser::new();
+    let labels = parser.parse(zpl).expect("Failed to parse");
+
+    match &labels[0].elements[0].kind {
+        ElementKind::GraphicDiagonalLine(line) => {
+            assert_eq!(line.width, 100);
+            assert_eq!(line.height, 50);
+            assert_eq!(line.border_thickness, 3);
+            assert!(line.top_to_bottom);
+        }
+        other => panic!("Expected graphic diagonal line, got {other:?}"),
+    }
+}
+
+#[test]
 fn test_field_block_all_parameters() {
     let zpl = b"^XA^FB800,10,5,J,15^FO10,10^FDText^FS^XZ";
     let mut parser = Parser::new();

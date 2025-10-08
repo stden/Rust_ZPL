@@ -5,7 +5,10 @@
 use ab_glyph::{FontVec, PxScale};
 use image::{ImageBuffer, Rgba, RgbaImage};
 use imageproc::{
-    drawing::{draw_filled_circle_mut, draw_filled_rect_mut, draw_hollow_rect_mut, draw_text_mut},
+    drawing::{
+        draw_filled_circle_mut, draw_filled_rect_mut, draw_hollow_circle_mut, draw_hollow_rect_mut,
+        draw_line_segment_mut, draw_text_mut,
+    },
     rect::Rect,
 };
 
@@ -220,11 +223,79 @@ impl Drawer {
                         }
                     }
                 }
-                ElementKind::GraphicCircle(_) => {
-                    // TODO: Implement circle rendering
+                ElementKind::GraphicCircle(circle_elem) => {
+                    if let Some(origin) = circle_elem.origin {
+                        let x = (origin.x + home.x).max(0);
+                        let y = (origin.y + home.y).max(0);
+                        let diameter = circle_elem.diameter.max(1);
+                        let radius = (diameter as i32) / 2;
+                        let centre_x = x + radius;
+                        let centre_y = y + radius;
+                        let colour = circle_elem
+                            .line_color
+                            .map(|c| Rgba([c.0, c.1, c.2, 255u8]))
+                            .unwrap_or(black);
+
+                        if radius > 0 {
+                            let thickness = circle_elem.border_thickness.max(1) as i32;
+                            for offset in 0..thickness {
+                                let current_radius = radius - offset;
+                                if current_radius > 0 {
+                                    draw_hollow_circle_mut(
+                                        &mut img,
+                                        (centre_x, centre_y),
+                                        current_radius,
+                                        colour,
+                                    );
+                                }
+                            }
+                        } else {
+                            draw_filled_circle_mut(&mut img, (centre_x, centre_y), 1, colour);
+                        }
+                    }
                 }
-                ElementKind::GraphicDiagonalLine(_) => {
-                    // TODO: Implement diagonal line rendering
+                ElementKind::GraphicDiagonalLine(line_elem) => {
+                    if let Some(origin) = line_elem.origin {
+                        let x = (origin.x + home.x).max(0);
+                        let y = (origin.y + home.y).max(0);
+                        let width = line_elem.width as i32;
+                        let height = line_elem.height as i32;
+                        let thickness = line_elem.border_thickness.max(1) as i32;
+                        let colour = line_elem
+                            .line_color
+                            .map(|c| Rgba([c.0, c.1, c.2, 255u8]))
+                            .unwrap_or(black);
+
+                        if width == 0 && height == 0 {
+                            continue;
+                        }
+
+                        let (start_x, start_y, end_x, end_y) = if line_elem.top_to_bottom {
+                            (x as f32, y as f32, (x + width) as f32, (y + height) as f32)
+                        } else {
+                            (x as f32, (y + height) as f32, (x + width) as f32, y as f32)
+                        };
+
+                        let dx = end_x - start_x;
+                        let dy = end_y - start_y;
+                        let length = (dx * dx + dy * dy).sqrt().max(1.0);
+                        let nx = dy / length;
+                        let ny = -dx / length;
+                        let half = (thickness as f32 - 1.0) / 2.0;
+
+                        for i in 0..thickness {
+                            let offset = i as f32 - half;
+                            let ox = nx * offset;
+                            let oy = ny * offset;
+
+                            draw_line_segment_mut(
+                                &mut img,
+                                (start_x + ox, start_y + oy),
+                                (end_x + ox, end_y + oy),
+                                colour,
+                            );
+                        }
+                    }
                 }
                 ElementKind::Barcode(_) => {
                     // TODO: Implement barcode rendering

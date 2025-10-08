@@ -52,6 +52,8 @@ impl Parser {
         parser.register_handler(Box::new(commands::FieldDataHandler));
         parser.register_handler(Box::new(commands::FieldSeparatorHandler));
         parser.register_handler(Box::new(commands::GraphicBoxHandler));
+        parser.register_handler(Box::new(commands::GraphicCircleHandler));
+        parser.register_handler(Box::new(commands::GraphicDiagonalLineHandler));
         parser.register_handler(Box::new(commands::Code128Handler));
 
         // Fallback handler for unsupported commands

@@ -81,14 +81,18 @@ pub struct GraphicCircleElement {
     pub origin: Option<Point>,
     pub diameter: u32,
     pub border_thickness: u32,
+    pub line_color: Option<LineColor>,
     pub reverse_print: bool,
 }
 
 #[derive(Debug, Clone, Default)]
 pub struct GraphicDiagonalLineElement {
-    pub start: Option<Point>,
-    pub end: Option<Point>,
-    pub thickness: u32,
+    pub origin: Option<Point>,
+    pub width: u32,
+    pub height: u32,
+    pub border_thickness: u32,
+    pub line_color: Option<LineColor>,
+    pub top_to_bottom: bool,
     pub reverse_print: bool,
 }
 
