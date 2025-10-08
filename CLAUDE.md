@@ -98,9 +98,9 @@ cargo build --release --bin compare_with_labelary
 | | ^LL | ✅ | ✅ | Длина метки |
 | | ^LH | ✅ | ✅ | Label home (смещение) |
 | | ^MM | ✅ | ✅ | Режим печати |
-| | ^PO | ❌ | ❌ | Print Orientation |
-| | ^MT | ❌ | ❌ | Media Type |
-| | ^MN | ❌ | ❌ | Media Tracking |
+| | ^PO | ✅ | ❌ | Print Orientation |
+| | ^MT | ✅ | ❌ | Media Type |
+| | ^MN | ✅ | ❌ | Media Tracking |
 | **Поля** | ^FO | ✅ | ✅ | Field origin |
 | | ^FD / ^FS | ✅ | ✅ | Field data |
 | | ^FB | ⚠️ | ⚠️ | Field block (частично) |

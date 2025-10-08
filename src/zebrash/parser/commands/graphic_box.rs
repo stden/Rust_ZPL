@@ -41,8 +41,8 @@ impl CommandHandler for GraphicBoxHandler {
 
         // Parse optional line color
         let line_color = parts.get(3).and_then(|s| match s.to_uppercase().as_str() {
-            "B" => Some(LineColor(0, 0, 0)),       // Black
-            "W" => Some(LineColor(255, 255, 255)), // White
+            "B" => Some(LineColor::Black),
+            "W" => Some(LineColor::White),
             _ => None,
         });
 
@@ -107,7 +107,7 @@ mod tests {
                 assert_eq!(gb.border_thickness, 5);
                 assert!(gb.line_color.is_some());
                 let color = gb.line_color.unwrap();
-                assert_eq!(color.0, 0); // Black
+                assert_eq!(color, LineColor::Black);
             }
             _ => panic!("Expected graphic box element"),
         }
