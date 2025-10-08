@@ -151,7 +151,7 @@ impl ZplDocument {
                 let params: Vec<&str> = params_str.split(',').collect();
                 if !params.is_empty() {
                     let diameter = params.first().and_then(|s| s.parse().ok()).unwrap_or(0);
-                    let thickness = params.get(1).and_then(|s| s.parse().ok()).unwrap_or(0);
+let thickness = params.get(1).and_then(|s| s.parse().ok()).unwrap_or(1);
                     let color = params.get(2).and_then(|s| s.chars().next()).unwrap_or('B');
                     doc.add_command(ZplCommand::GraphicCircle {
                         diameter,
