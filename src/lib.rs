@@ -164,7 +164,7 @@ let thickness = params.get(1).and_then(|s| s.parse().ok()).unwrap_or(1);
                 if params.len() >= 2 {
                     let width = params.first().and_then(|s| s.parse().ok()).unwrap_or(0);
                     let height = params.get(1).and_then(|s| s.parse().ok()).unwrap_or(0);
-                    let thickness = params.get(2).and_then(|s| s.parse().ok()).unwrap_or(0);
+let thickness = params.get(2).and_then(|s| s.parse().ok()).unwrap_or(1);
                     let color = params.get(3).and_then(|s| s.chars().next()).unwrap_or('B');
                     let orientation = params.get(4).and_then(|s| s.chars().next()).unwrap_or('R');
                     doc.add_command(ZplCommand::GraphicDiagonalLine {
