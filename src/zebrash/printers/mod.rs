@@ -167,4 +167,10 @@ impl PrinterState {
         self.next_download_format_name = None;
         self.reset_field_state();
     }
+
+    pub fn reset_preserving_graphics(&mut self) {
+        let stored = std::mem::take(&mut self.stored_graphics);
+        self.reset();
+        self.stored_graphics = stored;
+    }
 }
