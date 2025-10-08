@@ -149,8 +149,8 @@ impl ZplDocument {
                 }
             } else if let Some(params_str) = part.strip_prefix("GC") {
                 let params: Vec<&str> = params_str.split(',').collect();
-                let diameter = params.first().and_then(|s| s.parse().ok()).unwrap_or(0);
-                let thickness = params.get(1).and_then(|s| s.parse().ok()).unwrap_or(0);
+                let diameter = params.first().and_then(|s| s.parse().ok()).unwrap_or(3);
+                let thickness = params.get(1).and_then(|s| s.parse().ok()).unwrap_or(1);
                 let color = params.get(2).and_then(|s| s.chars().next()).unwrap_or('B');
                 doc.add_command(ZplCommand::GraphicCircle {
                     diameter,
