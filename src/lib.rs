@@ -159,9 +159,9 @@ impl ZplDocument {
                 });
             } else if let Some(params_str) = part.strip_prefix("GD") {
                 let params: Vec<&str> = params_str.split(',').collect();
-                let width = params.first().and_then(|s| s.parse().ok()).unwrap_or(0);
-                let height = params.get(1).and_then(|s| s.parse().ok()).unwrap_or(0);
-                let thickness = params.get(2).and_then(|s| s.parse().ok()).unwrap_or(0);
+                let width = params.first().and_then(|s| s.parse().ok()).unwrap_or(1);
+                let height = params.get(1).and_then(|s| s.parse().ok()).unwrap_or(1);
+                let thickness = params.get(2).and_then(|s| s.parse().ok()).unwrap_or(1);
                 let color = params.get(3).and_then(|s| s.chars().next()).unwrap_or('B');
                 let orientation = params.get(4).and_then(|s| s.chars().next()).unwrap_or('R');
                 doc.add_command(ZplCommand::GraphicDiagonalLine {
