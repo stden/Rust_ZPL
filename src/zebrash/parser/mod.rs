@@ -8,6 +8,7 @@ use std::collections::VecDeque;
 use crate::zebrash::elements::{Element, ElementId, ElementKind, LabelInfo};
 
 pub mod commands;
+mod immediate;
 mod tokenizer;
 
 pub use commands::*;
@@ -46,6 +47,9 @@ impl Parser {
         parser.register_handler(Box::new(commands::LabelLengthHandler));
         parser.register_handler(Box::new(commands::LabelHomeHandler));
         parser.register_handler(Box::new(commands::PrintModeHandler));
+        parser.register_handler(Box::new(commands::PrintOrientationParser));
+        parser.register_handler(Box::new(commands::MediaTypeParser));
+        parser.register_handler(Box::new(commands::MediaTrackingParser));
         parser.register_handler(Box::new(commands::FontHandler));
         parser.register_handler(Box::new(commands::FieldOriginHandler));
         parser.register_handler(Box::new(commands::FieldBlockHandler));
@@ -78,7 +82,8 @@ impl Parser {
 
             if command.eq_ignore_ascii_case("^XA") {
                 // Start of new label: reset state and buffer
-                self.printer_state.reset();
+                self.printer_state.reset_preserving_graphics();
+                self.printer_state.reset_for_new_label();
                 elements.clear();
                 in_label = true;
                 continue;
@@ -103,7 +108,29 @@ impl Parser {
             }
 
             if !in_label {
+                if command.starts_with('~') {
+                    if immediate::handle_immediate_command(
+                        &command,
+                        &mut self.printer_state,
+                        &mut in_label,
+                        &mut elements,
+                    )? {
+                        continue;
+                    }
+                }
                 return Err(ParserError::UnexpectedCommand(command));
+            }
+
+            if command.starts_with('~') {
+                if immediate::handle_immediate_command(
+                    &command,
+                    &mut self.printer_state,
+                    &mut in_label,
+                    &mut elements,
+                )? {
+                    continue;
+                }
+                return Err(ParserError::InvalidCommand(command));
             }
 
             let mut handled = false;
@@ -257,5 +284,66 @@ mod tests {
             }
             other => panic!("unexpected error variant: {other:?}"),
         }
+    }
+
+    #[test]
+    fn handles_job_cancel_before_label() {
+        let mut parser = Parser::new();
+        let labels = parser
+            .parse(b"~JO^XA^FDHELLO^FS^XZ")
+            .expect("parser should ignore ~JO");
+        assert_eq!(labels.len(), 1);
+        assert_eq!(parser.printer_state.stored_graphics.len(), 0);
+        assert_eq!(labels[0].elements.len(), 1);
+        match &labels[0].elements[0].kind {
+            ElementKind::Text(text) => assert_eq!(text.text, "HELLO"),
+            other => panic!("unexpected element {other:?}"),
+        }
+    }
+
+    #[test]
+    fn handles_immediate_caret_change() {
+        let mut parser = Parser::new();
+        let labels = parser
+            .parse(b"~CC!!XA!FDHi!FS!XZ")
+            .expect("parser should honour ~CC");
+        assert_eq!(labels.len(), 1);
+        assert_eq!(labels[0].elements.len(), 1);
+        match &labels[0].elements[0].kind {
+            ElementKind::Text(text) => assert_eq!(text.text, "Hi"),
+            other => panic!("unexpected element {other:?}"),
+        }
+    }
+
+    #[test]
+    fn stores_downloaded_graphic_ascii_hex() {
+        let mut parser = Parser::new();
+        parser
+            .parse(b"~DGR:TEST.GRF,4,2,FFFFFFFF^XA^XZ")
+            .expect("expected parser to accept ~DGR");
+
+        let stored = parser
+            .printer_state
+            .stored_graphics
+            .get("TEST.GRF")
+            .cloned()
+            .expect("graphic should be stored");
+        assert_eq!(stored, vec![0xFF, 0xFF, 0xFF, 0xFF]);
+    }
+
+    #[test]
+    fn stores_downloaded_graphic_z64() {
+        let mut parser = Parser::new();
+        parser
+            .parse(b"~DGR:Z64.GRF,4,1,:Z64:eJxjEFQyBgAArgBn:^XA^XZ")
+            .expect("expected parser to decode Z64 graphic");
+
+        let stored = parser
+            .printer_state
+            .stored_graphics
+            .get("Z64.GRF")
+            .cloned()
+            .expect("graphic should be stored");
+        assert_eq!(stored, vec![0x00, 0x11, 0x22, 0x33]);
     }
 }

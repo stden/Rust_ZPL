@@ -192,7 +192,7 @@ fn test_render_graphic_box_with_color() {
             width: 100,
             height: 100,
             border_thickness: 5,
-            line_color: Some(LineColor(0, 0, 0)),
+            line_color: Some(LineColor::Black),
             reverse_print: false,
             ..Default::default()
         }),

@@ -49,9 +49,22 @@ pub fn split_zpl_commands(input: &[u8]) -> Result<Vec<CommandToken>, ParserError
             let mut end = idx;
             let mut raw = data[start..end].to_string();
 
+            if (raw.starts_with("^CT")
+                || raw.starts_with("^CC")
+                || raw.starts_with("~CT")
+                || raw.starts_with("~CC"))
+                && raw.len() > 4
+            {
+                end = (start + 4).min(data.len());
+                raw = data[start..end].to_string();
+            }
+
             // For CC/CT commands, ensure we have exactly 4 bytes (^CC<char> or ^CT<char>)
             // Only append if we currently have 3 characters
-            if (raw.starts_with("^CT") || raw.starts_with("^CC"))
+            if (raw.starts_with("^CT")
+                || raw.starts_with("^CC")
+                || raw.starts_with("~CT")
+                || raw.starts_with("~CC"))
                 && raw.len() == 3
                 && end < data.len()
             {
@@ -68,15 +81,18 @@ pub fn split_zpl_commands(input: &[u8]) -> Result<Vec<CommandToken>, ParserError
 
             let normalized = normalize_command(&raw, tilde, caret);
 
-            if normalized.starts_with("^CT") && normalized.len() >= 4 {
-                if let Some(new_tilde) = raw.chars().nth(3) {
-                    tilde = new_tilde;
+            if normalized.starts_with("^CT") || normalized.starts_with("~CT") {
+                if normalized.len() >= 4 {
+                    if let Some(new_tilde) = raw.chars().nth(3) {
+                        tilde = new_tilde;
+                    }
                 }
-            } else if normalized.starts_with("^CC")
-                && normalized.len() >= 4
-                && let Some(new_caret) = raw.chars().nth(3)
-            {
-                caret = new_caret;
+            } else if normalized.starts_with("^CC") || normalized.starts_with("~CC") {
+                if normalized.len() >= 4 {
+                    if let Some(new_caret) = raw.chars().nth(3) {
+                        caret = new_caret;
+                    }
+                }
             }
 
             tokens.push(CommandToken::new(raw.clone(), normalized));
@@ -141,5 +157,13 @@ mod tests {
             normalized,
             vec!["^XA", "^CT#", "^FO10,10", "^FDTest", "^FS", "^XZ"]
         );
+    }
+
+    #[test]
+    fn immediate_caret_reassignment() {
+        let zpl = b"~CC!!XA!FDHi!FS!XZ";
+        let tokens = split_zpl_commands(zpl).unwrap();
+        let normalized = normalize_vec(&tokens);
+        assert_eq!(normalized, vec!["~CC!", "^XA", "^FDHi", "^FS", "^XZ"]);
     }
 }

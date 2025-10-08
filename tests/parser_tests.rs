@@ -1,7 +1,7 @@
 //! Additional parser unit tests for edge cases and error handling.
 
 use rust_zpl::zebrash::{
-    elements::{ElementKind, Point},
+    elements::{ElementKind, LineColor, Point},
     parser::Parser,
     printers::PrinterState,
 };
@@ -359,7 +359,7 @@ fn test_printer_state_reset() {
     };
 
     // Reset should clear everything
-    state.reset();
+    state.reset_field_state();
 
     assert!(state.current_origin.is_none());
     assert!(state.current_font.is_none());
@@ -401,9 +401,7 @@ fn test_graphic_box_color_black() {
 
     match &labels[0].elements[0].kind {
         ElementKind::GraphicBox(gb) => {
-            assert!(gb.line_color.is_some());
-            let color = gb.line_color.unwrap();
-            assert_eq!(color.0, 0); // Black
+            assert_eq!(gb.line_color, Some(LineColor::Black));
         }
         _ => panic!("Expected graphic box"),
     }
@@ -417,9 +415,7 @@ fn test_graphic_box_color_white() {
 
     match &labels[0].elements[0].kind {
         ElementKind::GraphicBox(gb) => {
-            assert!(gb.line_color.is_some());
-            let color = gb.line_color.unwrap();
-            assert_eq!(color.0, 255); // White
+            assert_eq!(gb.line_color, Some(LineColor::White));
         }
         _ => panic!("Expected graphic box"),
     }

@@ -5,6 +5,35 @@
 
 use std::collections::HashMap;
 
+// Re-export submodules
+mod field_alignment;
+mod field_block;
+mod field_orientation;
+mod font;
+mod graphic_box;
+mod label_position;
+mod line_color;
+mod media_tracking;
+mod media_type;
+mod print_orientation;
+mod reverse_print;
+mod text_alignment;
+mod text_field;
+
+pub use field_alignment::FieldAlignment;
+pub use field_block::FieldBlock;
+pub use field_orientation::FieldOrientation;
+pub use font::FontInfo;
+pub use graphic_box::GraphicBox;
+pub use label_position::LabelPosition;
+pub use line_color::LineColor;
+pub use media_tracking::MediaTracking;
+pub use media_type::MediaType;
+pub use print_orientation::PrintOrientation;
+pub use reverse_print::ReversePrint;
+pub use text_alignment::TextAlignment;
+pub use text_field::TextField;
+
 /// Unique identifier for an element in a label.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct ElementId(pub u32);
@@ -139,8 +168,23 @@ pub struct FontRef {
     pub width: Option<u32>,
 }
 
-#[derive(Debug, Clone, Copy, Default)]
-pub struct LineColor(pub u8, pub u8, pub u8);
+/// Default barcode geometry values carried across parser state.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct BarcodeDimensions {
+    pub module_width: u32,
+    pub height: u32,
+    pub width_ratio: f64,
+}
+
+impl Default for BarcodeDimensions {
+    fn default() -> Self {
+        Self {
+            module_width: 2,
+            height: 10,
+            width_ratio: 3.0,
+        }
+    }
+}
 
 #[derive(Debug, Clone)]
 pub enum BarcodeSymbology {
