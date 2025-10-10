@@ -177,11 +177,11 @@ impl Drawer {
                                 // Following the zebrash Go implementation:
                                 // r1 = rounding * min(w, h) / 16 for outer rectangle
                                 // r2 = rounding * min(w-2*border, h-2*border) / 16 for inner rectangle
-                                
+
                                 // Calculate outer radius
                                 let min_outer = width.min(height) as f64;
                                 let r1 = ((rounding as f64) * min_outer / 16.0).round() as u32;
-                                
+
                                 if r1 == 0 {
                                     // Fallback to standard box if calculated radius is 0
                                     if thickness * 2 >= width.min(height) {
@@ -193,24 +193,28 @@ impl Drawer {
                                             let h = height.saturating_sub(t * 2);
                                             if w > 0 && h > 0 {
                                                 let inset_rect =
-                                                    Rect::at(x + t as i32, y + t as i32).of_size(w, h);
+                                                    Rect::at(x + t as i32, y + t as i32)
+                                                        .of_size(w, h);
                                                 draw_hollow_rect_mut(&mut img, inset_rect, black);
                                             }
                                         }
                                     }
                                 } else {
                                     // Draw outer filled rounded rectangle
-                                    draw_filled_rounded_rect(&mut img, x, y, width, height, r1, black);
-                                    
+                                    draw_filled_rounded_rect(
+                                        &mut img, x, y, width, height, r1, black,
+                                    );
+
                                     // Calculate inner dimensions for the hollow effect
                                     let inner_width = width.saturating_sub(thickness * 2);
                                     let inner_height = height.saturating_sub(thickness * 2);
-                                    
+
                                     if inner_width > 0 && inner_height > 0 {
                                         // Calculate inner radius
                                         let min_inner = inner_width.min(inner_height) as f64;
-                                        let r2 = ((rounding as f64) * min_inner / 16.0).round() as u32;
-                                        
+                                        let r2 =
+                                            ((rounding as f64) * min_inner / 16.0).round() as u32;
+
                                         // Draw inner rounded rectangle in white to create border effect
                                         let white = Rgba([255u8, 255u8, 255u8, 255u8]);
                                         draw_filled_rounded_rect(
@@ -379,24 +383,24 @@ fn draw_filled_rounded_rect(
         }
         return;
     }
-    
+
     // Clamp radius to not exceed half the smaller dimension
     let radius = radius.min(width / 2).min(height / 2);
     let r_i32 = radius as i32;
-    
+
     // Draw the main body with two overlapping rectangles
     // Vertical rectangle (full height, reduced width)
     if width > radius * 2 {
         let rect1 = Rect::at(x + r_i32, y).of_size(width - radius * 2, height);
         draw_filled_rect_mut(img, rect1, color);
     }
-    
+
     // Horizontal rectangle (full width, reduced height)
     if height > radius * 2 {
         let rect2 = Rect::at(x, y + r_i32).of_size(width, height - radius * 2);
         draw_filled_rect_mut(img, rect2, color);
     }
-    
+
     // Draw four circles at the corners
     draw_filled_circle_mut(img, (x + r_i32, y + r_i32), r_i32, color); // Top-left
     draw_filled_circle_mut(
