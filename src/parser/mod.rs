@@ -87,6 +87,7 @@ impl Parser {
 
         for token in tokens {
             let command = token.normalized;
+            eprintln!("[DEBUG] Command: '{}', in_label: {}", command, in_label);
 
             if command.eq_ignore_ascii_case("^XA") {
                 // Start of new label: reset state and buffer
@@ -99,7 +100,9 @@ impl Parser {
             }
 
             if command.eq_ignore_ascii_case("^XZ") {
+                eprintln!("[DEBUG ^XZ] in_label: {}, label_aborted: {}", in_label, label_aborted);
                 if !in_label && !label_aborted {
+                    eprintln!("[DEBUG ^XZ] Returning UnexpectedCommand error");
                     return Err(ParserError::UnexpectedCommand(command));
                 }
                 if label_aborted {
@@ -144,7 +147,9 @@ impl Parser {
                 continue;
             }
 
-            if !in_label {
+            // Allow setup commands outside ^XA...^XZ (issue #44)
+            // Setup commands configure printer state before label processing
+            if !in_label && !is_setup_command(&command) {
                 return Err(ParserError::UnexpectedCommand(command));
             }
 
@@ -165,8 +170,10 @@ impl Parser {
             }
 
             if !handled {
+                eprintln!("[DEBUG] Command '{}' not handled by any parser", command);
                 return Err(ParserError::InvalidCommand(command));
             }
+            eprintln!("[DEBUG] Command '{}' handled successfully", command);
         }
 
         Ok(labels)
@@ -184,6 +191,55 @@ impl Parser {
         // TODO: handle nested commands and stored graphics references.
         Ok(Vec::new())
     }
+}
+
+/// Check if a command is a setup command that can appear outside ^XA...^XZ.
+///
+/// Setup commands configure printer state before label processing starts.
+/// These include media settings, encoding, and graphics downloads.
+///
+/// # Examples
+/// - `^CI28` - Change International Font/Encoding (UTF-8)
+/// - `^MN` - Media Tracking
+/// - `^MM` - Print Mode
+/// - `^LT` - Label Top
+/// - `~DG` - Download Graphics
+/// - `~CC`, `~CD`, `~CT` - Change control characters
+/// - `^ID` - Image Delete
+/// - `^PW` - Print Width
+/// - `^LL` - Label Length
+fn is_setup_command(command: &str) -> bool {
+    // Extract command code (first 2-3 characters after ^ or ~)
+    let cmd_upper = command.to_uppercase();
+
+    // Tilde commands (immediate/setup)
+    if cmd_upper.starts_with("~DG")   // Download Graphics
+        || cmd_upper.starts_with("~DU")   // Download Font
+        || cmd_upper.starts_with("~CC")   // Change Caret
+        || cmd_upper.starts_with("~CD")   // Change Delimiter
+        || cmd_upper.starts_with("~CT")   // Change Tilde
+        || cmd_upper.starts_with("~TA")   // Tilde Absent (disable ~)
+        || cmd_upper.starts_with("~JSN")  // JSON enable
+        || cmd_upper.starts_with("~SD")   // Set Darkness
+    {
+        return true;
+    }
+
+    // Caret commands (configuration)
+    if cmd_upper.starts_with("^CI")   // Change International Font
+        || cmd_upper.starts_with("^MN")   // Media Tracking
+        || cmd_upper.starts_with("^MM")   // Print Mode
+        || cmd_upper.starts_with("^MT")   // Media Type
+        || cmd_upper.starts_with("^LT")   // Label Top
+        || cmd_upper.starts_with("^PW")   // Print Width
+        || cmd_upper.starts_with("^LL")   // Label Length
+        || cmd_upper.starts_with("^ID")   // Image Delete
+        || cmd_upper.starts_with("^PO")   // Print Orientation
+    {
+        return true;
+    }
+
+    false
 }
 
 /// Trait describing a single command handler (port of Go `CommandParser`).
