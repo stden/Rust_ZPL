@@ -353,3 +353,87 @@ fn test_whitespace_handling() {
         _ => panic!("Expected text element"),
     }
 }
+
+#[test]
+fn test_code128_mode_rendering() {
+    use rust_zpl::elements::{BarcodeElement, BarcodeSymbology, Element, ElementId, Point};
+
+    // Test that different modes can be rendered without errors
+    let modes = vec!["A", "D", "N", "U"];
+
+    for mode in modes {
+        let barcode = BarcodeElement {
+            symbology: BarcodeSymbology::Code128,
+            data: b"123456789".to_vec(),
+            origin: Some(Point { x: 0, y: 0 }),
+            height: Some(100),
+            module_width: Some(2),
+            mode: Some(mode.to_string()),
+            orientation: None,
+            print_interpretation: None,
+            print_above: None,
+        };
+
+        let mut label = rust_zpl::elements::LabelInfo::default();
+        label.elements.push(Element::new(
+            ElementId(0),
+            ElementKind::Barcode(barcode),
+        ));
+
+        let drawer = Drawer::new();
+
+        // Should render without panicking
+        let result = drawer.draw_label(&label);
+        assert!(
+            result.is_ok(),
+            "Failed to render mode {}: {:?}",
+            mode,
+            result.err()
+        );
+    }
+}
+
+#[test]
+fn test_code128_mode_a_with_fnc1() {
+    let zpl = b"^XA^FO50,50^BCN,100,Y,N,N,A^FD>;123456^FS^XZ";
+    let mut parser = Parser::new();
+    let labels = parser.parse(zpl).expect("Failed to parse");
+
+    assert_eq!(labels[0].elements.len(), 1);
+    match &labels[0].elements[0].kind {
+        ElementKind::Barcode(barcode) => {
+            assert_eq!(barcode.height, Some(100));
+            assert_eq!(barcode.mode, Some("A".to_string()));
+            assert_eq!(String::from_utf8_lossy(&barcode.data), ">;123456");
+        }
+        _ => panic!("Expected barcode element"),
+    }
+
+    // Render it to ensure no panic
+    let drawer = Drawer::new();
+    let result = drawer.draw_label(&labels[0]);
+    assert!(result.is_ok());
+}
+
+#[test]
+fn test_code128_mode_u_adds_fnc1() {
+    let zpl = b"^XA^FO50,50^BCN,100,N,N,N,U^FD123456^FS^XZ";
+    let mut parser = Parser::new();
+    let labels = parser.parse(zpl).expect("Failed to parse");
+
+    assert_eq!(labels[0].elements.len(), 1);
+    match &labels[0].elements[0].kind {
+        ElementKind::Barcode(barcode) => {
+            assert_eq!(barcode.mode, Some("U".to_string()));
+            // Data should be plain digits, FNC1 is added during rendering
+            assert_eq!(String::from_utf8_lossy(&barcode.data), "123456");
+        }
+        _ => panic!("Expected barcode element"),
+    }
+
+    // Render it to ensure no panic
+    let drawer = Drawer::new();
+    let result = drawer.draw_label(&labels[0]);
+    assert!(result.is_ok());
+}
+
