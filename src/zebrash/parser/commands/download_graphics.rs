@@ -46,7 +46,7 @@ impl CommandHandler for DownloadGraphicsHandler {
             .get(2)
             .and_then(|s| s.trim().parse::<usize>().ok())
             .unwrap_or(1)
-            .min(9_999_999);
+            .min(99999);
 
         let data = parts.get(3).copied().unwrap_or("").trim();
 
