@@ -1,6 +1,15 @@
 # Local Cargo configuration for rust_zpl.
 # Override global LTO-heavy rustflags that break proc-macro builds.
 
+[profile.dev]
+lto = false
+opt-level = 0
+
+[profile.release]
+opt-level = 3
+lto = false
+codegen-units = 1
+
 [build]
 rustflags = ["-Clto=off"]
 
@@ -18,11 +27,3 @@ rustflags = ["-Clto=off"]
 
 [target.aarch64-unknown-linux-gnu]
 rustflags = ["-Clto=off"]
-
-[profile.dev]
-opt-level = 0
-
-[profile.release]
-opt-level = 3
-lto = false
-codegen-units = 1

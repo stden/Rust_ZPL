@@ -22,11 +22,18 @@ impl CommandHandler for PrintModeHandler {
             return Ok(CommandOutput::default());
         }
 
-        if param.len() != 1 {
+        // Extract the mode letter (first parameter before comma, if any)
+        let mode = if let Some((first, _rest)) = param.split_once(',') {
+            first.trim()
+        } else {
+            param
+        };
+
+        if mode.is_empty() || mode.len() != 1 {
             return Err(ParserError::InvalidCommand(command.to_string()));
         }
 
-        state.print_mode = Some(param.to_uppercase());
+        state.print_mode = Some(mode.to_uppercase());
 
         Ok(CommandOutput::default())
     }
