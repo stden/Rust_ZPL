@@ -22,6 +22,13 @@ pub fn split_zpl_commands(input: &[u8]) -> Result<Vec<CommandToken>, ParserError
     // Remove all whitespace characters (newlines, tabs, spaces)
     data.retain(|c| !matches!(c, '\n' | '\r' | '\t'));
 
+    // Handle escape sequences like \r\n that appear as literal strings in ZPL files
+    // Replace \r\n, \r, \n, \t with empty string
+    data = data.replace("\\r\\n", "");
+    data = data.replace("\\r", "");
+    data = data.replace("\\n", "");
+    data = data.replace("\\t", "");
+
     if data.is_empty() {
         return Ok(Vec::new());
     }

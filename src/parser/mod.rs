@@ -87,7 +87,6 @@ impl Parser {
 
         for token in tokens {
             let command = token.normalized;
-            eprintln!("[DEBUG] Command: '{}', in_label: {}", command, in_label);
 
             if command.eq_ignore_ascii_case("^XA") {
                 // Start of new label: reset state and buffer
@@ -100,9 +99,7 @@ impl Parser {
             }
 
             if command.eq_ignore_ascii_case("^XZ") {
-                eprintln!("[DEBUG ^XZ] in_label: {}, label_aborted: {}", in_label, label_aborted);
                 if !in_label && !label_aborted {
-                    eprintln!("[DEBUG ^XZ] Returning UnexpectedCommand error");
                     return Err(ParserError::UnexpectedCommand(command));
                 }
                 if label_aborted {
@@ -147,6 +144,7 @@ impl Parser {
                 continue;
             }
 
+            // ^XA and ^XZ are handled above, so any command reaching here is a regular command
             // Allow setup commands outside ^XA...^XZ (issue #44)
             // Setup commands configure printer state before label processing
             if !in_label && !is_setup_command(&command) {
@@ -170,10 +168,8 @@ impl Parser {
             }
 
             if !handled {
-                eprintln!("[DEBUG] Command '{}' not handled by any parser", command);
                 return Err(ParserError::InvalidCommand(command));
             }
-            eprintln!("[DEBUG] Command '{}' handled successfully", command);
         }
 
         Ok(labels)
