@@ -4,7 +4,8 @@
 //! Marks the end of a field and creates the appropriate element from accumulated state.
 
 use crate::PrinterState;
-use crate::elements::{BarcodeElement, ElementKind, Orientation, TextElement};
+use crate::elements::{BarcodeElement, BarcodeSymbology, ElementKind, Orientation, TextElement};
+use crate::parser::code128_special;
 use crate::parser::{CommandHandler, CommandOutput, ParserError};
 
 #[derive(Debug, Default)]
@@ -25,6 +26,14 @@ impl CommandHandler for FieldSeparatorHandler {
         if let Some(text) = state.pending_field_data.take() {
             // Check if this is barcode data
             if let Some(barcode_type) = state.pending_barcode_type.take() {
+                // Process Code128 special characters if this is a Code128 barcode
+                let processed_text = if matches!(barcode_type, BarcodeSymbology::Code128) {
+                    let elements = code128_special::parse_special_chars(&text);
+                    code128_special::elements_to_string(&elements)
+                } else {
+                    text.clone()
+                };
+
                 // Use module_width from barcode command if set, otherwise use ^BY default
                 let module_width = state
                     .barcode_module_width
@@ -42,7 +51,7 @@ impl CommandHandler for FieldSeparatorHandler {
 
                 let element = BarcodeElement {
                     symbology: barcode_type,
-                    data: text.into_bytes(),
+                    data: processed_text.into_bytes(),
                     origin: state.current_origin,
                     height,
                     module_width,
@@ -126,5 +135,55 @@ mod tests {
         handler.parse("^FS", &mut state).unwrap();
 
         assert!(!state.field_reverse_print);
+    }
+
+    #[test]
+    fn test_code128_with_special_chars() {
+        use crate::elements::BarcodeSymbology;
+
+        let handler = FieldSeparatorHandler;
+        let mut state = PrinterState {
+            pending_field_data: Some(">;382436>6CODE128".to_string()),
+            pending_barcode_type: Some(BarcodeSymbology::Code128),
+            current_origin: Some(Point { x: 50, y: 50 }),
+            ..Default::default()
+        };
+
+        let output = handler.parse("^FS", &mut state).unwrap();
+
+        assert_eq!(output.elements.len(), 1);
+        match &output.elements[0] {
+            ElementKind::Barcode(be) => {
+                assert_eq!(be.symbology, BarcodeSymbology::Code128);
+                // The data should now contain FNC1 character (Unicode \u{00f1})
+                let data_str = String::from_utf8_lossy(&be.data);
+                // Check that it starts with FNC1
+                assert_eq!(data_str.chars().next(), Some('\u{00f1}'));
+            }
+            _ => panic!("Expected barcode element"),
+        }
+    }
+
+    #[test]
+    fn test_code128_preserves_regular_text() {
+        use crate::elements::BarcodeSymbology;
+
+        let handler = FieldSeparatorHandler;
+        let mut state = PrinterState {
+            pending_field_data: Some("12345678".to_string()),
+            pending_barcode_type: Some(BarcodeSymbology::Code128),
+            ..Default::default()
+        };
+
+        let output = handler.parse("^FS", &mut state).unwrap();
+
+        assert_eq!(output.elements.len(), 1);
+        match &output.elements[0] {
+            ElementKind::Barcode(be) => {
+                let data_str = String::from_utf8_lossy(&be.data);
+                assert_eq!(data_str, "12345678");
+            }
+            _ => panic!("Expected barcode element"),
+        }
     }
 }

@@ -7,6 +7,7 @@ use std::collections::VecDeque;
 
 use crate::elements::{Element, ElementId, ElementKind, LabelInfo};
 
+pub mod code128_special;
 pub mod commands;
 mod immediate;
 mod tokenizer;
