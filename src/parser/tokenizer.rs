@@ -7,13 +7,12 @@ use crate::parser::ParserError;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CommandToken {
-    pub raw: String,
     pub normalized: String,
 }
 
 impl CommandToken {
-    fn new(raw: String, normalized: String) -> Self {
-        Self { raw, normalized }
+    fn new(normalized: String) -> Self {
+        Self { normalized }
     }
 }
 
@@ -27,20 +26,20 @@ pub fn split_zpl_commands(input: &[u8]) -> Result<Vec<CommandToken>, ParserError
         return Ok(Vec::new());
     }
 
-    let mut caret = '^';
-    let mut tilde = '~';
-    let mut tokens = Vec::new();
+    let mut caret = b'^';
+    let mut tilde = b'~';
+    let mut tokens = Vec::with_capacity(data.len() / 4);
     let bytes = data.as_bytes();
     let mut idx = 0;
 
     while idx < bytes.len() {
-        let ch = bytes[idx] as char;
-        if ch == caret || ch == tilde || ch == '^' || ch == '~' {
+        let ch = bytes[idx];
+        if ch == caret || ch == tilde || ch == b'^' || ch == b'~' {
             let start = idx;
             idx += 1;
             while idx < bytes.len() {
-                let next = bytes[idx] as char;
-                if next == caret || next == tilde || next == '^' || next == '~' {
+                let next = bytes[idx];
+                if next == caret || next == tilde || next == b'^' || next == b'~' {
                     break;
                 }
                 idx += 1;
@@ -83,17 +82,17 @@ pub fn split_zpl_commands(input: &[u8]) -> Result<Vec<CommandToken>, ParserError
 
             if (normalized.starts_with("^CT") || normalized.starts_with("~CT"))
                 && normalized.len() >= 4
-                && let Some(new_tilde) = raw.chars().nth(3)
+                && let Some(&new_tilde) = raw.as_bytes().get(3)
             {
                 tilde = new_tilde;
             } else if (normalized.starts_with("^CC") || normalized.starts_with("~CC"))
                 && normalized.len() >= 4
-                && let Some(new_caret) = raw.chars().nth(3)
+                && let Some(&new_caret) = raw.as_bytes().get(3)
             {
                 caret = new_caret;
             }
 
-            tokens.push(CommandToken::new(raw.clone(), normalized));
+            tokens.push(CommandToken::new(normalized));
         } else {
             idx += 1;
         }
@@ -102,18 +101,24 @@ pub fn split_zpl_commands(input: &[u8]) -> Result<Vec<CommandToken>, ParserError
     Ok(tokens)
 }
 
-fn normalize_command(raw: &str, tilde: char, caret: char) -> String {
-    let mut normalized = raw.to_string();
-
-    if caret != '^' && normalized.starts_with(caret) {
-        normalized.replace_range(0..1, "^");
+fn normalize_command(raw: &str, tilde: u8, caret: u8) -> String {
+    let trimmed = raw.trim_start();
+    if trimmed.is_empty() {
+        return String::new();
     }
 
-    if tilde != '~' && normalized.starts_with(tilde) {
-        normalized.replace_range(0..1, "~");
-    }
-
-    normalized.trim_start().to_string()
+    let mut normalized = String::with_capacity(trimmed.len());
+    let first_byte = trimmed.as_bytes()[0];
+    let normalized_first = if first_byte == caret && caret != b'^' {
+        '^'
+    } else if first_byte == tilde && tilde != b'~' {
+        '~'
+    } else {
+        first_byte as char
+    };
+    normalized.push(normalized_first);
+    normalized.push_str(&trimmed[1..]);
+    normalized
 }
 
 #[cfg(test)]

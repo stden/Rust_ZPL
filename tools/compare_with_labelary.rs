@@ -240,7 +240,7 @@ fn compare_images(
 
             if max_channel_diff > 10 {
                 // Threshold for "different"
-                different_pixels += 1;
+                different_pixels = different_pixels.saturating_add(1);
                 // Mark as red in diff image
                 diff_img.put_pixel(x, y, Rgba([255, 0, 0, 255]));
             } else {
@@ -257,10 +257,101 @@ fn compare_images(
 
     let match_percentage = 100.0 * (1.0 - (different_pixels as f64 / total_pixels as f64));
 
+    // Check for overflow conditions
+    if different_pixels == u64::MAX || match_percentage < 0.0 {
+        eprintln!("⚠️  WARNING: Possible integer overflow detected in {name}!");
+        eprintln!("    Different pixels: {different_pixels}");
+        eprintln!("    Total pixels: {total_pixels}");
+        eprintln!("    Match percentage: {match_percentage:.2}%");
+    }
+
     Ok(ComparisonResult {
         zpl_file: name.to_string(),
         different_pixels,
         max_diff,
         match_percentage,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use image::Rgba;
+
+    #[test]
+    fn test_compare_identical_images() {
+        let img = RgbaImage::from_pixel(100, 100, Rgba([255, 255, 255, 255]));
+        let result = compare_images(&img, &img, "test").unwrap();
+
+        assert_eq!(result.different_pixels, 0);
+        assert_eq!(result.max_diff, 0);
+        assert_eq!(result.match_percentage, 100.0);
+    }
+
+    #[test]
+    fn test_compare_completely_different_images() {
+        let img1 = RgbaImage::from_pixel(100, 100, Rgba([0, 0, 0, 255]));
+        let img2 = RgbaImage::from_pixel(100, 100, Rgba([255, 255, 255, 255]));
+        let result = compare_images(&img1, &img2, "test").unwrap();
+
+        assert_eq!(result.different_pixels, 10000); // 100 * 100
+        assert_eq!(result.max_diff, 255);
+        assert_eq!(result.match_percentage, 0.0);
+    }
+
+    #[test]
+    fn test_compare_large_images_no_overflow() {
+        // Create large images with many differences
+        // 8000 x 8000 = 64,000,000 pixels (well within u64::MAX)
+        let img1 = RgbaImage::from_pixel(8000, 8000, Rgba([0, 0, 0, 255]));
+        let img2 = RgbaImage::from_pixel(8000, 8000, Rgba([255, 255, 255, 255]));
+        let result = compare_images(&img1, &img2, "test").unwrap();
+
+        // All pixels are different
+        assert_eq!(result.different_pixels, 64_000_000);
+        assert_eq!(result.max_diff, 255);
+        assert_eq!(result.match_percentage, 0.0);
+
+        // Verify no overflow occurred
+        assert!(result.different_pixels < u64::MAX);
+        assert!(result.match_percentage >= 0.0);
+        assert!(result.match_percentage <= 100.0);
+    }
+
+    #[test]
+    fn test_compare_different_sizes() {
+        let img1 = RgbaImage::from_pixel(100, 100, Rgba([255, 255, 255, 255]));
+        let img2 = RgbaImage::from_pixel(50, 50, Rgba([255, 255, 255, 255]));
+        let result = compare_images(&img1, &img2, "test").unwrap();
+
+        // Different sizes should return 0% match
+        assert_eq!(result.different_pixels, u64::MAX);
+        assert_eq!(result.max_diff, 255);
+        assert_eq!(result.match_percentage, 0.0);
+    }
+
+    #[test]
+    fn test_compare_with_threshold() {
+        // Create images with small differences (within threshold of 10)
+        let img1 = RgbaImage::from_pixel(10, 10, Rgba([100, 100, 100, 255]));
+        let mut img2 = RgbaImage::from_pixel(10, 10, Rgba([100, 100, 100, 255]));
+
+        // Make one pixel slightly different (diff = 5, within threshold)
+        img2.put_pixel(0, 0, Rgba([105, 105, 105, 255]));
+
+        let result = compare_images(&img1, &img2, "test").unwrap();
+
+        // Should be considered identical (within threshold)
+        assert_eq!(result.different_pixels, 0);
+        assert_eq!(result.match_percentage, 100.0);
+
+        // Make one pixel significantly different (diff = 20, exceeds threshold)
+        img2.put_pixel(1, 1, Rgba([120, 120, 120, 255]));
+
+        let result = compare_images(&img1, &img2, "test").unwrap();
+
+        // Should count as 1 different pixel
+        assert_eq!(result.different_pixels, 1);
+        assert_eq!(result.max_diff, 20);
+    }
 }

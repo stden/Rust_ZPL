@@ -7,6 +7,7 @@ use std::collections::VecDeque;
 
 use crate::elements::{Element, ElementId, ElementKind, LabelInfo};
 
+pub mod code128_special;
 pub mod commands;
 mod immediate;
 mod tokenizer;
@@ -58,6 +59,7 @@ impl Parser {
         parser.register_handler(Box::new(commands::GraphicBoxHandler));
         parser.register_handler(Box::new(commands::GraphicCircleHandler));
         parser.register_handler(Box::new(commands::GraphicDiagonalLineHandler));
+        parser.register_handler(Box::new(commands::BarcodeFieldDefaultHandler));
         parser.register_handler(Box::new(commands::Code128Handler));
 
         // Fallback handler for unsupported commands
