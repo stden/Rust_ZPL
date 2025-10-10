@@ -31,6 +31,10 @@ comparison_results.txt
 # Ignore test-generated diff images
 comparison/diff/test_diff.png
 
+# Ignore all generated comparison images (they are build artifacts)
+comparison/diff/
+comparison/ours/
+
 # Keep all markdown documentation
 # *.md files are important documentation - don't ignore them!
 

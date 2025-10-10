@@ -16,6 +16,95 @@ use imageproc::{
 
 use crate::elements::{ElementKind, LabelInfo};
 
+/// Helper function to draw a filled rounded rectangle.
+/// This matches Zebra's rendering algorithm by drawing rectangles and quarter circles.
+fn draw_filled_rounded_rect(
+    img: &mut RgbaImage,
+    x: i32,
+    y: i32,
+    width: u32,
+    height: u32,
+    radius: u32,
+    color: Rgba<u8>,
+) {
+    let r_i32 = radius as i32;
+
+    // Draw the main body as two overlapping rectangles
+    let rect_vertical = Rect::at(x, y + r_i32).of_size(width, height.saturating_sub(radius * 2));
+    let rect_horizontal = Rect::at(x + r_i32, y).of_size(width.saturating_sub(radius * 2), height);
+
+    draw_filled_rect_mut(img, rect_vertical, color);
+    draw_filled_rect_mut(img, rect_horizontal, color);
+
+    // Draw the four corner circles
+    // For a perfect match with Zebra, we draw full circles at corner centers
+    draw_filled_circle_mut(img, (x + r_i32, y + r_i32), r_i32, color);
+    draw_filled_circle_mut(
+        img,
+        (x + (width as i32) - r_i32 - 1, y + r_i32),
+        r_i32,
+        color,
+    );
+    draw_filled_circle_mut(
+        img,
+        (x + r_i32, y + (height as i32) - r_i32 - 1),
+        r_i32,
+        color,
+    );
+    draw_filled_circle_mut(
+        img,
+        (
+            x + (width as i32) - r_i32 - 1,
+            y + (height as i32) - r_i32 - 1,
+        ),
+        r_i32,
+        color,
+    );
+}
+
+/// Helper function to draw a hollow rounded rectangle (border only).
+/// This implements the Zebra algorithm: outer rounded rect minus inner rounded rect.
+fn draw_hollow_rounded_rect(
+    img: &mut RgbaImage,
+    x: i32,
+    y: i32,
+    width: u32,
+    height: u32,
+    rounding: u32,
+    border: u32,
+    color: Rgba<u8>,
+) {
+    // Calculate outer radius using Zebra formula
+    let r_outer = (rounding * width.min(height) / 16).min(width.min(height) / 2);
+
+    // Calculate inner dimensions and radius
+    let inner_width = width.saturating_sub(border * 2);
+    let inner_height = height.saturating_sub(border * 2);
+
+    if inner_width > 0 && inner_height > 0 {
+        let r_inner =
+            (rounding * inner_width.min(inner_height) / 16).min(inner_width.min(inner_height) / 2);
+
+        // Draw outer rounded rectangle
+        draw_filled_rounded_rect(img, x, y, width, height, r_outer, color);
+
+        // "Erase" inner rounded rectangle by drawing it in the background color (white)
+        let white = Rgba([255u8, 255u8, 255u8, 255u8]);
+        draw_filled_rounded_rect(
+            img,
+            x + border as i32,
+            y + border as i32,
+            inner_width,
+            inner_height,
+            r_inner,
+            white,
+        );
+    } else {
+        // Border is thick enough to fill the entire box
+        draw_filled_rounded_rect(img, x, y, width, height, r_outer, color);
+    }
+}
+
 /// Options controlling rasterisation behaviour.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct DrawerOptions {
@@ -173,54 +262,17 @@ impl Drawer {
                                 }
                             } else {
                                 // --- Rounded-corner box ---
-                                // A simple interpretation: rounding is a radius in pixels.
-                                // ZPL uses a 0-8 scale, but we'll treat it as a radius for now.
-                                let radius = (rounding as u32).min(width.min(height) / 2);
-
-                                if radius == 0 {
-                                    // Fallback to filled rect if rounding is specified but results in 0 radius.
-                                    let rect = Rect::at(x, y).of_size(width, height);
-                                    draw_filled_rect_mut(&mut img, rect, black);
-                                } else {
-                                    let r_i32 = radius as i32;
-
-                                    // Draw two overlapping rectangles to form the main body
-                                    let rect1 = Rect::at(x, y + r_i32)
-                                        .of_size(width, height.saturating_sub(radius * 2));
-                                    let rect2 = Rect::at(x + r_i32, y)
-                                        .of_size(width.saturating_sub(radius * 2), height);
-                                    draw_filled_rect_mut(&mut img, rect1, black);
-                                    draw_filled_rect_mut(&mut img, rect2, black);
-
-                                    // Draw four circles at the corners
-                                    draw_filled_circle_mut(
-                                        &mut img,
-                                        (x + r_i32, y + r_i32),
-                                        r_i32,
-                                        black,
-                                    ); // Top-left
-                                    draw_filled_circle_mut(
-                                        &mut img,
-                                        (x + (width as i32) - r_i32 - 1, y + r_i32),
-                                        r_i32,
-                                        black,
-                                    ); // Top-right
-                                    draw_filled_circle_mut(
-                                        &mut img,
-                                        (x + r_i32, y + (height as i32) - r_i32 - 1),
-                                        r_i32,
-                                        black,
-                                    ); // Bottom-left
-                                    draw_filled_circle_mut(
-                                        &mut img,
-                                        (
-                                            x + (width as i32) - r_i32 - 1,
-                                            y + (height as i32) - r_i32 - 1,
-                                        ),
-                                        r_i32,
-                                        black,
-                                    ); // Bottom-right
-                                }
+                                // Use the Zebra algorithm for rounded rectangles
+                                draw_hollow_rounded_rect(
+                                    &mut img,
+                                    x,
+                                    y,
+                                    width,
+                                    height,
+                                    rounding as u32,
+                                    thickness,
+                                    black,
+                                );
                             }
                         }
                     }
