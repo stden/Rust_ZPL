@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 
 /// Visual regression test tool - compares rendered ZPL with golden images
 /// Usage: cargo run --bin visual_regression_test
-const GOLDEN_DIRS: &[&str] = &["data/png_labelary", "comparison/labelary"];
+const GOLDEN_DIRS: &[&str] = &["zpl", "comparison/labelary"];
 const ZPL_DIR: &str = "zpl";
 const OUTPUT_DIR: &str = "comparison/regression";
 const DIFF_DIR: &str = "comparison/regression/diff";

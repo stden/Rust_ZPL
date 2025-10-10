@@ -85,15 +85,15 @@ cargo build --release --bin visual_regression_test
 - Комментирует результаты в PR
 
 ### Эталонные изображения
-- `data/png_labelary/` - основная база (211 PNG от Labelary)
-- `comparison/labelary/` - дополнительные эталоны
-- Все 812×1218 пикселей (4×6 дюймов при 203 DPI / 8 dpmm)
+- `zpl/*_labelary.png` - эталонные PNG от Labelary (209 файлов, 812×1218 пикселей)
+- `comparison/labelary/` - дополнительные эталоны (если есть)
+- Все изображения: 4×6 дюймов при 203 DPI / 8 dpmm
 
 ## Структура репозитория
 - `src/lib.rs` — основной парсер с тестами и публичным API.
 - `src/main.rs` — CLI на базе clap; минимальная логика, только связывает парсер и рендер.
 - `src/zebrash/` — порт Go-библиотеки BinaryKits.Zpl; поддерживай код модульно и синхронизируй с документом `docs/ZEBRASH.md`.
-- `zpl/` — все ZPL файлы (100 файлов для тестирования, включая примеры из examples/ с префиксом `examples_`).
+- `zpl/` — все ZPL файлы (100 ZPL) и эталонные PNG от Labelary (209 PNG с суффиксом `_labelary.png`).
 - `resources/DejaVuSans.ttf` — внедрённый шрифт; при замене обнови путь в коде.
 - `docs/` — архитектурные заметки, планы миграции, отчёты сравнения (см. `ARCHITECTURE.md`, `PARSER.md`, `IMPROVEMENT_PLAN.md`).
 - `zebrash/` — независимый Go-проект; запускать `go test ./...` только при изменениях в этой части.
