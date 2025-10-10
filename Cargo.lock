@@ -1459,6 +1459,7 @@ dependencies = [
  "image",
  "imageproc",
  "rxing",
+ "thiserror 1.0.69",
 ]
 
 [[package]]

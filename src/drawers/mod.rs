@@ -3,6 +3,7 @@
 //! Renders parsed label elements to raster images using the `image` and `imageproc` crates.
 
 pub mod barcodes;
+mod images;
 
 use ab_glyph::{FontVec, PxScale};
 use image::{ImageBuffer, Rgba, RgbaImage};
@@ -15,7 +16,12 @@ use imageproc::{
     rect::Rect,
 };
 
-use crate::elements::{ElementKind, LabelInfo};
+use crate::elements::LineColor;
+use crate::elements::{BarcodeElement, ElementKind, LabelInfo};
+use crate::elements::{
+    GraphicBoxElement, GraphicCircleElement, GraphicDiagonalLineElement, Point, TextElement,
+};
+use images::{COLOR_BLACK, COLOR_WHITE, blank_like, encode_monochrome, reverse_print, zerofill};
 
 /// Options controlling rasterisation behaviour.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -106,250 +112,264 @@ impl Drawer {
             .filter(|h| *h > 0)
             .unwrap_or_else(|| opts.pixel_height());
 
-        // Create white background
-        let mut img: RgbaImage =
-            ImageBuffer::from_pixel(width, height, Rgba([255u8, 255u8, 255u8, 255u8]));
-
-        let black = Rgba([0u8, 0u8, 0u8, 255u8]);
+        let mut canvas: RgbaImage = ImageBuffer::from_pixel(width, height, COLOR_WHITE);
+        let mut reverse_mask: Option<RgbaImage> = None;
         let home = label.label_home.unwrap_or_default();
 
-        // Render each element
         for element in &label.elements {
-            match &element.kind {
-                ElementKind::Text(text_elem) => {
-                    if let Some(origin) = text_elem.origin {
-                        let scale = if let Some(ref font_ref) = text_elem.font {
-                            // Use font height if specified, otherwise default to 24
-                            let height = font_ref.height.unwrap_or(24) as f32;
-                            PxScale::from(height)
-                        } else {
-                            PxScale::from(24.0)
-                        };
+            let requires_reverse = requires_reverse_print(&element.kind);
 
-                        let x = (origin.x + home.x).max(0);
-                        let y = (origin.y + home.y).max(0);
+            if requires_reverse {
+                let mask = reverse_mask.get_or_insert_with(|| blank_like(&canvas));
+                zerofill(mask);
+                self.render_element(mask, &element.kind, home)?;
+                reverse_print(mask, &mut canvas);
+            } else {
+                self.render_element(&mut canvas, &element.kind, home)?;
+            }
+        }
 
-                        draw_text_mut(&mut img, black, x, y, scale, &self.font, &text_elem.text);
-                    }
-                }
-                ElementKind::GraphicBox(box_elem) => {
-                    if let Some(origin) = box_elem.origin {
-                        let x = (origin.x + home.x).max(0);
-                        let y = (origin.y + home.y).max(0);
-                        let width = box_elem.width;
-                        let height = box_elem.height;
-                        let thickness = box_elem.border_thickness.max(1);
-                        let rounding = box_elem.corner_rounding;
+        Ok(canvas)
+    }
 
-                        // ZPL ^GB with width=0 is a vertical line, height=0 is a horizontal line.
-                        // The imageproc crate panics if width or height is zero for a rectangle.
-                        // This check must come BEFORE the rounded corner check.
-                        if width == 0 && height > 0 {
-                            // Vertical line
-                            let rect = Rect::at(x, y).of_size(thickness, height);
-                            draw_filled_rect_mut(&mut img, rect, black);
-                        } else if height == 0 && width > 0 {
-                            // Horizontal line
-                            let rect = Rect::at(x, y).of_size(width, thickness);
-                            draw_filled_rect_mut(&mut img, rect, black);
-                        } else if width > 0 && height > 0 {
-                            // It's a box.
-                            if rounding == 0 {
-                                // --- Standard square-corner box ---
-                                if thickness * 2 >= width.min(height) {
-                                    // Border is thick enough to fill the entire box.
-                                    let rect = Rect::at(x, y).of_size(width, height);
-                                    draw_filled_rect_mut(&mut img, rect, black);
-                                } else {
-                                    // Draw a hollow box by iterating thickness.
-                                    for t in 0..thickness {
-                                        let w = width.saturating_sub(t * 2);
-                                        let h = height.saturating_sub(t * 2);
-                                        if w > 0 && h > 0 {
-                                            let inset_rect =
-                                                Rect::at(x + t as i32, y + t as i32).of_size(w, h);
-                                            draw_hollow_rect_mut(&mut img, inset_rect, black);
-                                        }
-                                    }
-                                }
-                            } else {
-                                // --- Rounded-corner box ---
-                                // A simple interpretation: rounding is a radius in pixels.
-                                // ZPL uses a 0-8 scale, but we'll treat it as a radius for now.
-                                let radius = (rounding as u32).min(width.min(height) / 2);
+    fn render_element(
+        &self,
+        target: &mut RgbaImage,
+        kind: &ElementKind,
+        home: Point,
+    ) -> Result<(), DrawerError> {
+        match kind {
+            ElementKind::Text(text_elem) => {
+                self.render_text(target, text_elem, home);
+            }
+            ElementKind::GraphicBox(box_elem) => {
+                self.render_graphic_box(target, box_elem, home);
+            }
+            ElementKind::GraphicCircle(circle_elem) => {
+                self.render_graphic_circle(target, circle_elem, home);
+            }
+            ElementKind::GraphicDiagonalLine(line_elem) => {
+                self.render_graphic_diagonal_line(target, line_elem, home);
+            }
+            ElementKind::Barcode(barcode_elem) => {
+                self.render_barcode(target, barcode_elem, home)?;
+            }
+            ElementKind::Maxicode(_) => {
+                // TODO: Implement maxicode rendering
+            }
+            ElementKind::Image(_) => {
+                // TODO: Implement image rendering
+            }
+            ElementKind::RawCommand(_) => {
+                // Skip raw commands (not rendered)
+            }
+        }
 
-                                if radius == 0 {
-                                    // Fallback to filled rect if rounding is specified but results in 0 radius.
-                                    let rect = Rect::at(x, y).of_size(width, height);
-                                    draw_filled_rect_mut(&mut img, rect, black);
-                                } else {
-                                    let r_i32 = radius as i32;
+        Ok(())
+    }
 
-                                    // Draw two overlapping rectangles to form the main body
-                                    let rect1 = Rect::at(x, y + r_i32)
-                                        .of_size(width, height.saturating_sub(radius * 2));
-                                    let rect2 = Rect::at(x + r_i32, y)
-                                        .of_size(width.saturating_sub(radius * 2), height);
-                                    draw_filled_rect_mut(&mut img, rect1, black);
-                                    draw_filled_rect_mut(&mut img, rect2, black);
+    fn render_text(&self, target: &mut RgbaImage, text_elem: &TextElement, home: Point) {
+        if let Some(origin) = text_elem.origin {
+            let scale = text_elem
+                .font
+                .as_ref()
+                .and_then(|font_ref| font_ref.height)
+                .map(|h| PxScale::from(h as f32))
+                .unwrap_or_else(|| PxScale::from(24.0));
 
-                                    // Draw four circles at the corners
-                                    draw_filled_circle_mut(
-                                        &mut img,
-                                        (x + r_i32, y + r_i32),
-                                        r_i32,
-                                        black,
-                                    ); // Top-left
-                                    draw_filled_circle_mut(
-                                        &mut img,
-                                        (x + (width as i32) - r_i32 - 1, y + r_i32),
-                                        r_i32,
-                                        black,
-                                    ); // Top-right
-                                    draw_filled_circle_mut(
-                                        &mut img,
-                                        (x + r_i32, y + (height as i32) - r_i32 - 1),
-                                        r_i32,
-                                        black,
-                                    ); // Bottom-left
-                                    draw_filled_circle_mut(
-                                        &mut img,
-                                        (
-                                            x + (width as i32) - r_i32 - 1,
-                                            y + (height as i32) - r_i32 - 1,
-                                        ),
-                                        r_i32,
-                                        black,
-                                    ); // Bottom-right
-                                }
+            let x = (origin.x + home.x).max(0);
+            let y = (origin.y + home.y).max(0);
+
+            draw_text_mut(
+                target,
+                COLOR_BLACK,
+                x,
+                y,
+                scale,
+                &self.font,
+                &text_elem.text,
+            );
+        }
+    }
+
+    fn render_graphic_box(
+        &self,
+        target: &mut RgbaImage,
+        box_elem: &GraphicBoxElement,
+        home: Point,
+    ) {
+        if let Some(origin) = box_elem.origin {
+            let x = (origin.x + home.x).max(0);
+            let y = (origin.y + home.y).max(0);
+            let width = box_elem.width;
+            let height = box_elem.height;
+            let thickness = box_elem.border_thickness.max(1);
+            let rounding = box_elem.corner_rounding;
+            let colour = line_color_to_rgba(box_elem.line_color);
+
+            if width == 0 && height > 0 {
+                let rect = Rect::at(x, y).of_size(thickness, height);
+                draw_filled_rect_mut(target, rect, colour);
+            } else if height == 0 && width > 0 {
+                let rect = Rect::at(x, y).of_size(width, thickness);
+                draw_filled_rect_mut(target, rect, colour);
+            } else if width > 0 && height > 0 {
+                if rounding == 0 {
+                    if thickness * 2 >= width.min(height) {
+                        let rect = Rect::at(x, y).of_size(width, height);
+                        draw_filled_rect_mut(target, rect, colour);
+                    } else {
+                        for t in 0..thickness {
+                            let w = width.saturating_sub(t * 2);
+                            let h = height.saturating_sub(t * 2);
+                            if w > 0 && h > 0 {
+                                let inset_rect = Rect::at(x + t as i32, y + t as i32).of_size(w, h);
+                                draw_hollow_rect_mut(target, inset_rect, colour);
                             }
                         }
                     }
-                }
-                ElementKind::GraphicCircle(circle_elem) => {
-                    if let Some(origin) = circle_elem.origin {
-                        let x = (origin.x + home.x).max(0);
-                        let y = (origin.y + home.y).max(0);
-                        let diameter = circle_elem.diameter.max(1);
-                        let radius = (diameter as i32) / 2;
-                        let centre_x = x + radius;
-                        let centre_y = y + radius;
-                        let colour = circle_elem
-                            .line_color
-                            .map(|c| {
-                                let (r, g, b) = c.to_rgb();
-                                Rgba([r, g, b, 255u8])
-                            })
-                            .unwrap_or(black);
+                } else {
+                    let radius = (rounding as u32).min(width.min(height) / 2);
 
-                        if radius > 0 {
-                            let thickness = circle_elem.border_thickness.max(1) as i32;
-                            // If thickness is >= radius, draw a filled circle
-                            if thickness >= radius {
-                                draw_filled_circle_mut(
-                                    &mut img,
-                                    (centre_x, centre_y),
-                                    radius,
-                                    colour,
-                                );
-                            } else {
-                                // Draw hollow circle with thickness by drawing concentric circles inward
-                                for offset in 0..thickness {
-                                    let current_radius = radius - offset;
-                                    if current_radius > 0 {
-                                        draw_hollow_circle_mut(
-                                            &mut img,
-                                            (centre_x, centre_y),
-                                            current_radius,
-                                            colour,
-                                        );
-                                    }
-                                }
-                            }
-                        } else {
-                            draw_filled_circle_mut(&mut img, (centre_x, centre_y), 1, colour);
+                    if radius == 0 {
+                        let rect = Rect::at(x, y).of_size(width, height);
+                        draw_filled_rect_mut(target, rect, colour);
+                    } else {
+                        let r_i32 = radius as i32;
+
+                        let rect1 = Rect::at(x, y + r_i32)
+                            .of_size(width, height.saturating_sub(radius * 2));
+                        let rect2 = Rect::at(x + r_i32, y)
+                            .of_size(width.saturating_sub(radius * 2), height);
+                        draw_filled_rect_mut(target, rect1, colour);
+                        draw_filled_rect_mut(target, rect2, colour);
+
+                        draw_filled_circle_mut(target, (x + r_i32, y + r_i32), r_i32, colour);
+                        draw_filled_circle_mut(
+                            target,
+                            (x + (width as i32) - r_i32 - 1, y + r_i32),
+                            r_i32,
+                            colour,
+                        );
+                        draw_filled_circle_mut(
+                            target,
+                            (x + r_i32, y + (height as i32) - r_i32 - 1),
+                            r_i32,
+                            colour,
+                        );
+                        draw_filled_circle_mut(
+                            target,
+                            (
+                                x + (width as i32) - r_i32 - 1,
+                                y + (height as i32) - r_i32 - 1,
+                            ),
+                            r_i32,
+                            colour,
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    fn render_graphic_circle(
+        &self,
+        target: &mut RgbaImage,
+        circle_elem: &GraphicCircleElement,
+        home: Point,
+    ) {
+        if let Some(origin) = circle_elem.origin {
+            let x = (origin.x + home.x).max(0);
+            let y = (origin.y + home.y).max(0);
+            let diameter = circle_elem.diameter.max(1);
+            let radius = (diameter as i32) / 2;
+            let centre_x = x + radius;
+            let centre_y = y + radius;
+            let colour = line_color_to_rgba(circle_elem.line_color);
+
+            if radius > 0 {
+                let thickness = circle_elem.border_thickness.max(1) as i32;
+
+                if thickness >= radius {
+                    draw_filled_circle_mut(target, (centre_x, centre_y), radius, colour);
+                } else {
+                    for offset in 0..thickness {
+                        let current_radius = radius - offset;
+                        if current_radius > 0 {
+                            draw_hollow_circle_mut(
+                                target,
+                                (centre_x, centre_y),
+                                current_radius,
+                                colour,
+                            );
                         }
                     }
                 }
-                ElementKind::GraphicDiagonalLine(line_elem) => {
-                    if let Some(origin) = line_elem.origin {
-                        let x = (origin.x + home.x).max(0);
-                        let y = (origin.y + home.y).max(0);
-                        let width = line_elem.width as i32;
-                        let height = line_elem.height as i32;
-                        let thickness = line_elem.border_thickness.max(1) as i32;
-                        let colour = line_elem
-                            .line_color
-                            .map(|c| {
-                                let (r, g, b) = c.to_rgb();
-                                Rgba([r, g, b, 255u8])
-                            })
-                            .unwrap_or(black);
+            } else {
+                draw_filled_circle_mut(target, (centre_x, centre_y), 1, colour);
+            }
+        }
+    }
 
-                        if width == 0 && height == 0 {
-                            continue;
-                        }
+    fn render_graphic_diagonal_line(
+        &self,
+        target: &mut RgbaImage,
+        line_elem: &GraphicDiagonalLineElement,
+        home: Point,
+    ) {
+        if let Some(origin) = line_elem.origin {
+            let x = (origin.x + home.x).max(0);
+            let y = (origin.y + home.y).max(0);
+            let width = line_elem.width as i32;
+            let height = line_elem.height as i32;
+            let thickness = line_elem.border_thickness.max(1) as i32;
+            let colour = line_color_to_rgba(line_elem.line_color);
 
-                        // Draw diagonal line as a filled parallelogram (polygon)
-                        // This matches the ZPL specification and the Go implementation
-                        let polygon = if line_elem.top_to_bottom {
-                            // L orientation: top-left to bottom-right (like \)
-                            vec![
-                                ImagePoint::new(x, y),
-                                ImagePoint::new(x + thickness, y),
-                                ImagePoint::new(x + width + thickness, y + height),
-                                ImagePoint::new(x + width, y + height),
-                            ]
-                        } else {
-                            // R orientation: bottom-left to top-right (like /)
-                            vec![
-                                ImagePoint::new(x, y + height),
-                                ImagePoint::new(x + thickness, y + height),
-                                ImagePoint::new(x + width + thickness, y),
-                                ImagePoint::new(x + width, y),
-                            ]
-                        };
+            if width == 0 && height == 0 {
+                return;
+            }
 
-                        draw_polygon_mut(&mut img, &polygon, colour);
-                    }
-                }
-                ElementKind::Barcode(barcode_elem) => {
-                    // Render barcode using barcodes module
-                    match barcodes::render_barcode(barcode_elem) {
-                        Ok(barcode_img) => {
-                            if let Some(origin) = barcode_elem.origin {
-                                let ox = (origin.x + home.x) as u32;
-                                let oy = (origin.y + home.y) as u32;
+            let polygon = if line_elem.top_to_bottom {
+                vec![
+                    ImagePoint::new(x, y),
+                    ImagePoint::new(x + thickness, y),
+                    ImagePoint::new(x + width + thickness, y + height),
+                    ImagePoint::new(x + width, y + height),
+                ]
+            } else {
+                vec![
+                    ImagePoint::new(x, y + height),
+                    ImagePoint::new(x + thickness, y + height),
+                    ImagePoint::new(x + width + thickness, y),
+                    ImagePoint::new(x + width, y),
+                ]
+            };
 
-                                // Composite barcode onto main image
-                                image::imageops::overlay(
-                                    &mut img,
-                                    &barcode_img,
-                                    ox as i64,
-                                    oy as i64,
-                                );
-                            }
-                        }
-                        Err(e) => {
-                            eprintln!("Warning: Failed to render barcode: {}", e);
-                        }
-                    }
+            draw_polygon_mut(target, &polygon, colour);
+        }
+    }
+
+    fn render_barcode(
+        &self,
+        target: &mut RgbaImage,
+        barcode_elem: &BarcodeElement,
+        home: Point,
+    ) -> Result<(), DrawerError> {
+        if let Some(origin) = barcode_elem.origin {
+            match barcodes::render_barcode(barcode_elem) {
+                Ok(barcode_img) => {
+                    let ox = (origin.x + home.x).max(0) as u32;
+                    let oy = (origin.y + home.y).max(0) as u32;
+                    image::imageops::overlay(target, &barcode_img, ox as i64, oy as i64);
                 }
-                ElementKind::Maxicode(_) => {
-                    // TODO: Implement maxicode rendering
-                }
-                ElementKind::Image(_) => {
-                    // TODO: Implement image rendering
-                }
-                ElementKind::RawCommand(_) => {
-                    // Skip raw commands (not rendered)
+                Err(err) => {
+                    return Err(DrawerError::Barcode(err));
                 }
             }
         }
 
-        Ok(img)
+        Ok(())
     }
-
     /// Render a label and write PNG to output.
     pub fn draw_label_as_png<W: std::io::Write + std::io::Seek>(
         &self,
@@ -358,25 +378,56 @@ impl Drawer {
     ) -> Result<(), DrawerError> {
         let img = self.draw_label(label)?;
 
-        img.write_to(output, image::ImageFormat::Png)
-            .map_err(|e| DrawerError::IoError(e.to_string()))?;
+        encode_monochrome(output, &img)?;
 
         Ok(())
     }
+}
+
+fn requires_reverse_print(kind: &ElementKind) -> bool {
+    match kind {
+        ElementKind::Text(text) => text.reverse_print,
+        ElementKind::GraphicBox(box_elem) => box_elem.reverse_print,
+        ElementKind::GraphicCircle(circle_elem) => circle_elem.reverse_print,
+        ElementKind::GraphicDiagonalLine(line_elem) => line_elem.reverse_print,
+        ElementKind::Barcode(_) => false,
+        ElementKind::Maxicode(_) => false,
+        ElementKind::Image(_) => false,
+        ElementKind::RawCommand(_) => false,
+    }
+}
+
+fn line_color_to_rgba(color: Option<LineColor>) -> Rgba<u8> {
+    color
+        .map(|c| {
+            let (r, g, b) = c.to_rgb();
+            Rgba([r, g, b, 255u8])
+        })
+        .unwrap_or(COLOR_BLACK)
 }
 
 /// Drawer-level errors.
 #[derive(Debug, Clone)]
 pub enum DrawerError {
     IoError(String),
+    Barcode(String),
+    Image(String),
 }
 
 impl std::fmt::Display for DrawerError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             DrawerError::IoError(msg) => write!(f, "I/O error: {msg}"),
+            DrawerError::Barcode(msg) => write!(f, "Barcode rendering failed: {msg}"),
+            DrawerError::Image(msg) => write!(f, "Image processing failed: {msg}"),
         }
     }
 }
 
 impl std::error::Error for DrawerError {}
+
+impl From<images::ImageError> for DrawerError {
+    fn from(err: images::ImageError) -> Self {
+        DrawerError::Image(err.to_string())
+    }
+}
