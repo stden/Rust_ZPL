@@ -410,6 +410,7 @@ impl Drawer {
 }
 
 /// Render bitmap text to an image
+#[allow(clippy::too_many_arguments)]
 fn draw_bitmap_text(
     img: &mut RgbaImage,
     text: &str,
