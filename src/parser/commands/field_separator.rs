@@ -25,12 +25,27 @@ impl CommandHandler for FieldSeparatorHandler {
         if let Some(text) = state.pending_field_data.take() {
             // Check if this is barcode data
             if let Some(barcode_type) = state.pending_barcode_type.take() {
+                // Use module_width from barcode command if set, otherwise use ^BY default
+                let module_width = state
+                    .barcode_module_width
+                    .take()
+                    .or(Some(state.default_barcode_dimensions.module_width));
+
+                // Use height from barcode command if set, otherwise use ^BY default if available
+                let height = state.barcode_height.take().or(
+                    if state.default_barcode_dimensions.height > 0 {
+                        Some(state.default_barcode_dimensions.height)
+                    } else {
+                        None
+                    },
+                );
+
                 let element = BarcodeElement {
                     symbology: barcode_type,
                     data: text.into_bytes(),
                     origin: state.current_origin,
-                    height: state.barcode_height.take(),
-                    module_width: state.barcode_module_width.take(),
+                    height,
+                    module_width,
                     mode: state.barcode_mode.take(),
                     orientation: state.barcode_orientation.take(),
                     print_interpretation: state.barcode_print_interpretation.take(),

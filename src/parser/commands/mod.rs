@@ -4,6 +4,7 @@
 //! `CommandHandler` trait defined in the parent parser module.
 
 pub mod barcode_code128;
+pub mod barcode_field_default;
 pub mod change_international;
 pub mod field_block;
 pub mod field_data;
@@ -22,6 +23,7 @@ pub mod print_orientation;
 pub mod print_width;
 
 pub use barcode_code128::Code128Handler;
+pub use barcode_field_default::BarcodeFieldDefaultHandler;
 pub use change_international::ChangeInternationalHandler;
 pub use field_block::FieldBlockHandler;
 pub use field_data::FieldDataHandler;
