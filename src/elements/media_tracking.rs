@@ -24,7 +24,7 @@ impl MediaTracking {
     pub fn from_zpl(s: &str) -> Option<Self> {
         match s.to_uppercase().as_str() {
             "N" | "CONTINUOUS" => Some(Self::Continuous),
-            "Y" | "WEB" => Some(Self::WebSensing),
+            "Y" | "W" | "WEB" => Some(Self::WebSensing),
             "M" | "MARK" => Some(Self::MarkSensing),
             "A" | "AUTO" => Some(Self::Auto),
             _ => None,
