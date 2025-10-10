@@ -598,60 +598,44 @@ fn render_code128(barcode: &BarcodeElement, module_width: u32, height: u32) -> R
 
 ---
 
-### 8. Поддержка ^BY (Barcode Field Default)
+### 8. ✅ Поддержка ^BY (Barcode Field Default) - РЕАЛИЗОВАНО
+
+**Статус:** Реализовано в версии текущей
 
 **Проблема:**
 Команда `^BY` устанавливает дефолтную ширину модуля для всех штрихкодов, но не реализована
 
 **Пример:**
 ```zpl
-^BY3,2    ; module_width=3, wide/narrow ratio=2
-^BCN      ; использует дефолты из ^BY
+^BY3,2.5,150    ; module_width=3, wide/narrow ratio=2.5, height=150
+^BC             ; использует дефолты из ^BY
 ^FD123^FS
 ```
 
-**Решение:**
+**Реализация:**
 
-Создать парсер:
-```rust
-// src/zebrash/parser/commands/barcode_defaults.rs
-pub struct BarcodeFieldDefaultHandler;
+Создан парсер `src/parser/commands/barcode_field_default.rs`:
+- Парсит все 3 параметра команды ^BY (w, r, h)
+- Сохраняет значения в `PrinterState.default_barcode_dimensions`
+- Применяет ограничения: w ∈ [1,10], r ∈ [2.0, 3.0]
 
-impl CommandHandler for BarcodeFieldDefaultHandler {
-    fn can_parse(&self, command: &str) -> bool {
-        command.len() >= 3 && command[..3].eq_ignore_ascii_case("^BY")
-    }
+Обновлен `field_separator.rs`:
+- При создании `BarcodeElement` использует defaults из ^BY если barcode команда не указала значения
+- module_width: берется из barcode команды или ^BY default
+- height: берется из barcode команды или ^BY default
 
-    fn parse(&self, command: &str, state: &mut PrinterState) -> Result<CommandOutput, ParserError> {
-        let params = &command[3..];
-        let parts: Vec<&str> = params.split(',').collect();
+**Тесты:**
+- 5 unit тестов для парсинга ^BY
+- 5 integration тестов для проверки влияния на barcode rendering
+- Пример `examples/barcode_widths.zpl` демонстрирует масштабирование
 
-        // ^BYw,r,h
-        let module_width = parts.first().and_then(|s| s.parse::<u32>().ok());
-        let ratio = parts.get(1).and_then(|s| s.parse::<f32>().ok());
-        let height = parts.get(2).and_then(|s| s.parse::<u32>().ok());
+**Результат:**
+Ширина штрихкодов теперь корректно масштабируется согласно ^BY:
+- ^BY2: 178px
+- ^BY3: 267px (1.5x)
+- ^BY5: 445px (2.5x)
 
-        state.default_barcode_module_width = module_width;
-        state.default_barcode_ratio = ratio;
-        state.default_barcode_height = height;
-
-        Ok(CommandOutput::default())
-    }
-}
-```
-
-**Использовать в Code128:**
-```rust
-fn render_code128(barcode: &BarcodeElement, state: &PrinterState, ...) {
-    let module_width = barcode.module_width
-        .or(state.default_barcode_module_width)
-        .unwrap_or(2);
-
-    // ...
-}
-```
-
-**Время:** 3-4 часа
+**Время:** 2 часа (меньше ожидаемых 3-4 часов)
 
 ---
 
