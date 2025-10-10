@@ -246,7 +246,12 @@ impl Drawer {
                             let thickness = circle_elem.border_thickness.max(1) as i32;
                             // If thickness is >= radius, draw a filled circle
                             if thickness >= radius {
-                                draw_filled_circle_mut(&mut img, (centre_x, centre_y), radius, colour);
+                                draw_filled_circle_mut(
+                                    &mut img,
+                                    (centre_x, centre_y),
+                                    radius,
+                                    colour,
+                                );
                             } else {
                                 // Draw hollow circle with thickness by drawing concentric circles inward
                                 for offset in 0..thickness {

@@ -379,7 +379,6 @@ fn test_render_graphic_diagonal_line_white() {
     assert_eq!(sample[0], 255);
 }
 
-
 #[test]
 fn test_render_multiple_elements() {
     let mut label = LabelInfo::default();
