@@ -375,10 +375,9 @@ fn test_code128_mode_rendering() {
         };
 
         let mut label = rust_zpl::elements::LabelInfo::default();
-        label.elements.push(Element::new(
-            ElementId(0),
-            ElementKind::Barcode(barcode),
-        ));
+        label
+            .elements
+            .push(Element::new(ElementId(0), ElementKind::Barcode(barcode)));
 
         let drawer = Drawer::new();
 
@@ -436,4 +435,3 @@ fn test_code128_mode_u_adds_fnc1() {
     let result = drawer.draw_label(&labels[0]);
     assert!(result.is_ok());
 }
-

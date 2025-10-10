@@ -54,6 +54,39 @@ pub fn render_barcode(barcode: &BarcodeElement) -> Result<RgbaImage, String> {
 }
 
 /// Рендеринг Code128 с поддержкой режимов A/D/N/U
+///
+/// # Режимы Code128
+///
+/// - **Mode A**: Принудительно использует Code Set A (uppercase, digits, control chars).
+///   Устанавливает `ForceCodeSet = "A"` в hints для rxing.
+///
+/// - **Mode D**: Режим по умолчанию с автоматическим выбором оптимального Code Set.
+///   rxing автоматически выбирает между A/B/C для минимизации ширины штрихкода.
+///
+/// - **Mode N**: Normal mode - аналогично D, с автоматическим выбором Code Set.
+///   rxing использует те же эвристики, что и для режима D.
+///
+/// - **Mode U**: UCC/EAN-128 mode - добавляет FNC1 в начало данных.
+///   FNC1 (символ `\u{00f1}`) указывает на использование GS1 Application Identifiers.
+///
+/// # ZPL Escape-последовательности
+///
+/// Функция обрабатывает следующие ZPL escape-коды:
+/// - `>;` → FNC1 (`\u{00f1}`) - используется в GS1 штрихкодах
+/// - `>:` → FNC2 (`\u{00f2}`)
+/// - `>5` → FNC3 (`\u{00f3}`)
+/// - `>6` → SHIFT (удаляется, так как rxing автоматически управляет переключениями)
+/// - `>8` → FNC1 (альтернативная форма)
+///
+/// # Примеры
+///
+/// ```ignore
+/// // Mode A с FNC1
+/// render_code128_with_mode(">;123456", 2, 100, Some("A"))
+///
+/// // Mode U автоматически добавляет FNC1
+/// render_code128_with_mode("123456", 2, 100, Some("U"))
+/// ```
 fn render_code128_with_mode(
     data: &str,
     module_width: u32,
@@ -134,8 +167,36 @@ fn render_code128_with_mode(
 
 /// Обработка ZPL escape-последовательностей для Code128
 ///
-/// Преобразует ZPL escape-коды (например, >;) в Unicode символы, которые понимает rxing.
+/// Преобразует ZPL escape-коды (например, `>;`) в Unicode символы, которые понимает rxing.
 /// Также добавляет FNC1 для режима U (UCC/EAN-128).
+///
+/// # ZPL Escape-последовательности
+///
+/// | ZPL Code | Значение | rxing Unicode | Описание |
+/// |----------|----------|---------------|-----------|
+/// | `>;` | FNC1 | `\u{00f1}` | GS1 Application Identifier separator |
+/// | `>8` | FNC1 | `\u{00f1}` | Альтернативная форма FNC1 |
+/// | `>:` | FNC2 | `\u{00f2}` | Message Append |
+/// | `>5` | FNC3 | `\u{00f3}` | Initialize/Reset |
+/// | `>6` | SHIFT | (удаляется) | Временное переключение Code Set |
+///
+/// # Режим U (UCC/EAN-128)
+///
+/// Для режима U функция автоматически добавляет FNC1 в начало данных,
+/// что является требованием для GS1-128 штрихкодов.
+///
+/// # Примеры
+///
+/// ```ignore
+/// // Escape-последовательность FNC1
+/// preprocess_code128_data(">;123456", None)  // → "\u{00f1}123456"
+///
+/// // Режим U добавляет FNC1
+/// preprocess_code128_data("123456", Some("U"))  // → "\u{00f1}123456"
+///
+/// // SHIFT удаляется
+/// preprocess_code128_data("ABC>6DEF", None)  // → "ABCDEF"
+/// ```
 fn preprocess_code128_data(data: &str, mode: Option<&str>) -> String {
     let mut result = String::new();
 
