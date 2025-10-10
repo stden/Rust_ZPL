@@ -435,3 +435,80 @@ fn test_code128_mode_u_adds_fnc1() {
     let result = drawer.draw_label(&labels[0]);
     assert!(result.is_ok());
 }
+
+#[test]
+fn test_field_value_command() {
+    let zpl = b"^XA^FO50,50^A0,30^FVTest Value^FS^XZ";
+    let mut parser = Parser::new();
+    let labels = parser.parse(zpl).expect("should parse ^FV");
+    
+    assert_eq!(labels.len(), 1);
+    assert_eq!(labels[0].elements.len(), 1);
+    
+    match &labels[0].elements[0].kind {
+        ElementKind::Text(t) => assert_eq!(t.text, "Test Value"),
+        _ => panic!("Expected text element"),
+    }
+}
+
+#[test]
+fn test_field_hex_command() {
+    let zpl = b"^XA^FO50,50^A0,30^FH^FD_41_42_43^FS^XZ";
+    let mut parser = Parser::new();
+    let labels = parser.parse(zpl).expect("should parse ^FH");
+    
+    assert_eq!(labels.len(), 1);
+    assert_eq!(labels[0].elements.len(), 1);
+    
+    match &labels[0].elements[0].kind {
+        ElementKind::Text(t) => assert_eq!(t.text, "ABC"),
+        _ => panic!("Expected text element"),
+    }
+}
+
+#[test]
+fn test_field_reverse_command() {
+    let zpl = b"^XA^FO50,50^FR^A0,30^FDReversed^FS^XZ";
+    let mut parser = Parser::new();
+    let labels = parser.parse(zpl).expect("should parse ^FR");
+    
+    assert_eq!(labels.len(), 1);
+    assert_eq!(labels[0].elements.len(), 1);
+    
+    match &labels[0].elements[0].kind {
+        ElementKind::Text(t) => {
+            assert_eq!(t.text, "Reversed");
+            assert!(t.reverse_print);
+        }
+        _ => panic!("Expected text element"),
+    }
+}
+
+#[test]
+fn test_label_reverse_command() {
+    let zpl = b"^XA^LRY^FO50,50^A0,30^FDWhite on Black^FS^XZ";
+    let mut parser = Parser::new();
+    let labels = parser.parse(zpl).expect("should parse ^LR");
+    
+    assert_eq!(labels.len(), 1);
+    assert!(labels[0].label_reverse);
+}
+
+#[test]
+fn test_field_typeset_command() {
+    let zpl = b"^XA^FT100,200^A0,30^FDTypeset Text^FS^XZ";
+    let mut parser = Parser::new();
+    let labels = parser.parse(zpl).expect("should parse ^FT");
+    
+    assert_eq!(labels.len(), 1);
+    assert_eq!(labels[0].elements.len(), 1);
+    
+    match &labels[0].elements[0].kind {
+        ElementKind::Text(t) => {
+            assert_eq!(t.text, "Typeset Text");
+            assert_eq!(t.origin.unwrap().x, 100);
+            assert_eq!(t.origin.unwrap().y, 200);
+        }
+        _ => panic!("Expected text element"),
+    }
+}

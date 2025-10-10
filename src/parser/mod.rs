@@ -117,6 +117,7 @@ impl Parser {
                 label.label_length = self.printer_state.label_length;
                 label.print_mode = self.printer_state.print_mode.clone();
                 label.download_format_name = self.printer_state.next_download_format_name.clone();
+                label.label_reverse = self.printer_state.label_reverse;
                 if self.printer_state.label_home != crate::elements::Point::default() {
                     label.label_home = Some(self.printer_state.label_home);
                 }

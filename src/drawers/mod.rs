@@ -105,11 +105,20 @@ impl Drawer {
             .filter(|h| *h > 0)
             .unwrap_or_else(|| opts.pixel_height());
 
-        // Create white background
-        let mut img: RgbaImage =
-            ImageBuffer::from_pixel(width, height, Rgba([255u8, 255u8, 255u8, 255u8]));
+        // Create background - white for normal, black for reversed labels
+        let bg_color = if label.label_reverse {
+            Rgba([0u8, 0u8, 0u8, 255u8])
+        } else {
+            Rgba([255u8, 255u8, 255u8, 255u8])
+        };
+        let mut img: RgbaImage = ImageBuffer::from_pixel(width, height, bg_color);
 
-        let black = Rgba([0u8, 0u8, 0u8, 255u8]);
+        // Default drawing color - black for normal, white for reversed labels
+        let default_color = if label.label_reverse {
+            Rgba([255u8, 255u8, 255u8, 255u8])
+        } else {
+            Rgba([0u8, 0u8, 0u8, 255u8])
+        };
         let home = label.label_home.unwrap_or_default();
 
         // Render each element
@@ -128,7 +137,19 @@ impl Drawer {
                         let x = (origin.x + home.x).max(0);
                         let y = (origin.y + home.y).max(0);
 
-                        draw_text_mut(&mut img, black, x, y, scale, &self.font, &text_elem.text);
+                        // Determine text color based on label reverse and field reverse
+                        let text_color = if text_elem.reverse_print {
+                            // Field reverse: invert the default color
+                            if label.label_reverse {
+                                Rgba([0u8, 0u8, 0u8, 255u8])
+                            } else {
+                                Rgba([255u8, 255u8, 255u8, 255u8])
+                            }
+                        } else {
+                            default_color
+                        };
+
+                        draw_text_mut(&mut img, text_color, x, y, scale, &self.font, &text_elem.text);
                     }
                 }
                 ElementKind::GraphicBox(box_elem) => {
@@ -146,11 +167,11 @@ impl Drawer {
                         if width == 0 && height > 0 {
                             // Vertical line
                             let rect = Rect::at(x, y).of_size(thickness, height);
-                            draw_filled_rect_mut(&mut img, rect, black);
+                            draw_filled_rect_mut(&mut img, rect, default_color);
                         } else if height == 0 && width > 0 {
                             // Horizontal line
                             let rect = Rect::at(x, y).of_size(width, thickness);
-                            draw_filled_rect_mut(&mut img, rect, black);
+                            draw_filled_rect_mut(&mut img, rect, default_color);
                         } else if width > 0 && height > 0 {
                             // It's a box.
                             if rounding == 0 {
@@ -158,7 +179,7 @@ impl Drawer {
                                 if thickness * 2 >= width.min(height) {
                                     // Border is thick enough to fill the entire box.
                                     let rect = Rect::at(x, y).of_size(width, height);
-                                    draw_filled_rect_mut(&mut img, rect, black);
+                                    draw_filled_rect_mut(&mut img, rect, default_color);
                                 } else {
                                     // Draw a hollow box by iterating thickness.
                                     for t in 0..thickness {
@@ -167,7 +188,7 @@ impl Drawer {
                                         if w > 0 && h > 0 {
                                             let inset_rect =
                                                 Rect::at(x + t as i32, y + t as i32).of_size(w, h);
-                                            draw_hollow_rect_mut(&mut img, inset_rect, black);
+                                            draw_hollow_rect_mut(&mut img, inset_rect, default_color);
                                         }
                                     }
                                 }
@@ -180,7 +201,7 @@ impl Drawer {
                                 if radius == 0 {
                                     // Fallback to filled rect if rounding is specified but results in 0 radius.
                                     let rect = Rect::at(x, y).of_size(width, height);
-                                    draw_filled_rect_mut(&mut img, rect, black);
+                                    draw_filled_rect_mut(&mut img, rect, default_color);
                                 } else {
                                     let r_i32 = radius as i32;
 
@@ -189,27 +210,27 @@ impl Drawer {
                                         .of_size(width, height.saturating_sub(radius * 2));
                                     let rect2 = Rect::at(x + r_i32, y)
                                         .of_size(width.saturating_sub(radius * 2), height);
-                                    draw_filled_rect_mut(&mut img, rect1, black);
-                                    draw_filled_rect_mut(&mut img, rect2, black);
+                                    draw_filled_rect_mut(&mut img, rect1, default_color);
+                                    draw_filled_rect_mut(&mut img, rect2, default_color);
 
                                     // Draw four circles at the corners
                                     draw_filled_circle_mut(
                                         &mut img,
                                         (x + r_i32, y + r_i32),
                                         r_i32,
-                                        black,
+                                        default_color,
                                     ); // Top-left
                                     draw_filled_circle_mut(
                                         &mut img,
                                         (x + (width as i32) - r_i32 - 1, y + r_i32),
                                         r_i32,
-                                        black,
+                                        default_color,
                                     ); // Top-right
                                     draw_filled_circle_mut(
                                         &mut img,
                                         (x + r_i32, y + (height as i32) - r_i32 - 1),
                                         r_i32,
-                                        black,
+                                        default_color,
                                     ); // Bottom-left
                                     draw_filled_circle_mut(
                                         &mut img,
@@ -218,7 +239,7 @@ impl Drawer {
                                             y + (height as i32) - r_i32 - 1,
                                         ),
                                         r_i32,
-                                        black,
+                                        default_color,
                                     ); // Bottom-right
                                 }
                             }
@@ -239,7 +260,7 @@ impl Drawer {
                                 let (r, g, b) = c.to_rgb();
                                 Rgba([r, g, b, 255u8])
                             })
-                            .unwrap_or(black);
+                            .unwrap_or(default_color);
 
                         if radius > 0 {
                             let thickness = circle_elem.border_thickness.max(1) as i32;
@@ -272,7 +293,7 @@ impl Drawer {
                                 let (r, g, b) = c.to_rgb();
                                 Rgba([r, g, b, 255u8])
                             })
-                            .unwrap_or(black);
+                            .unwrap_or(default_color);
 
                         if width == 0 && height == 0 {
                             continue;

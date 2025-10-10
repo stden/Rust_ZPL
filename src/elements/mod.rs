@@ -46,6 +46,7 @@ pub struct LabelInfo {
     pub label_length: Option<u32>,
     pub print_mode: Option<String>,
     pub label_home: Option<Point>,
+    pub label_reverse: bool,
     pub elements: Vec<Element>,
     /// Command-level metadata (font defaults, field block options, etc.).
     pub metadata: HashMap<String, String>,
