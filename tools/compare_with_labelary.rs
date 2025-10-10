@@ -9,7 +9,7 @@
 //! 6. Reports differences
 
 use image::{ImageBuffer, Rgba, RgbaImage};
-use rust_zpl::zebrash::{
+use rust_zpl::{
     drawers::{Drawer, DrawerOptions},
     parser::Parser,
 };

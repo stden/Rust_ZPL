@@ -7,9 +7,9 @@
 //! - c: line colour (B=black, W=white) [optional]
 //! - o: orientation (L = top-left to bottom-right, R = bottom-left to top-right)
 
-use crate::zebrash::PrinterState;
-use crate::zebrash::elements::{ElementKind, GraphicDiagonalLineElement, LineColor};
-use crate::zebrash::parser::{CommandHandler, CommandOutput, ParserError};
+use crate::PrinterState;
+use crate::elements::{ElementKind, GraphicDiagonalLineElement, LineColor};
+use crate::parser::{CommandHandler, CommandOutput, ParserError};
 
 #[derive(Debug, Default)]
 pub struct GraphicDiagonalLineHandler;
@@ -71,7 +71,7 @@ impl CommandHandler for GraphicDiagonalLineHandler {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::zebrash::elements::Point;
+    use crate::elements::Point;
 
     #[test]
     fn test_graphic_diagonal_line_defaults() {

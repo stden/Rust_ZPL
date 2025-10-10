@@ -5,9 +5,9 @@
 //! - height: character height in dots
 //! - width: character width in dots
 
-use crate::zebrash::PrinterState;
-use crate::zebrash::elements::FontRef;
-use crate::zebrash::parser::{CommandHandler, CommandOutput, ParserError};
+use crate::PrinterState;
+use crate::elements::FontRef;
+use crate::parser::{CommandHandler, CommandOutput, ParserError};
 
 #[derive(Debug, Default)]
 pub struct FontHandler;

@@ -4,9 +4,9 @@
 //! - `a` selects the sensing mode (continuous, web, mark, auto).
 //! - optional `b` is the mark distance in dots (currently ignored).
 
-use crate::zebrash::PrinterState;
-use crate::zebrash::elements::MediaTracking;
-use crate::zebrash::parser::{CommandHandler, CommandOutput, ParserError};
+use crate::PrinterState;
+use crate::elements::MediaTracking;
+use crate::parser::{CommandHandler, CommandOutput, ParserError};
 
 #[derive(Debug, Default)]
 pub struct MediaTrackingParser;

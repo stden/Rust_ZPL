@@ -5,7 +5,7 @@ use rxing::oned::{CodaBarWriter, Code39Writer, Code128Writer, EAN13Writer, ITFWr
 use rxing::qrcode::QRCodeWriter;
 use rxing::{BarcodeFormat, Writer};
 
-use crate::zebrash::elements::{BarcodeElement, BarcodeSymbology};
+use crate::elements::{BarcodeElement, BarcodeSymbology};
 
 /// Renders a barcode element to an image using rxing library.
 pub fn render_barcode(barcode: &BarcodeElement) -> Result<RgbaImage, String> {

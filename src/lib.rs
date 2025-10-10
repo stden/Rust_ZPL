@@ -1,8 +1,17 @@
-pub mod zebrash;
-
 /// ZPL (Zebra Printer Language) parser and converter
 ///
 /// This library provides functionality to parse and convert ZPL commands
+// Zebrash module structure (drawers, elements, parser, printers)
+pub mod drawers;
+pub mod elements;
+pub mod hex;
+pub mod parser;
+pub mod printers;
+
+// Re-export commonly used types
+pub use elements::{Element, ElementId, LabelInfo};
+pub use printers::PrinterState;
+
 // Original simple ZPL parser (kept for backward compatibility)
 // Represents a ZPL command
 #[derive(Debug, PartialEq, Clone)]

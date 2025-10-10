@@ -7,9 +7,9 @@
 //! - c: line color (B=black, W=white) [optional]
 //! - r: corner rounding [optional]
 
-use crate::zebrash::PrinterState;
-use crate::zebrash::elements::{ElementKind, GraphicBoxElement, LineColor};
-use crate::zebrash::parser::{CommandHandler, CommandOutput, ParserError};
+use crate::PrinterState;
+use crate::elements::{ElementKind, GraphicBoxElement, LineColor};
+use crate::parser::{CommandHandler, CommandOutput, ParserError};
 
 #[derive(Debug, Default)]
 pub struct GraphicBoxHandler;
@@ -68,7 +68,7 @@ impl CommandHandler for GraphicBoxHandler {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::zebrash::elements::Point;
+    use crate::elements::Point;
 
     #[test]
     fn test_graphic_box_basic() {

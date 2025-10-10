@@ -1,5 +1,5 @@
 use clap::Parser;
-use rust_zpl::zebrash::{
+use rust_zpl::{
     drawers::{Drawer, DrawerOptions},
     parser::Parser as ZplParser,
 };

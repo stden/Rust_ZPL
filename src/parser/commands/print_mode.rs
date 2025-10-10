@@ -3,8 +3,8 @@
 //! Syntax: ^MMmode
 //! Sets the print mode (tear-off, peel-off, rewind, applicator, cutter, etc.).
 
-use crate::zebrash::PrinterState;
-use crate::zebrash::parser::{CommandHandler, CommandOutput, ParserError};
+use crate::PrinterState;
+use crate::parser::{CommandHandler, CommandOutput, ParserError};
 
 #[derive(Debug, Default)]
 pub struct PrintModeHandler;

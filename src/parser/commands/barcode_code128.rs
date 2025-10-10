@@ -8,9 +8,9 @@
 //! - e: UCC check digit (Y/N)
 //! - m: mode (N, U, A, D)
 
-use crate::zebrash::PrinterState;
-use crate::zebrash::elements::BarcodeSymbology;
-use crate::zebrash::parser::{CommandHandler, CommandOutput, ParserError};
+use crate::PrinterState;
+use crate::elements::BarcodeSymbology;
+use crate::parser::{CommandHandler, CommandOutput, ParserError};
 
 #[derive(Debug, Default)]
 pub struct Code128Handler;

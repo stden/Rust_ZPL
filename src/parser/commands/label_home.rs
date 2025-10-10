@@ -3,9 +3,9 @@
 //! Syntax: ^LHx,y
 //! Sets the label home position in dots.
 
-use crate::zebrash::PrinterState;
-use crate::zebrash::elements::Point;
-use crate::zebrash::parser::{CommandHandler, CommandOutput, ParserError};
+use crate::PrinterState;
+use crate::elements::Point;
+use crate::parser::{CommandHandler, CommandOutput, ParserError};
 
 #[derive(Debug, Default)]
 pub struct LabelHomeHandler;

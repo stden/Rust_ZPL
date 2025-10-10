@@ -44,7 +44,7 @@ pub fn decode_hex(value: &str, escape_char: u8) -> Result<String, HexDecodeError
         return Ok(String::new());
     }
 
-    let escape = escape_char as char;
+    let _escape = escape_char as char;
     let bytes = value.as_bytes();
     let mut result = Vec::new();
     let mut i = 0;

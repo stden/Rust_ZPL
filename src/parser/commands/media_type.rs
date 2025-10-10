@@ -4,9 +4,9 @@
 //! - `a = T` selects thermal-transfer media (default).
 //! - `a = D` selects direct-thermal media.
 
-use crate::zebrash::PrinterState;
-use crate::zebrash::elements::MediaType;
-use crate::zebrash::parser::{CommandHandler, CommandOutput, ParserError};
+use crate::PrinterState;
+use crate::elements::MediaType;
+use crate::parser::{CommandHandler, CommandOutput, ParserError};
 
 #[derive(Debug, Default)]
 pub struct MediaTypeParser;

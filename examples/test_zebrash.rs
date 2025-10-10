@@ -3,7 +3,7 @@
 use std::fs;
 use std::path::PathBuf;
 
-use rust_zpl::zebrash::{
+use rust_zpl::{
     drawers::{Drawer, DrawerOptions},
     parser::Parser,
 };

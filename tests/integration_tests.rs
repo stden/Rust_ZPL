@@ -1,6 +1,6 @@
 //! Integration tests for end-to-end ZPL processing.
 
-use rust_zpl::zebrash::{
+use rust_zpl::{
     drawers::{Drawer, DrawerOptions},
     elements::ElementKind,
     parser::Parser,

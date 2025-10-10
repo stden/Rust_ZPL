@@ -3,8 +3,8 @@
 //! Syntax: ^LLlength
 //! Sets the label length (printable area) in dots.
 
-use crate::zebrash::PrinterState;
-use crate::zebrash::parser::{CommandHandler, CommandOutput, ParserError};
+use crate::PrinterState;
+use crate::parser::{CommandHandler, CommandOutput, ParserError};
 
 #[derive(Debug, Default)]
 pub struct LabelLengthHandler;

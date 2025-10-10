@@ -3,9 +3,9 @@
 //! Syntax: ^FS
 //! Marks the end of a field and creates the appropriate element from accumulated state.
 
-use crate::zebrash::PrinterState;
-use crate::zebrash::elements::{BarcodeElement, ElementKind, Orientation, TextElement};
-use crate::zebrash::parser::{CommandHandler, CommandOutput, ParserError};
+use crate::PrinterState;
+use crate::elements::{BarcodeElement, ElementKind, Orientation, TextElement};
+use crate::parser::{CommandHandler, CommandOutput, ParserError};
 
 #[derive(Debug, Default)]
 pub struct FieldSeparatorHandler;
@@ -64,7 +64,7 @@ impl CommandHandler for FieldSeparatorHandler {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::zebrash::elements::Point;
+    use crate::elements::Point;
 
     #[test]
     fn test_field_separator_creates_text_element() {

@@ -14,7 +14,7 @@ use imageproc::{
     rect::Rect,
 };
 
-use crate::zebrash::elements::{ElementKind, LabelInfo};
+use crate::elements::{ElementKind, LabelInfo};
 
 /// Options controlling rasterisation behaviour.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -78,7 +78,7 @@ impl Default for Drawer {
 
 impl Drawer {
     pub fn new() -> Self {
-        let font_data = include_bytes!("../../../resources/DejaVuSans.ttf");
+        let font_data = include_bytes!("../../resources/DejaVuSans.ttf");
         let font = FontVec::try_from_vec(font_data.to_vec()).expect("Failed to load embedded font");
 
         Self {

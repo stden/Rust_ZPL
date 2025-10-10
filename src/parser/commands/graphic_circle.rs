@@ -5,9 +5,9 @@
 //! - t: border thickness in dots (default: 1)
 //! - c: line colour (B=black, W=white) [optional]
 
-use crate::zebrash::PrinterState;
-use crate::zebrash::elements::{ElementKind, GraphicCircleElement, LineColor};
-use crate::zebrash::parser::{CommandHandler, CommandOutput, ParserError};
+use crate::PrinterState;
+use crate::elements::{ElementKind, GraphicCircleElement, LineColor};
+use crate::parser::{CommandHandler, CommandOutput, ParserError};
 
 #[derive(Debug, Default)]
 pub struct GraphicCircleHandler;
@@ -57,7 +57,7 @@ impl CommandHandler for GraphicCircleHandler {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::zebrash::elements::Point;
+    use crate::elements::Point;
 
     #[test]
     fn test_graphic_circle_defaults() {

@@ -1,6 +1,6 @@
-use crate::zebrash::elements::PrintOrientation;
-use crate::zebrash::parser::{CommandHandler, CommandOutput, ParserError};
-use crate::zebrash::printers::PrinterState;
+use crate::elements::PrintOrientation;
+use crate::parser::{CommandHandler, CommandOutput, ParserError};
+use crate::printers::PrinterState;
 
 /// Парсер команды ^PO (Print Orientation)
 ///

@@ -1,6 +1,6 @@
 //! Unit tests for the drawer/rendering module.
 
-use rust_zpl::zebrash::{
+use rust_zpl::{
     drawers::{Drawer, DrawerOptions},
     elements::{
         Element, ElementId, ElementKind, FontRef, GraphicBoxElement, GraphicCircleElement,

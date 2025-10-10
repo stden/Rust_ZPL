@@ -1,6 +1,6 @@
 //! Additional parser unit tests for edge cases and error handling.
 
-use rust_zpl::zebrash::{
+use rust_zpl::{
     elements::{ElementKind, LineColor, Point},
     parser::Parser,
     printers::PrinterState,
@@ -382,7 +382,7 @@ fn test_complex_label_sequence() {
 fn test_printer_state_reset() {
     let mut state = PrinterState {
         current_origin: Some(Point { x: 100, y: 200 }),
-        current_font: Some(rust_zpl::zebrash::elements::FontRef {
+        current_font: Some(rust_zpl::elements::FontRef {
             family: Some("A".to_string()),
             height: Some(30),
             width: Some(20),

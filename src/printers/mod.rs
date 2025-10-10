@@ -5,7 +5,7 @@
 
 use std::collections::HashMap;
 
-use crate::zebrash::elements::{
+use crate::elements::{
     BarcodeDimensions, BarcodeSymbology, FieldAlignment, FieldOrientation, FontInfo, FontRef,
     MediaTracking, MediaType, Point, PrintOrientation, ReversePrint,
 };

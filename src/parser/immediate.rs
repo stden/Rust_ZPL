@@ -11,7 +11,7 @@ use base64::engine::general_purpose::STANDARD as BASE64_STANDARD;
 use flate2::read::ZlibDecoder;
 
 use super::ParserError;
-use crate::zebrash::{Element, PrinterState};
+use crate::{Element, PrinterState};
 
 /// Attempt to handle an immediate (tilde-prefixed) command.
 ///

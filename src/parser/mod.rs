@@ -5,7 +5,7 @@
 
 use std::collections::VecDeque;
 
-use crate::zebrash::elements::{Element, ElementId, ElementKind, LabelInfo};
+use crate::elements::{Element, ElementId, ElementKind, LabelInfo};
 
 pub mod commands;
 mod immediate;
@@ -25,7 +25,7 @@ pub struct ParserConfig {
 pub struct Parser {
     pub config: ParserConfig,
     /// Placeholder for the virtual printer state (font defaults, etc.).
-    pub printer_state: crate::zebrash::PrinterState,
+    pub printer_state: crate::PrinterState,
     /// Command parser registry to be filled during migration.
     pub command_parsers: Vec<Box<dyn CommandHandler>>, // TODO: concrete trait objects
     next_element_id: u32,
@@ -36,7 +36,7 @@ impl Parser {
     pub fn new() -> Self {
         let mut parser = Self {
             config: ParserConfig::default(),
-            printer_state: crate::zebrash::PrinterState::default(),
+            printer_state: crate::PrinterState::default(),
             command_parsers: Vec::new(),
             next_element_id: 0,
         };
@@ -108,7 +108,7 @@ impl Parser {
                 label.label_length = self.printer_state.label_length;
                 label.print_mode = self.printer_state.print_mode.clone();
                 label.download_format_name = self.printer_state.next_download_format_name.clone();
-                if self.printer_state.label_home != crate::zebrash::elements::Point::default() {
+                if self.printer_state.label_home != crate::elements::Point::default() {
                     label.label_home = Some(self.printer_state.label_home);
                 }
                 labels.push(label);
@@ -190,7 +190,7 @@ pub trait CommandHandler: std::fmt::Debug {
     fn parse(
         &self,
         _command: &str,
-        _state: &mut crate::zebrash::PrinterState,
+        _state: &mut crate::PrinterState,
     ) -> Result<CommandOutput, ParserError> {
         Err(ParserError::Unimplemented)
     }
@@ -240,7 +240,7 @@ impl CommandHandler for RawCommandHandler {
     fn parse(
         &self,
         command: &str,
-        _state: &mut crate::zebrash::PrinterState,
+        _state: &mut crate::PrinterState,
     ) -> Result<CommandOutput, ParserError> {
         if command.is_empty() {
             return Ok(CommandOutput::default());

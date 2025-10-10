@@ -21,7 +21,7 @@ impl CommandHandler for ChangeInternationalHandler {
     fn parse(
         &self,
         command: &str,
-        state: &mut crate::zebrash::PrinterState,
+        state: &mut crate::PrinterState,
     ) -> Result<CommandOutput, ParserError> {
         // ^CI28 -> encoding = 28 (UTF-8)
         // ^CI13 -> encoding = 13 (Code Page 1252)
@@ -51,7 +51,7 @@ mod tests {
     #[test]
     fn test_change_international_utf8() {
         let handler = ChangeInternationalHandler;
-        let mut state = crate::zebrash::PrinterState::default();
+        let mut state = crate::PrinterState::default();
 
         let result = handler.parse("^CI28", &mut state);
         assert!(result.is_ok());
@@ -61,7 +61,7 @@ mod tests {
     #[test]
     fn test_change_international_cp1252() {
         let handler = ChangeInternationalHandler;
-        let mut state = crate::zebrash::PrinterState::default();
+        let mut state = crate::PrinterState::default();
 
         let result = handler.parse("^CI13", &mut state);
         assert!(result.is_ok());
@@ -71,7 +71,7 @@ mod tests {
     #[test]
     fn test_change_international_default() {
         let handler = ChangeInternationalHandler;
-        let mut state = crate::zebrash::PrinterState::default();
+        let mut state = crate::PrinterState::default();
 
         let result = handler.parse("^CI", &mut state);
         assert!(result.is_ok());
@@ -81,7 +81,7 @@ mod tests {
     #[test]
     fn test_change_international_zero() {
         let handler = ChangeInternationalHandler;
-        let mut state = crate::zebrash::PrinterState::default();
+        let mut state = crate::PrinterState::default();
 
         let result = handler.parse("^CI0", &mut state);
         assert!(result.is_ok());

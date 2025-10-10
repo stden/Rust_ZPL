@@ -7,8 +7,8 @@
 //! - alignment: L=left, C=center, R=right, J=justified
 //! - hang: hanging indent in dots
 
-use crate::zebrash::PrinterState;
-use crate::zebrash::parser::{CommandHandler, CommandOutput, ParserError};
+use crate::PrinterState;
+use crate::parser::{CommandHandler, CommandOutput, ParserError};
 
 #[derive(Debug, Default)]
 pub struct FieldBlockHandler;

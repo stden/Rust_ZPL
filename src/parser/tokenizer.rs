@@ -3,7 +3,7 @@
 //! Handles caret/tilde remapping (`^CC`, `^CT`) and normalises command
 //! prefixes while producing command sequences suitable for the Rust parser.
 
-use crate::zebrash::parser::ParserError;
+use crate::parser::ParserError;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CommandToken {

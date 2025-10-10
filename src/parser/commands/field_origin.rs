@@ -5,9 +5,9 @@
 //! - y: vertical position (dots)
 //! - j: justification (optional, 0-2)
 
-use crate::zebrash::PrinterState;
-use crate::zebrash::elements::Point;
-use crate::zebrash::parser::{CommandHandler, CommandOutput, ParserError};
+use crate::PrinterState;
+use crate::elements::Point;
+use crate::parser::{CommandHandler, CommandOutput, ParserError};
 
 #[derive(Debug, Default)]
 pub struct FieldOriginHandler;
