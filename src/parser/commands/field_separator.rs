@@ -5,6 +5,7 @@
 
 use crate::PrinterState;
 use crate::elements::{BarcodeElement, BarcodeSymbology, ElementKind, FieldBlock, Orientation, TextAlignment, TextElement};
+use crate::hex::decode::decode_hex;
 use crate::parser::code128_special;
 use crate::parser::{CommandHandler, CommandOutput, ParserError};
 
@@ -24,18 +25,25 @@ impl CommandHandler for FieldSeparatorHandler {
         let mut elements = Vec::new();
 
         if let Some(text) = state.pending_field_data.take() {
+            // Apply hex decoding if hex escape character is set
+            let processed_text = if let Some(escape_char) = state.next_hex_escape_char.take() {
+                decode_hex(&text, escape_char).unwrap_or(text.clone())
+            } else {
+                text.clone()
+            };
+
             // Check if this is barcode data
             if let Some(barcode_type) = state.pending_barcode_type.take() {
                 // Process Code128 special characters only for non-Mode-A barcodes
                 // In Mode A, special chars like >;  are literal data, not escape sequences
                 let barcode_mode = state.barcode_mode.as_deref();
-                let processed_text = if matches!(barcode_type, BarcodeSymbology::Code128)
+                let final_text = if matches!(barcode_type, BarcodeSymbology::Code128)
                     && !matches!(barcode_mode, Some("A"))
                 {
-                    let elements = code128_special::parse_special_chars(&text);
+                    let elements = code128_special::parse_special_chars(&processed_text);
                     code128_special::elements_to_string(&elements)
                 } else {
-                    text.clone()
+                    processed_text.clone()
                 };
 
                 // Use module_width from barcode command if set, otherwise use ^BY default
@@ -55,7 +63,7 @@ impl CommandHandler for FieldSeparatorHandler {
 
                 let element = BarcodeElement {
                     symbology: barcode_type,
-                    data: processed_text.into_bytes(),
+                    data: final_text.into_bytes(),
                     origin: state.current_origin,
                     height,
                     module_width,
@@ -88,7 +96,7 @@ impl CommandHandler for FieldSeparatorHandler {
                 };
 
                 let element = TextElement {
-                    text,
+                    text: processed_text,
                     font: state.current_font.clone(),
                     origin: state.current_origin,
                     orientation: state.field_orientation.map(Orientation::from),
