@@ -3,8 +3,15 @@
 //! Each module implements a specific ZPL command handler that conforms to the
 //! `CommandHandler` trait defined in the parent parser module.
 
+pub mod barcode_aztec;
 pub mod barcode_code128;
+pub mod barcode_code39;
+pub mod barcode_datamatrix;
 pub mod barcode_field_default;
+pub mod barcode_interleaved2of5;
+pub mod barcode_maxicode;
+pub mod barcode_pdf417;
+pub mod barcode_qr;
 pub mod change_international;
 pub mod download_graphics;
 pub mod field_block;
@@ -24,8 +31,15 @@ pub mod print_mode;
 pub mod print_orientation;
 pub mod print_width;
 
+pub use barcode_aztec::AztecHandler;
+pub use barcode_code39::Code39Handler;
 pub use barcode_code128::Code128Handler;
+pub use barcode_datamatrix::DataMatrixHandler;
 pub use barcode_field_default::BarcodeFieldDefaultHandler;
+pub use barcode_interleaved2of5::Interleaved2of5Handler;
+pub use barcode_maxicode::MaxicodeHandler;
+pub use barcode_pdf417::Pdf417Handler;
+pub use barcode_qr::QrCodeHandler;
 pub use change_international::ChangeInternationalHandler;
 pub use download_graphics::DownloadGraphicsHandler;
 pub use field_block::FieldBlockHandler;
