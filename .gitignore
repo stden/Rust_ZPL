@@ -31,6 +31,9 @@ comparison_results.txt
 # Ignore test-generated diff images
 comparison/diff/test_diff.png
 
+# Ignore regression test outputs (these are regenerated)
+comparison/regression/
+
 # Keep all markdown documentation
 # *.md files are important documentation - don't ignore them!
 
