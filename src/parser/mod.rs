@@ -65,7 +65,16 @@ impl Parser {
         parser.register_handler(Box::new(commands::ImageLoadHandler));
         parser.register_handler(Box::new(commands::DownloadGraphicsHandler));
         parser.register_handler(Box::new(commands::BarcodeFieldDefaultHandler));
+
+        // Barcode command handlers
         parser.register_handler(Box::new(commands::Code128Handler));
+        parser.register_handler(Box::new(commands::Code39Handler));
+        parser.register_handler(Box::new(commands::Interleaved2of5Handler));
+        parser.register_handler(Box::new(commands::AztecHandler));
+        parser.register_handler(Box::new(commands::DataMatrixHandler));
+        parser.register_handler(Box::new(commands::Pdf417Handler));
+        parser.register_handler(Box::new(commands::QrCodeHandler));
+        parser.register_handler(Box::new(commands::MaxicodeHandler));
 
         // Fallback handler for unsupported commands
         parser.register_handler(Box::new(RawCommandHandler));
