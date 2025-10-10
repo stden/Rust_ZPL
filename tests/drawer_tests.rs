@@ -590,3 +590,108 @@ fn test_render_large_label() {
     assert_eq!(img.width(), 800);
     assert_eq!(img.height(), 1200);
 }
+
+#[test]
+fn test_bitmap_font_rendering() {
+    use rust_zpl::drawers::fonts::get_zebra_font;
+
+    // Test Font 0
+    let font_0 = get_zebra_font("0");
+    assert!(font_0.is_some());
+    let font_0 = font_0.unwrap();
+    assert_eq!(font_0.char_width, 5);
+    assert_eq!(font_0.char_height, 9);
+    assert!(font_0.has_glyph('A'));
+    assert!(font_0.has_glyph('0'));
+    assert!(font_0.has_glyph(' '));
+
+    // Test Font A
+    let font_a = get_zebra_font("A");
+    assert!(font_a.is_some());
+    let font_a = font_a.unwrap();
+    assert_eq!(font_a.char_width, 5);
+    assert_eq!(font_a.char_height, 9);
+
+    // Test Font B
+    let font_b = get_zebra_font("B");
+    assert!(font_b.is_some());
+    let font_b = font_b.unwrap();
+    assert_eq!(font_b.char_width, 7);
+    assert_eq!(font_b.char_height, 11);
+    assert!(font_b.has_glyph('A'));
+    assert!(font_b.has_glyph('0'));
+}
+
+#[test]
+fn test_text_rendering_with_bitmap_fonts() {
+    let mut label = LabelInfo::default();
+    label.print_width = Some(400);
+    label.label_length = Some(200);
+
+    // Add text with Font 0
+    label.elements.push(Element::new(
+        ElementId(0),
+        ElementKind::Text(TextElement {
+            text: "Font 0 Test".to_string(),
+            font: Some(FontRef {
+                family: Some("0".to_string()),
+                height: Some(27),
+                width: Some(27),
+            }),
+            origin: Some(Point { x: 10, y: 10 }),
+            orientation: None,
+            reverse_print: false,
+            field_block: None,
+        }),
+    ));
+
+    // Add text with Font A
+    label.elements.push(Element::new(
+        ElementId(1),
+        ElementKind::Text(TextElement {
+            text: "Font A Test".to_string(),
+            font: Some(FontRef {
+                family: Some("A".to_string()),
+                height: Some(27),
+                width: Some(27),
+            }),
+            origin: Some(Point { x: 10, y: 50 }),
+            orientation: None,
+            reverse_print: false,
+            field_block: None,
+        }),
+    ));
+
+    // Add text with Font B
+    label.elements.push(Element::new(
+        ElementId(2),
+        ElementKind::Text(TextElement {
+            text: "Font B Test".to_string(),
+            font: Some(FontRef {
+                family: Some("B".to_string()),
+                height: Some(33),
+                width: Some(33),
+            }),
+            origin: Some(Point { x: 10, y: 100 }),
+            orientation: None,
+            reverse_print: false,
+            field_block: None,
+        }),
+    ));
+
+    let drawer = Drawer::with_options(DrawerOptions {
+        label_width_mm: 50.0,
+        label_height_mm: 25.0,
+        dpmm: 8,
+    });
+
+    let img = drawer
+        .draw_label(&label)
+        .expect("Failed to render label with bitmap fonts");
+
+    // Verify image was created successfully
+    assert_eq!(img.width(), 400);
+    assert_eq!(img.height(), 200);
+
+    // TODO: Could add pixel-level validation here
+}
