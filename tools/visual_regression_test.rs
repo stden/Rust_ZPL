@@ -10,7 +10,6 @@ use std::path::{Path, PathBuf};
 
 /// Visual regression test tool - compares rendered ZPL with golden images
 /// Usage: cargo run --bin visual_regression_test
-
 const GOLDEN_DIRS: &[&str] = &["data/png_labelary", "comparison/labelary"];
 const ZPL_DIR: &str = "data/zpl";
 const OUTPUT_DIR: &str = "comparison/regression";
@@ -136,12 +135,12 @@ fn build_golden_index() -> HashMap<String, PathBuf> {
         if let Ok(entries) = fs::read_dir(dir_path) {
             for entry in entries.flatten() {
                 let path = entry.path();
-                if path.extension().and_then(|s| s.to_str()) == Some("png") {
-                    if let Some(stem) = path.file_stem().and_then(|s| s.to_str()) {
-                        // Prefer data/png_labelary over comparison/labelary
-                        if dir == &"data/png_labelary" || !index.contains_key(stem) {
-                            index.insert(stem.to_string(), path);
-                        }
+                if path.extension().and_then(|s| s.to_str()) == Some("png")
+                    && let Some(stem) = path.file_stem().and_then(|s| s.to_str())
+                {
+                    // Prefer data/png_labelary over comparison/labelary
+                    if dir == &"data/png_labelary" || !index.contains_key(stem) {
+                        index.insert(stem.to_string(), path);
                     }
                 }
             }
@@ -315,9 +314,9 @@ fn compare_images(img1: &RgbaImage, img2: &RgbaImage) -> (f64, RgbaImage) {
             let p1 = img1.get_pixel(x, y);
             let p2 = img2.get_pixel(x, y);
 
-            let diff_r = (p1[0] as i16 - p2[0] as i16).abs() as u8;
-            let diff_g = (p1[1] as i16 - p2[1] as i16).abs() as u8;
-            let diff_b = (p1[2] as i16 - p2[2] as i16).abs() as u8;
+            let diff_r = (p1[0] as i16 - p2[0] as i16).unsigned_abs() as u8;
+            let diff_g = (p1[1] as i16 - p2[1] as i16).unsigned_abs() as u8;
+            let diff_b = (p1[2] as i16 - p2[2] as i16).unsigned_abs() as u8;
 
             let max_diff = diff_r.max(diff_g).max(diff_b);
 
