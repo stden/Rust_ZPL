@@ -101,24 +101,24 @@ cargo build --release --bin visual_regression_test
 
 ## GitHub Actions CI/CD
 
-### Unified CI workflow (рекомендуется)
-- ⚡ **2-3x быстрее** старых отдельных workflows
-- 💾 **Умное кеширование** с Swatinem/rust-cache
-- 🔀 **Параллельный запуск:** lint → (test-and-build || visual-regression)
-- 📊 **Результаты в Step Summary** (не нужно скачивать артефакты)
+### Оптимизированные workflows
+- ⚡ **Умное кеширование** с Swatinem/rust-cache@v2 (~90% cache hit rate)
+- 🔀 **Параллельный запуск:** 3 независимых workflows
+- 📊 **Visual Regression Testing** с автоматическими diff-артефактами
+- 💾 **Экономия времени:** 30-60 секунд на каждом запуске благодаря кешу
 
-```bash
-# Используется unified-ci.yml (автоматически)
-# Старые workflows: ci.yml, build.yml, visual-regression.yml
-```
+**Активные workflows:**
+- `ci.yml` - форматирование, clippy, тесты (~1 мин)
+- `visual-regression.yml` - сравнение с Labelary (~50 сек)
+- `build.yml` - Windows executable (~3-4 мин)
 
-Подробности: [docs/CI_OPTIMIZATION.md](docs/CI_OPTIMIZATION.md)
+Подробности: [docs/CI_OPTIMIZATION.md](docs/CI_OPTIMIZATION.md), [docs/CACHING_STRATEGY.md](docs/CACHING_STRATEGY.md)
 
 ### Типичное время выполнения
-- **Lint (fmt + clippy):** 30-40 сек
-- **Test & Build (matrix):** 1-2 мин (параллельно)
-- **Visual Regression:** 1-2 мин (параллельно)
-- **Общее:** ~1.5-2 мин (vs 3-4 мин со старыми workflows)
+- **ci.yml (lint + test):** ~1 минута
+- **visual-regression.yml:** ~50 секунд
+- **build.yml (Windows):** ~3-4 минуты
+- **Общее время (параллельно):** ~4 минуты (самый долгий workflow)
 
 ## Проверка изменений перед PR
 - Убедись, что все автоматические проверки (`fmt`, `clippy`, `test`) прошли успешно.
