@@ -3,8 +3,8 @@
 use rust_zpl::zebrash::{
     drawers::{Drawer, DrawerOptions},
     elements::{
-        Element, ElementId, ElementKind, FontRef, GraphicBoxElement, LabelInfo, LineColor, Point,
-        TextElement,
+        Element, ElementId, ElementKind, FontRef, GraphicBoxElement, GraphicCircleElement,
+        GraphicDiagonalLineElement, LabelInfo, LineColor, Point, TextElement,
     },
 };
 
@@ -192,7 +192,7 @@ fn test_render_graphic_box_with_color() {
             width: 100,
             height: 100,
             border_thickness: 5,
-            line_color: Some(LineColor(0, 0, 0)),
+            line_color: Some(LineColor::Black),
             reverse_print: false,
             ..Default::default()
         }),
@@ -202,6 +202,51 @@ fn test_render_graphic_box_with_color() {
     let _img = drawer.draw_label(&label).expect("Failed to render");
 
     // Just verify it renders without panic
+}
+
+#[test]
+fn test_render_graphic_circle() {
+    let mut label = LabelInfo::default();
+    label.elements.push(Element::new(
+        ElementId(0),
+        ElementKind::GraphicCircle(GraphicCircleElement {
+            origin: Some(Point { x: 120, y: 120 }),
+            diameter: 40,
+            border_thickness: 3,
+            line_color: Some(LineColor::Black),
+            reverse_print: false,
+        }),
+    ));
+
+    let drawer = Drawer::with_options(create_test_options());
+    let img = drawer.draw_label(&label).expect("Failed to render");
+
+    let radius = 20; // diameter / 2
+    let top_pixel = img.get_pixel((120 + radius) as u32, 120u32);
+    assert_eq!(top_pixel[0], 0);
+}
+
+#[test]
+fn test_render_graphic_diagonal_line() {
+    let mut label = LabelInfo::default();
+    label.elements.push(Element::new(
+        ElementId(0),
+        ElementKind::GraphicDiagonalLine(GraphicDiagonalLineElement {
+            origin: Some(Point { x: 50, y: 150 }),
+            width: 60,
+            height: 30,
+            border_thickness: 4,
+            line_color: Some(LineColor::Black),
+            top_to_bottom: true,
+            reverse_print: false,
+        }),
+    ));
+
+    let drawer = Drawer::with_options(create_test_options());
+    let img = drawer.draw_label(&label).expect("Failed to render");
+
+    let sample = img.get_pixel(52, 152);
+    assert_eq!(sample[0], 0);
 }
 
 #[test]

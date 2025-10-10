@@ -82,11 +82,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let our_path = format!("comparison/ours/{name}.png");
         our_img.save(&our_path)?;
 
-        // Fetch from Labelary
+        // Use cached Labelary image or fetch if not exists
         let labelary_path = format!("comparison/labelary/{name}.png");
-        if let Err(e) = fetch_labelary_png(&zpl_content, &labelary_path) {
-            println!("  ⚠️  Labelary fetch failed: {e}");
-            continue;
+        if !Path::new(&labelary_path).exists() {
+            if let Err(e) = fetch_labelary_png(&zpl_content, &labelary_path) {
+                println!("  ⚠️  Labelary fetch failed: {e}");
+                continue;
+            }
+        } else {
+            println!("  📦 Using cached Labelary image");
         }
 
         // Load Labelary image

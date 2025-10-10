@@ -51,13 +51,11 @@
 ## Использование
 
 ```bash
-rust_zpl --input <ВХОДНОЙ_ФАЙЛ> --output <ВЫХОДНОЙ_ФАЙЛ> [ОПЦИИ]
+rust_zpl <ВХОДНОЙ_ФАЙЛ> <ВЫХОДНОЙ_ФАЙЛ> [ОПЦИИ]
 ```
 
 ### Опции
 
-- `-i, --input <INPUT>` - Путь к входному ZPL файлу (обязательно)
-- `-o, --output <OUTPUT>` - Путь к выходному PNG файлу (обязательно)
 - `-w, --width <WIDTH>` - Ширина изображения в пикселях (по умолчанию: 600)
 - `-H, --height <HEIGHT>` - Высота изображения в пикселях (по умолчанию: 400)
 - `-d, --dpi <DPI>` - DPI для рендеринга (по умолчанию: 203)
@@ -67,11 +65,14 @@ rust_zpl --input <ВХОДНОЙ_ФАЙЛ> --output <ВЫХОДНОЙ_ФАЙЛ> 
 ### Примеры
 
 ```bash
-# Конвертировать ZPL файл в PNG
-rust_zpl --input label.zpl --output label.png
+# Простая конвертация ZPL файла в PNG
+rust_zpl label.zpl label.png
 
-# Конвертировать с пользовательскими размерами
-rust_zpl --input label.zpl --output label.png --width 800 --height 600
+# Конвертация с пользовательскими размерами
+rust_zpl label.zpl label.png -w 800 -H 600
+
+# С указанием DPI
+rust_zpl label.zpl label.png -d 300
 ```
 
 ### Пример ZPL файла
@@ -100,6 +101,8 @@ rust_zpl --input sample.zpl --output sample.png
 ## Архитектура
 
 ### Модульная структура
+
+Подробный обзор портируемого модуля `src/zebrash/` доступен в [`docs/ZEBRASH.md`](docs/ZEBRASH.md).
 
 ```
 src/

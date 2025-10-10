@@ -4,7 +4,7 @@
 //! Marks the end of a field and creates the appropriate element from accumulated state.
 
 use crate::zebrash::PrinterState;
-use crate::zebrash::elements::{ElementKind, TextElement};
+use crate::zebrash::elements::{BarcodeElement, ElementKind, Orientation, TextElement};
 use crate::zebrash::parser::{CommandHandler, CommandOutput, ParserError};
 
 #[derive(Debug, Default)]
@@ -20,29 +20,44 @@ impl CommandHandler for FieldSeparatorHandler {
         _command: &str,
         state: &mut PrinterState,
     ) -> Result<CommandOutput, ParserError> {
-        // Take the pending field data and create a text element
+        let mut elements = Vec::new();
+
         if let Some(text) = state.pending_field_data.take() {
-            let element = TextElement {
-                text,
-                font: state.current_font.clone(),
-                origin: state.current_origin,
-                orientation: state.field_orientation,
-                reverse_print: state.field_reverse_print,
-            };
+            // Check if this is barcode data
+            if let Some(barcode_type) = state.pending_barcode_type.take() {
+                let element = BarcodeElement {
+                    symbology: barcode_type,
+                    data: text.into_bytes(),
+                    origin: state.current_origin,
+                    height: state.barcode_height.take(),
+                    module_width: state.barcode_module_width.take(),
+                    mode: state.barcode_mode.take(),
+                    orientation: state.barcode_orientation.take(),
+                    print_interpretation: state.barcode_print_interpretation.take(),
+                    print_above: state.barcode_print_above.take(),
+                };
 
-            // Reset field-level state
-            state.field_reverse_print = false;
-            // Keep origin, font for next field (as per ZPL spec)
+                elements.push(ElementKind::Barcode(element));
+            } else {
+                // Regular text element
+                let element = TextElement {
+                    text,
+                    font: state.current_font.clone(),
+                    origin: state.current_origin,
+                    orientation: state.field_orientation.map(Orientation::from),
+                    reverse_print: state.field_reverse_print,
+                };
 
-            return Ok(CommandOutput {
-                elements: vec![ElementKind::Text(element)],
-                pending_commands: Default::default(),
-            });
+                elements.push(ElementKind::Text(element));
+            }
         }
 
-        // If there's a pending barcode or other element type, handle it here
-        // For now, just return empty if no field data
-        Ok(CommandOutput::default())
+        state.reset_field_state();
+
+        Ok(CommandOutput {
+            elements,
+            pending_commands: Default::default(),
+        })
     }
 }
 

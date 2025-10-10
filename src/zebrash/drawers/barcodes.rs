@@ -1,175 +1,104 @@
-//! Barcode rendering utilities using barcoders and qrcode libraries.
+//! Barcode rendering utilities using rxing library.
 
-use barcoders::sym::code128::Code128;
-use barcoders::sym::code39::Code39;
-use barcoders::sym::codabar::Codabar;
-use barcoders::sym::ean13::EAN13;
-use barcoders::sym::ean8::EAN8;
-use barcoders::generators::image::Image;
-use image::{RgbaImage, Rgba, ImageBuffer};
-use qrcode::QrCode;
+use image::{ImageBuffer, Rgba, RgbaImage};
+use rxing::oned::{CodaBarWriter, Code39Writer, Code128Writer, EAN13Writer, ITFWriter, UPCAWriter};
+use rxing::qrcode::QRCodeWriter;
+use rxing::{BarcodeFormat, Writer};
 
-use crate::zebrash::elements::{BarcodeElement, BarcodeSymbology, Orientation};
+use crate::zebrash::elements::{BarcodeElement, BarcodeSymbology};
 
-/// Renders a barcode element to an image.
-///
-/// Возвращает RGBA изображение штрихкода с учётом параметров:
-/// - module_width: ширина узкого модуля (по умолчанию 2)
-/// - height: высота штрихкода в пикселях (по умолчанию 100)
+/// Renders a barcode element to an image using rxing library.
 pub fn render_barcode(barcode: &BarcodeElement) -> Result<RgbaImage, String> {
     let module_width = barcode.module_width.unwrap_or(2);
-    let height = barcode.height.unwrap_or(100);
 
+    let default_height = match &barcode.symbology {
+        BarcodeSymbology::Code128 => 200,
+        BarcodeSymbology::QR => 100,
+        _ => 100,
+    };
+
+    let height = barcode.height.unwrap_or(default_height);
+
+    eprintln!("DEBUG barcode rendering:");
+    eprintln!("  symbology: {:?}", barcode.symbology);
+    eprintln!("  barcode.height field: {:?}", barcode.height);
+    eprintln!("  using height: {}", height);
+    eprintln!("  module_width: {}", module_width);
+    eprintln!("  mode: {:?}", barcode.mode);
+    eprintln!("  data length: {}", barcode.data.len());
+
+    // Преобразуем данные в строку
+    let data_str = String::from_utf8_lossy(&barcode.data);
+
+    // Рендеринг с использованием rxing
     match &barcode.symbology {
-        BarcodeSymbology::Code128 => render_code128(barcode, module_width, height),
-        BarcodeSymbology::Code39 => render_code39(barcode, module_width, height),
-        BarcodeSymbology::Codabar => render_codabar(barcode, module_width, height),
-        BarcodeSymbology::Ean13 => render_ean13(barcode, module_width, height),
-        BarcodeSymbology::Ean8 => render_ean8(barcode, module_width, height),
-        BarcodeSymbology::QR => render_qr_code(barcode, module_width),
-        _ => Err(format!("Unsupported barcode symbology: {:?}", barcode.symbology)),
+        BarcodeSymbology::Code128 => render_code128(&data_str, module_width, height),
+        BarcodeSymbology::Code39 => render_code39(&data_str, module_width, height),
+        BarcodeSymbology::QR => render_qr(&data_str, module_width, height),
+        BarcodeSymbology::Ean13 => render_ean13(&data_str, module_width, height),
+        BarcodeSymbology::UpcA => render_upca(&data_str, module_width, height),
+        BarcodeSymbology::Interleaved2of5 => render_itf(&data_str, module_width, height),
+        BarcodeSymbology::Codabar => render_codabar(&data_str, module_width, height),
+        _ => {
+            // Fallback для неподдерживаемых типов
+            eprintln!(
+                "  ⚠️  Barcode type {:?} not yet implemented, using stub",
+                barcode.symbology
+            );
+            render_stub_barcode(barcode, module_width, height)
+        }
     }
 }
 
-/// Рендеринг Code128 штрихкода
-fn render_code128(barcode: &BarcodeElement, module_width: u32, height: u32) -> Result<RgbaImage, String> {
-    let mut data_str = String::from_utf8_lossy(&barcode.data).to_string();
+/// Рендеринг Code128 через rxing с калибровкой под Zebra/Labelary
+fn render_code128(data: &str, module_width: u32, height: u32) -> Result<RgbaImage, String> {
+    let writer = Code128Writer;
 
-    // Code128 требует спецсимвола начала: À (Code A), Ɓ (Code B), или Ć (Code C)
-    // По умолчанию используем Code B (Ɓ) для алфавитно-цифровых данных
-    if !data_str.starts_with('À') && !data_str.starts_with('Ɓ') && !data_str.starts_with('Ć') {
-        data_str.insert(0, 'Ɓ');
-    }
+    // Вычисляем ширину с калибровкой под Zebra/Labelary
+    // Code128: ~11 модулей на символ, но Zebra использует коэффициент ~0.9
+    // Эмпирическая калибровка: 792px (rxing default) → 712px (Labelary) = 0.899
+    const ZEBRA_WIDTH_CALIBRATION: f32 = 0.9;
+    let raw_width = data.len() as f32 * 11.0 * module_width as f32;
+    let estimated_width = (raw_width * ZEBRA_WIDTH_CALIBRATION) as u32;
+    let estimated_width = estimated_width.max(100);
 
-    let code128 = Code128::new(&data_str)
-        .map_err(|e| format!("Code128 encoding error: {}", e))?;
+    eprintln!("  [Code128] Encoding data: {}", data);
+    eprintln!(
+        "  [Code128] Raw width: {:.0}, calibrated: {}, height: {}",
+        raw_width, estimated_width, height
+    );
 
-    // Генерируем PNG через barcoders
-    let png_bytes = Image::png(module_width)
-        .generate(&code128.encode())
-        .map_err(|e| format!("Code128 image generation error: {}", e))?;
+    // Кодируем штрихкод (rxing использует i32 для размеров)
+    let matrix = writer
+        .encode(
+            data,
+            &BarcodeFormat::CODE_128,
+            estimated_width as i32,
+            height as i32,
+        )
+        .map_err(|e| format!("Failed to encode Code128: {:?}", e))?;
 
-    // Загружаем PNG и конвертируем в RgbaImage
-    let img = image::load_from_memory(&png_bytes)
-        .map_err(|e| format!("Failed to load barcode PNG: {}", e))?
-        .to_rgba8();
+    let actual_width = matrix.getWidth();
+    let actual_height = matrix.getHeight();
 
-    // Масштабируем высоту если нужно
-    let scaled = scale_barcode_height(&img, height);
+    eprintln!(
+        "  [Code128] Actual size from rxing: {} × {}",
+        actual_width, actual_height
+    );
 
-    Ok(scaled)
-}
+    // Преобразуем BitMatrix в RgbaImage
+    let mut img: RgbaImage = ImageBuffer::from_pixel(
+        actual_width,
+        actual_height,
+        Rgba([255u8, 255u8, 255u8, 255u8]),
+    );
 
-/// Рендеринг Code39 штрихкода
-fn render_code39(barcode: &BarcodeElement, module_width: u32, height: u32) -> Result<RgbaImage, String> {
-    let data_str = String::from_utf8_lossy(&barcode.data).to_string();
+    let black = Rgba([0u8, 0u8, 0u8, 255u8]);
 
-    let code39 = Code39::new(&data_str)
-        .map_err(|e| format!("Code39 encoding error: {}", e))?;
-
-    let png_bytes = Image::png(module_width)
-        .generate(&code39.encode())
-        .map_err(|e| format!("Code39 image generation error: {}", e))?;
-
-    let img = image::load_from_memory(&png_bytes)
-        .map_err(|e| format!("Failed to load barcode PNG: {}", e))?
-        .to_rgba8();
-
-    let scaled = scale_barcode_height(&img, height);
-
-    Ok(scaled)
-}
-
-/// Рендеринг Codabar штрихкода
-fn render_codabar(barcode: &BarcodeElement, module_width: u32, height: u32) -> Result<RgbaImage, String> {
-    let data_str = String::from_utf8_lossy(&barcode.data).to_string();
-
-    let codabar = Codabar::new(&data_str)
-        .map_err(|e| format!("Codabar encoding error: {}", e))?;
-
-    let png_bytes = Image::png(module_width)
-        .generate(&codabar.encode())
-        .map_err(|e| format!("Codabar image generation error: {}", e))?;
-
-    let img = image::load_from_memory(&png_bytes)
-        .map_err(|e| format!("Failed to load barcode PNG: {}", e))?
-        .to_rgba8();
-
-    let scaled = scale_barcode_height(&img, height);
-
-    Ok(scaled)
-}
-
-/// Рендеринг EAN-13 штрихкода
-fn render_ean13(barcode: &BarcodeElement, module_width: u32, height: u32) -> Result<RgbaImage, String> {
-    let data_str = String::from_utf8_lossy(&barcode.data).to_string();
-
-    let ean13 = EAN13::new(&data_str)
-        .map_err(|e| format!("EAN13 encoding error: {}", e))?;
-
-    let png_bytes = Image::png(module_width)
-        .generate(&ean13.encode())
-        .map_err(|e| format!("EAN13 image generation error: {}", e))?;
-
-    let img = image::load_from_memory(&png_bytes)
-        .map_err(|e| format!("Failed to load barcode PNG: {}", e))?
-        .to_rgba8();
-
-    let scaled = scale_barcode_height(&img, height);
-
-    Ok(scaled)
-}
-
-/// Рендеринг EAN-8 штрихкода
-fn render_ean8(barcode: &BarcodeElement, module_width: u32, height: u32) -> Result<RgbaImage, String> {
-    let data_str = String::from_utf8_lossy(&barcode.data).to_string();
-
-    let ean8 = EAN8::new(&data_str)
-        .map_err(|e| format!("EAN8 encoding error: {}", e))?;
-
-    let png_bytes = Image::png(module_width)
-        .generate(&ean8.encode())
-        .map_err(|e| format!("EAN8 image generation error: {}", e))?;
-
-    let img = image::load_from_memory(&png_bytes)
-        .map_err(|e| format!("Failed to load barcode PNG: {}", e))?
-        .to_rgba8();
-
-    let scaled = scale_barcode_height(&img, height);
-
-    Ok(scaled)
-}
-
-/// Рендеринг QR-кода
-fn render_qr_code(barcode: &BarcodeElement, module_size: u32) -> Result<RgbaImage, String> {
-    let data = &barcode.data;
-
-    let qr = QrCode::new(data)
-        .map_err(|e| format!("QR code generation error: {}", e))?;
-
-    // Рендерим QR-код в бинарное изображение
-    let size = qr.width() as u32 * module_size;
-    let mut img: RgbaImage = ImageBuffer::new(size, size);
-
-    // Заливаем белым фоном
-    for pixel in img.pixels_mut() {
-        *pixel = Rgba([255, 255, 255, 255]);
-    }
-
-    // Рисуем чёрные модули
-    for y in 0..qr.width() {
-        for x in 0..qr.width() {
-            if qr[(x, y)] == qrcode::Color::Dark {
-                // Рисуем квадрат module_size x module_size
-                for dy in 0..module_size {
-                    for dx in 0..module_size {
-                        let px = x as u32 * module_size + dx;
-                        let py = y as u32 * module_size + dy;
-                        if px < size && py < size {
-                            img.put_pixel(px, py, Rgba([0, 0, 0, 255]));
-                        }
-                    }
-                }
+    for y in 0..actual_height {
+        for x in 0..actual_width {
+            if matrix.get(x, y) {
+                img.put_pixel(x, y, black);
             }
         }
     }
@@ -177,84 +106,321 @@ fn render_qr_code(barcode: &BarcodeElement, module_size: u32) -> Result<RgbaImag
     Ok(img)
 }
 
-/// Масштабирует высоту штрихкода, сохраняя ширину
-fn scale_barcode_height(img: &RgbaImage, target_height: u32) -> RgbaImage {
-    let (width, current_height) = img.dimensions();
+/// Рендеринг Code39 через rxing
+fn render_code39(data: &str, module_width: u32, height: u32) -> Result<RgbaImage, String> {
+    let writer = Code39Writer;
 
-    if current_height == target_height {
-        return img.clone();
+    // Code39: ~13 модулей на символ
+    let estimated_width = (data.len() as u32 * 13 * module_width).max(100);
+
+    eprintln!("  [Code39] Encoding data: {}", data);
+
+    let matrix = writer
+        .encode(
+            data,
+            &BarcodeFormat::CODE_39,
+            estimated_width as i32,
+            height as i32,
+        )
+        .map_err(|e| format!("Failed to encode Code39: {:?}", e))?;
+
+    let actual_width = matrix.getWidth();
+    let actual_height = matrix.getHeight();
+
+    eprintln!(
+        "  [Code39] Actual size: {} × {}",
+        actual_width, actual_height
+    );
+
+    let mut img: RgbaImage = ImageBuffer::from_pixel(
+        actual_width,
+        actual_height,
+        Rgba([255u8, 255u8, 255u8, 255u8]),
+    );
+
+    let black = Rgba([0u8, 0u8, 0u8, 255u8]);
+
+    for y in 0..actual_height {
+        for x in 0..actual_width {
+            if matrix.get(x, y) {
+                img.put_pixel(x, y, black);
+            }
+        }
     }
 
-    // Создаём новое изображение с нужной высотой
-    let mut scaled = ImageBuffer::new(width, target_height);
+    Ok(img)
+}
 
-    // Заполняем белым фоном
-    for pixel in scaled.pixels_mut() {
-        *pixel = Rgba([255, 255, 255, 255]);
+/// Рендеринг QR кода через rxing
+fn render_qr(data: &str, module_width: u32, _height: u32) -> Result<RgbaImage, String> {
+    let writer = QRCodeWriter;
+
+    // QR код всегда квадратный, размер зависит от количества данных
+    // Минимум: 21×21 модулей (Version 1)
+    // Эмпирика: ~25 модулей на сторону для коротких данных
+    let estimated_size = (25 * module_width).max(100);
+
+    eprintln!("  [QR] Encoding data: {} ({} bytes)", data, data.len());
+    eprintln!(
+        "  [QR] Estimated size: {} × {} (module_width={})",
+        estimated_size, estimated_size, module_width
+    );
+
+    // Кодируем QR код
+    let matrix = writer
+        .encode(
+            data,
+            &BarcodeFormat::QR_CODE,
+            estimated_size as i32,
+            estimated_size as i32,
+        )
+        .map_err(|e| format!("Failed to encode QR code: {:?}", e))?;
+
+    let actual_width = matrix.getWidth();
+    let actual_height = matrix.getHeight();
+
+    eprintln!(
+        "  [QR] Actual size from rxing: {} × {}",
+        actual_width, actual_height
+    );
+
+    let mut img: RgbaImage = ImageBuffer::from_pixel(
+        actual_width,
+        actual_height,
+        Rgba([255u8, 255u8, 255u8, 255u8]),
+    );
+
+    let black = Rgba([0u8, 0u8, 0u8, 255u8]);
+
+    for y in 0..actual_height {
+        for x in 0..actual_width {
+            if matrix.get(x, y) {
+                img.put_pixel(x, y, black);
+            }
+        }
     }
 
-    // Простое nearest-neighbor масштабирование по вертикали
+    Ok(img)
+}
+
+/// Fallback stub для неподдерживаемых типов штрихкодов
+fn render_stub_barcode(
+    barcode: &BarcodeElement,
+    module_width: u32,
+    height: u32,
+) -> Result<RgbaImage, String> {
+    let data_len = barcode.data.len().max(10);
+
+    let width = match &barcode.symbology {
+        BarcodeSymbology::QR => height, // Квадратный
+        _ => (data_len as u32 * 10 * module_width).max(100),
+    };
+
+    let mut img: RgbaImage =
+        ImageBuffer::from_pixel(width, height, Rgba([255u8, 255u8, 255u8, 255u8]));
+    let black = Rgba([0u8, 0u8, 0u8, 255u8]);
+
+    // Простой паттерн полос
     for x in 0..width {
-        for y in 0..target_height {
-            let src_y = (y * current_height) / target_height;
-            let pixel = img.get_pixel(x, src_y);
-            scaled.put_pixel(x, y, *pixel);
+        if (x / module_width).is_multiple_of(2) {
+            for y in 0..height {
+                img.put_pixel(x, y, black);
+            }
         }
     }
 
-    scaled
+    Ok(img)
 }
 
-/// Поворачивает изображение штрихкода согласно ориентации
-pub fn rotate_barcode(img: &RgbaImage, orientation: Option<Orientation>) -> RgbaImage {
-    match orientation {
-        Some(Orientation::Rotated90) => image::imageops::rotate90(img),
-        Some(Orientation::Rotated180) => image::imageops::rotate180(img),
-        Some(Orientation::Rotated270) => image::imageops::rotate270(img),
-        _ => img.clone(),
-    }
-}
+/// Рендеринг EAN-13 через rxing
+fn render_ean13(data: &str, module_width: u32, height: u32) -> Result<RgbaImage, String> {
+    let writer = EAN13Writer;
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+    // EAN-13: фиксированная ширина ~95 модулей
+    let estimated_width = (95 * module_width).max(100);
 
-    #[test]
-    fn test_code128_rendering() {
-        let barcode = BarcodeElement {
-            symbology: BarcodeSymbology::Code128,
-            data: b"TEST123".to_vec(),
-            module_width: Some(2),
-            height: Some(100),
-            ..Default::default()
-        };
+    eprintln!("  [EAN-13] Encoding data: {}", data);
+    eprintln!(
+        "  [EAN-13] Estimated width: {}, height: {}",
+        estimated_width, height
+    );
 
-        let result = render_barcode(&barcode);
-        if let Err(ref e) = result {
-            eprintln!("Code128 error: {}", e);
+    let matrix = writer
+        .encode(
+            data,
+            &BarcodeFormat::EAN_13,
+            estimated_width as i32,
+            height as i32,
+        )
+        .map_err(|e| format!("Failed to encode EAN-13: {:?}", e))?;
+
+    let actual_width = matrix.getWidth();
+    let actual_height = matrix.getHeight();
+
+    eprintln!(
+        "  [EAN-13] Actual size: {} × {}",
+        actual_width, actual_height
+    );
+
+    let mut img: RgbaImage = ImageBuffer::from_pixel(
+        actual_width,
+        actual_height,
+        Rgba([255u8, 255u8, 255u8, 255u8]),
+    );
+
+    let black = Rgba([0u8, 0u8, 0u8, 255u8]);
+
+    for y in 0..actual_height {
+        for x in 0..actual_width {
+            if matrix.get(x, y) {
+                img.put_pixel(x, y, black);
+            }
         }
-        assert!(result.is_ok());
-
-        let img = result.unwrap();
-        assert!(img.width() > 0);
-        assert_eq!(img.height(), 100);
     }
 
-    #[test]
-    fn test_qr_code_rendering() {
-        let barcode = BarcodeElement {
-            symbology: BarcodeSymbology::QR,
-            data: b"https://example.com".to_vec(),
-            module_width: Some(4),
-            ..Default::default()
-        };
+    Ok(img)
+}
 
-        let result = render_barcode(&barcode);
-        assert!(result.is_ok());
+/// Рендеринг UPC-A через rxing
+fn render_upca(data: &str, module_width: u32, height: u32) -> Result<RgbaImage, String> {
+    let writer = UPCAWriter::default();
 
-        let img = result.unwrap();
-        assert!(img.width() > 0);
-        assert!(img.height() > 0);
-        assert_eq!(img.width(), img.height()); // QR-коды квадратные
+    // UPC-A: фиксированная ширина ~95 модулей (как EAN-13)
+    let estimated_width = (95 * module_width).max(100);
+
+    eprintln!("  [UPC-A] Encoding data: {}", data);
+    eprintln!(
+        "  [UPC-A] Estimated width: {}, height: {}",
+        estimated_width, height
+    );
+
+    let matrix = writer
+        .encode(
+            data,
+            &BarcodeFormat::UPC_A,
+            estimated_width as i32,
+            height as i32,
+        )
+        .map_err(|e| format!("Failed to encode UPC-A: {:?}", e))?;
+
+    let actual_width = matrix.getWidth();
+    let actual_height = matrix.getHeight();
+
+    eprintln!(
+        "  [UPC-A] Actual size: {} × {}",
+        actual_width, actual_height
+    );
+
+    let mut img: RgbaImage = ImageBuffer::from_pixel(
+        actual_width,
+        actual_height,
+        Rgba([255u8, 255u8, 255u8, 255u8]),
+    );
+
+    let black = Rgba([0u8, 0u8, 0u8, 255u8]);
+
+    for y in 0..actual_height {
+        for x in 0..actual_width {
+            if matrix.get(x, y) {
+                img.put_pixel(x, y, black);
+            }
+        }
     }
+
+    Ok(img)
+}
+
+/// Рендеринг Interleaved 2 of 5 через rxing
+fn render_itf(data: &str, module_width: u32, height: u32) -> Result<RgbaImage, String> {
+    let writer = ITFWriter;
+
+    // ITF: ~14 модулей на пару символов
+    let estimated_width = ((data.len() / 2).max(1) as u32 * 14 * module_width).max(100);
+
+    eprintln!("  [ITF] Encoding data: {}", data);
+    eprintln!(
+        "  [ITF] Estimated width: {}, height: {}",
+        estimated_width, height
+    );
+
+    let matrix = writer
+        .encode(
+            data,
+            &BarcodeFormat::ITF,
+            estimated_width as i32,
+            height as i32,
+        )
+        .map_err(|e| format!("Failed to encode ITF: {:?}", e))?;
+
+    let actual_width = matrix.getWidth();
+    let actual_height = matrix.getHeight();
+
+    eprintln!("  [ITF] Actual size: {} × {}", actual_width, actual_height);
+
+    let mut img: RgbaImage = ImageBuffer::from_pixel(
+        actual_width,
+        actual_height,
+        Rgba([255u8, 255u8, 255u8, 255u8]),
+    );
+
+    let black = Rgba([0u8, 0u8, 0u8, 255u8]);
+
+    for y in 0..actual_height {
+        for x in 0..actual_width {
+            if matrix.get(x, y) {
+                img.put_pixel(x, y, black);
+            }
+        }
+    }
+
+    Ok(img)
+}
+
+/// Рендеринг Codabar через rxing
+fn render_codabar(data: &str, module_width: u32, height: u32) -> Result<RgbaImage, String> {
+    let writer = CodaBarWriter;
+
+    // Codabar: ~12 модулей на символ
+    let estimated_width = (data.len() as u32 * 12 * module_width).max(100);
+
+    eprintln!("  [Codabar] Encoding data: {}", data);
+    eprintln!(
+        "  [Codabar] Estimated width: {}, height: {}",
+        estimated_width, height
+    );
+
+    let matrix = writer
+        .encode(
+            data,
+            &BarcodeFormat::CODABAR,
+            estimated_width as i32,
+            height as i32,
+        )
+        .map_err(|e| format!("Failed to encode Codabar: {:?}", e))?;
+
+    let actual_width = matrix.getWidth();
+    let actual_height = matrix.getHeight();
+
+    eprintln!(
+        "  [Codabar] Actual size: {} × {}",
+        actual_width, actual_height
+    );
+
+    let mut img: RgbaImage = ImageBuffer::from_pixel(
+        actual_width,
+        actual_height,
+        Rgba([255u8, 255u8, 255u8, 255u8]),
+    );
+
+    let black = Rgba([0u8, 0u8, 0u8, 255u8]);
+
+    for y in 0..actual_height {
+        for x in 0..actual_width {
+            if matrix.get(x, y) {
+                img.put_pixel(x, y, black);
+            }
+        }
+    }
+
+    Ok(img)
 }

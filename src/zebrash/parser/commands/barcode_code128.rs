@@ -36,10 +36,15 @@ impl CommandHandler for Code128Handler {
         let height = parts.get(1).and_then(|s| s.parse::<u32>().ok());
 
         // Parse interpretation line flags
+        // If parameter is missing, default is true (Zebra spec)
+        // If parameter is "N", it's false; if "Y" or anything else, it's true
         let print_interpretation = parts
             .get(2)
-            .map(|s| s.to_uppercase() == "Y")
-            .unwrap_or(true);
+            .map(|s| {
+                let val = s.trim().to_uppercase();
+                val != "N" && !val.is_empty() // "N" means No, anything else means Yes
+            })
+            .unwrap_or(true); // Default: show interpretation line
 
         let print_above = parts
             .get(3)

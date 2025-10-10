@@ -11,11 +11,11 @@ use std::path::PathBuf;
 #[command(author, version, about, long_about = None)]
 struct Args {
     /// Input ZPL file path
-    #[arg(short, long)]
+    #[arg(value_name = "INPUT")]
     input: PathBuf,
 
     /// Output PNG file path
-    #[arg(short, long)]
+    #[arg(value_name = "OUTPUT")]
     output: PathBuf,
 
     /// Image width in pixels (default: 600)

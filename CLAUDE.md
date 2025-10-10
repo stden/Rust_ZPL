@@ -1,12 +1,39 @@
 # Claude Agent Guide
 
-При выполнении любых команд (промптов, просьб) пользователя:
-- Использовуй готовые Rust функции из существующих модулей
-- Создавай новые функции, если нужных нет
-- Документируй всё на русском языке, обновляй CLAUDE.md
-- В конце каждого изменения делай git commit с кратким комментарием на русском языке + git push 
+## 🎯 Правила работы
 
-Ensure 100% unit-tests code coverage! Create more BDD tests!
+При выполнении любых команд (промптов, просьб) пользователя:
+- ✅ Использовуй готовые Rust функции из существующих модулей
+- ✅ Создавай новые функции, если нужных нет
+- ✅ Документируй всё на русском языке, обновляй CLAUDE.md
+- ✅ В конце каждого изменения делай git commit с кратким комментарием на русском языке + git push
+- ✅ Ensure 100% unit-tests code coverage! Create more BDD tests!
+
+После каждого изменения делай git commit + pull + push,
+ проверяй последний GitHub pipeline и исправляй ошибки!
+
+## 🚀 Быстрый старт
+
+```bash
+# Разработка
+cargo check                          # Быстрая проверка
+cargo build                          # Debug сборка
+cargo test                          # Запуск тестов
+cargo clippy -- -D warnings         # Линтер
+
+# Рендеринг ZPL (позиционные аргументы)
+cargo run -- examples/hello_world.zpl /tmp/out.png
+
+# С опциями размера
+cargo run -- examples/hello_world.zpl /tmp/out.png -w 800 -H 600
+
+# Сравнение с Labelary
+cargo build --release --bin compare_with_labelary
+./target/release/compare_with_labelary
+
+# Git workflow
+git add . && git commit -m "..." && git push
+```
 
 ## Repository Snapshot
 - `src/lib.rs` exposes the reusable ZPL parser (`ZplDocument`, `ZplCommand`) plus unit tests.
@@ -17,9 +44,9 @@ Ensure 100% unit-tests code coverage! Create more BDD tests!
   - `elements/` - типы данных (текст, графика, штрихкоды)
   - `printers/` - состояние виртуального принтера
 - `resources/DejaVuSans.ttf` provides the embedded font; update the include path if you swap the asset.
-- `data/zpl/` - 96 тестовых ZPL файлов для проверки совместимости
+- `data/zpl/` - 148 тестовых ZPL файлов для проверки совместимости
 - `tools/compare_with_labelary.rs` - инструмент сравнения с Labelary API
-- `docs/COMPARISON_REPORT.md` - отчёт о совпадении с Labelary (95.02% в среднем)
+- `docs/COMPARISON_REPORT.md` - отчёт о совпадении с Labelary (требует обновления)
 - `zebrash/` mirrors the functionality in Go (parser, drawers, fixtures). Keep both implementations in sync when behaviour should match.
 
 ## Rust Build, Test, and Lint Commands
@@ -35,8 +62,14 @@ cargo test -- --show-output     # Emit captured stdout/stderr
 
 ## Running the CLI Locally
 ```bash
-cargo run -- --input examples/hello_world.zpl --output /tmp/hello.png
-cargo run -- -i examples/shipping_label.zpl -o /tmp/label.png --width 800 --height 600
+# Простой синтаксис (позиционные аргументы)
+cargo run -- examples/hello_world.zpl /tmp/hello.png
+
+# С параметрами размера
+cargo run -- examples/shipping_label.zpl /tmp/label.png -w 800 -H 600
+
+# Справка по всем опциям
+cargo run -- --help
 ```
 
 ## Сравнение с Labelary
@@ -54,32 +87,55 @@ cargo build --release --bin compare_with_labelary
 ```
 
 **Текущее состояние (2025-10-07):**
-- ✅ 6/84 файлов - идеальное совпадение (≥99.9%)
-- ⚠️ 48/84 файлов - хорошее совпадение (95-99.9%)
-- ❌ 30/84 файлов - требуют доработки (<95%)
-- **Средний процент совпадения: 90.45%**
+- 📁 **148 ZPL файлов** в тестовой базе
+- 🔧 Сравнение с Labelary требует перезапуска
+- 📊 Предыдущие результаты: 95.02% среднее совпадение на 81 файле
+- 🎯 Цель: 99%+ совпадение на всех файлах
 
-### ✅ Что уже работает:
+### ✅ Статус реализации ZPL команд
 
-**Реализованные команды:**
-- ✅ `^XA` / `^XZ` - границы метки (label start/end)
-- ✅ `^FO` - позиционирование поля (field origin)
-- ✅ `^FD` / `^FS` - данные поля и разделитель
-- ✅ `^GB` - графические прямоугольники (graphic box)
-- ✅ `^BC` - штрихкод Code128
-- ✅ `^BQ` - QR код
-- ✅ `^PW` - ширина печати
-- ✅ `^LL` - длина метки
-- ✅ `^LH` - начало метки (label home)
-- ✅ `^MM` - режим печати (print mode)
-- ✅ `^CI` - кодировка (UTF-8, CP1252, USA1)
-- ✅ `^A` / `^CF` - шрифты
+| Категория | Команда | Парсинг | Рендеринг | Примечания |
+|-----------|---------|---------|-----------|-----------|
+| **Метка** | ^XA / ^XZ | ✅ | ✅ | Границы метки |
+| | ^PW | ✅ | ✅ | Ширина печати |
+| | ^LL | ✅ | ✅ | Длина метки |
+| | ^LH | ✅ | ✅ | Label home (смещение) |
+| | ^MM | ✅ | ✅ | Режим печати |
+| | ^PO | ✅ | ❌ | Print Orientation |
+| | ^MT | ✅ | ❌ | Media Type |
+| | ^MN | ✅ | ❌ | Media Tracking |
+| **Поля** | ^FO | ✅ | ✅ | Field origin |
+| | ^FD / ^FS | ✅ | ✅ | Field data |
+| | ^FB | ⚠️ | ⚠️ | Field block (частично) |
+| | ^FW | ⚠️ | ⚠️ | Field rotation (частично) |
+| | ^FR | ⚠️ | ⚠️ | Field reverse (частично) |
+| **Шрифты** | ^A | ✅ | ✅ | Выбор шрифта |
+| | ^CF | ✅ | ✅ | Change default font |
+| | ^CI | ✅ | ✅ | Change encoding |
+| | ^A@ | ❌ | ❌ | TrueType font |
+| **Графика** | ^GB | ✅ | ⚠️ | Box (округл. углы не точны) |
+| | ^GC | ❌ | ❌ | Circle |
+| | ^GD | ❌ | ❌ | Diagonal line |
+| | ^GF / ^GFA | ❌ | ❌ | Graphic field |
+| **Штрихкоды** | ^BC | ✅ | ✅ | Code128 |
+| | ^B3 | ✅ | ✅ | Code39 |
+| | ^BQ | ✅ | ✅ | QR Code |
+| | ^BE | ✅ | ✅ | EAN-13 |
+| | ^BU | ✅ | ✅ | UPC-A |
+| | ^BK | ✅ | ✅ | Codabar |
+| | ^BI | ✅ | ✅ | Interleaved 2of5 |
+| | ^B7 | ✅ | ✅ | PDF417 |
+| | ^BX | ✅ | ✅ | DataMatrix |
+| | ^BZ | ✅ | ✅ | Aztec |
+| | ^BY | ❌ | ❌ | Barcode module width |
+| **Tilde** | ~JO | ❌ | ❌ | Отмена форматов |
+| | ~CC | ❌ | ❌ | Смена управ. символа |
+| | ~DG / ~DGR | ❌ | ❌ | Download graphics |
 
-**Рендеринг:**
-- ✅ Текст с поддержкой DejaVuSans.ttf
-- ✅ Графические примитивы (box, линии)
-- ✅ Штрихкоды: Code128, Code39, QR, EAN13, Codabar, PDF417, DataMatrix
-- ✅ Label home смещение
+**Легенда:**
+- ✅ Полная поддержка
+- ⚠️ Частичная поддержка / есть ограничения
+- ❌ Не реализовано
 
 ### ❌ Что нужно доработать для 100% совпадения:
 
@@ -121,17 +177,33 @@ cargo build --release --bin compare_with_labelary
 
 ### 📋 Приоритеты разработки:
 
-**Для достижения 95%+ совпадения:**
-1. Исправить парсинг tilde-команд (~JO, ~CC, ~DGR)
-2. Добавить команды ^MT, ^MN, ^PO
-3. Калибровать размеры штрихкодов
-4. Исправить округлённые углы ^GB
+**Этап 1: Базовый рендеринг (95%+ совпадения)**
+1. ✅ Парсинг основных команд (^XA, ^FO, ^FD, ^GB, ^A, ^CI)
+2. ✅ Рендеринг текста с DejaVuSans.ttf
+3. ✅ Графические примитивы (box, линии)
+4. ✅ Базовые штрихкоды (Code128, Code39, QR, EAN13)
+5. ⬜ **TODO:** Запустить полное сравнение на 148 файлах
+6. ⬜ **TODO:** Анализ новых файлов и отладка
 
-**Для достижения 100% совпадения:**
-5. Портировать растровые шрифты Zebra или создать точные метрики
-6. Реализовать все режимы Code128 с точностью Zebra
-7. Добавить ^GC, ^GD, ^FR, ^FW, ^BY
-8. Реализовать загрузку графики (^GF, ^GFA)
+**Этап 2: Расширенные команды (97%+ совпадения)**
+1. ⬜ Tilde-команды (~JO, ~CC, ~DGR)
+2. ⬜ Команды медиа (^MT, ^MN, ^PO)
+3. ⬜ Графические команды (^GC, ^GD)
+4. ⬜ Команды полей (^FR, ^FW, ^BY)
+5. ⬜ Загрузка графики (^GF, ^GFA)
+
+**Этап 3: Pixel-perfect (99%+ совпадения)**
+1. ⬜ Портирование растровых шрифтов Zebra
+2. ⬜ Точная калибровка размеров штрихкодов
+3. ⬜ Все режимы Code128 (A, D, N, U)
+4. ⬜ Округлённые углы ^GB (Zebra-совместимые)
+5. ⬜ Межсимвольные интервалы и метрики
+
+**Метрики качества:**
+- 🎯 **Текущая цель:** 95%+ среднее совпадение
+- 🏆 **Финальная цель:** 99%+ среднее совпадение
+- 📊 **Метод измерения:** Pixel-by-pixel сравнение с Labelary API
+- 🧪 **Тестовая база:** 148 ZPL файлов из реальной практики
 
 ### 🔧 Технические детали:
 
@@ -154,8 +226,9 @@ cargo build --release --bin compare_with_labelary
 
 **История изменений:**
 - Вся история Git сжата в один коммит
-- Предыдущие достижения: 99%+ точность на подмножестве тестов
-- Текущая версия: 90.45% среднее совпадение на полном наборе
+- Предыдущие достижения: 95.02% точность на 81 тесте
+- Тестовая база расширена до 148 ZPL файлов
+- Текущая версия: требует повторного тестирования
 
 ## Go Module (`zebrash/`)
 - Format with `gofmt`.
@@ -185,7 +258,34 @@ GitHub Actions workflow (`.github/workflows/build.yml`) builds release binaries 
 - Reference sample commands or PNG outputs in PR descriptions when behaviour shifts.
 - Flag risky assumptions to maintainers before landing parser or renderer alterations.
 
-## Go → Rust Migration Roadmap
+## 🚧 Известные ограничения
+
+**Парсинг:**
+- ❌ Tilde-команды (~JO, ~CC, ~DGR) не обрабатываются
+- ⚠️ Некоторые параметры команд игнорируются (например, corner_rounding в ^GB)
+- ⚠️ Бинарные данные в ZPL требуют доработки
+
+**Рендеринг:**
+- ❌ Растровые шрифты Zebra не реализованы (используется DejaVuSans.ttf)
+- ⚠️ Размеры штрихкодов могут отличаться от оригинала
+- ❌ Графические команды ^GC, ^GD не реализованы
+- ❌ Загрузка/хранение графики (^GF, ^GFA, ~DG) не реализована
+- ⚠️ Поворот полей (^FW) и инверсия (^FR) частично реализованы
+
+**Производительность:**
+- ✅ Рендеринг: ~10-50ms на метку (зависит от сложности)
+- ✅ Парсинг: <5ms на документ
+- ⚠️ Labelary API запросы: ~500-1000ms (сетевая задержка)
+
+**Совместимость:**
+- ✅ Linux (x86_64) - полная поддержка
+- ✅ Windows (x86_64) - полная поддержка
+- ⚠️ macOS - не тестировалось
+- ❌ ARM архитектура - не тестировалось
+
+## 📚 Go → Rust Migration Roadmap
+
+**Статус:** В разработке (Phase 1 завершена)
 
 ### High-Level Strategy
 - **Scope Definition**: catalogue public Go APIs (`parser.go`, `drawer.go`, options) and identify external deps (gg, freetype, barcode libs, maxicode, x/image, x/text) with Rust equivalents or reimplementation plans.
