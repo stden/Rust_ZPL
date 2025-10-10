@@ -105,9 +105,11 @@ fn render_code128_with_mode(
     eprintln!("  [Code128] Processed data: {}", processed_data);
 
     // Вычисляем ширину с калибровкой под Zebra/Labelary
-    // Code128: ~11 модулей на символ, но Zebra использует коэффициент ~0.9
-    // Эмпирическая калибровка: 792px (rxing default) → 712px (Labelary) = 0.899
-    const ZEBRA_WIDTH_CALIBRATION: f32 = 0.9;
+    // Code128: ~11 модулей на символ, Zebra производит более широкие штрихкоды
+    // Эмпирическая калибровка для соответствия Labelary:
+    // Старое значение 0.9 давало слишком узкие штрихкоды (69-93% match)
+    // Увеличено до 1.0 для тестирования полного совпадения
+    const ZEBRA_WIDTH_CALIBRATION: f32 = 1.0;
     let raw_width = processed_data.len() as f32 * 11.0 * module_width as f32;
     let estimated_width = (raw_width * ZEBRA_WIDTH_CALIBRATION) as u32;
     let estimated_width = estimated_width.max(100);
