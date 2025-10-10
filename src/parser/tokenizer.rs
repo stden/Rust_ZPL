@@ -48,7 +48,9 @@ pub fn split_zpl_commands(input: &[u8]) -> Result<Vec<CommandToken>, ParserError
             let mut end = idx;
             let mut raw = data[start..end].to_string();
 
-            if (raw.starts_with("^CT") || raw.starts_with("^CC") || raw.starts_with("~CT")
+            if (raw.starts_with("^CT")
+                || raw.starts_with("^CC")
+                || raw.starts_with("~CT")
                 || raw.starts_with("~CC"))
                 && raw.len() > 4
             {
@@ -78,7 +80,8 @@ pub fn split_zpl_commands(input: &[u8]) -> Result<Vec<CommandToken>, ParserError
 
             let normalized = normalize_command(&raw, tilde, caret);
 
-            if (normalized.starts_with("^CT") || normalized.starts_with("~CT")) && normalized.len() >= 4
+            if (normalized.starts_with("^CT") || normalized.starts_with("~CT"))
+                && normalized.len() >= 4
             {
                 if let Some(&new_tilde) = raw.as_bytes().get(3) {
                     tilde = new_tilde;
