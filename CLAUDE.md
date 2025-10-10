@@ -58,6 +58,37 @@ cargo build --release --bin compare_with_labelary
 
 Подробный отчёт в `docs/COMPARISON_REPORT.md`.
 
+## Visual Regression Testing
+
+### Автоматическое регрессионное тестирование
+Система сравнивает наш рендер с эталонными изображениями от Labelary (без сетевых запросов):
+
+```bash
+# Локальный запуск
+cargo build --release --bin visual_regression_test
+./target/release/visual_regression_test
+
+# Результаты:
+# - comparison/regression/     - наши PNG
+# - comparison/regression/diff/ - визуализация различий
+```
+
+### Текущие метрики
+- ✅ **Passed:** 55/96 тестов (57%)
+- ❌ **Failed:** 41/96 тестов (43%)
+- 📊 **Average Match:** 93.38%
+
+### GitHub Actions
+Автоматически запускается при каждом push/PR:
+- Проверяет порог: 93% среднее совпадение
+- Загружает diff-изображения как артефакты
+- Комментирует результаты в PR
+
+### Эталонные изображения
+- `data/png_labelary/` - основная база (211 PNG от Labelary)
+- `comparison/labelary/` - дополнительные эталоны
+- Все 812×1218 пикселей (4×6 дюймов при 203 DPI / 8 dpmm)
+
 ## Структура репозитория
 - `src/lib.rs` — основной парсер с тестами и публичным API.
 - `src/main.rs` — CLI на базе clap; минимальная логика, только связывает парсер и рендер.
