@@ -173,53 +173,56 @@ impl Drawer {
                                 }
                             } else {
                                 // --- Rounded-corner box ---
-                                // A simple interpretation: rounding is a radius in pixels.
-                                // ZPL uses a 0-8 scale, but we'll treat it as a radius for now.
-                                let radius = (rounding as u32).min(width.min(height) / 2);
-
-                                if radius == 0 {
-                                    // Fallback to filled rect if rounding is specified but results in 0 radius.
-                                    let rect = Rect::at(x, y).of_size(width, height);
-                                    draw_filled_rect_mut(&mut img, rect, black);
+                                // ZPL rounding parameter (0-8) is a scaling factor, not a direct pixel radius.
+                                // Following the zebrash Go implementation:
+                                // r1 = rounding * min(w, h) / 16 for outer rectangle
+                                // r2 = rounding * min(w-2*border, h-2*border) / 16 for inner rectangle
+                                
+                                // Calculate outer radius
+                                let min_outer = width.min(height) as f64;
+                                let r1 = ((rounding as f64) * min_outer / 16.0).round() as u32;
+                                
+                                if r1 == 0 {
+                                    // Fallback to standard box if calculated radius is 0
+                                    if thickness * 2 >= width.min(height) {
+                                        let rect = Rect::at(x, y).of_size(width, height);
+                                        draw_filled_rect_mut(&mut img, rect, black);
+                                    } else {
+                                        for t in 0..thickness {
+                                            let w = width.saturating_sub(t * 2);
+                                            let h = height.saturating_sub(t * 2);
+                                            if w > 0 && h > 0 {
+                                                let inset_rect =
+                                                    Rect::at(x + t as i32, y + t as i32).of_size(w, h);
+                                                draw_hollow_rect_mut(&mut img, inset_rect, black);
+                                            }
+                                        }
+                                    }
                                 } else {
-                                    let r_i32 = radius as i32;
-
-                                    // Draw two overlapping rectangles to form the main body
-                                    let rect1 = Rect::at(x, y + r_i32)
-                                        .of_size(width, height.saturating_sub(radius * 2));
-                                    let rect2 = Rect::at(x + r_i32, y)
-                                        .of_size(width.saturating_sub(radius * 2), height);
-                                    draw_filled_rect_mut(&mut img, rect1, black);
-                                    draw_filled_rect_mut(&mut img, rect2, black);
-
-                                    // Draw four circles at the corners
-                                    draw_filled_circle_mut(
-                                        &mut img,
-                                        (x + r_i32, y + r_i32),
-                                        r_i32,
-                                        black,
-                                    ); // Top-left
-                                    draw_filled_circle_mut(
-                                        &mut img,
-                                        (x + (width as i32) - r_i32 - 1, y + r_i32),
-                                        r_i32,
-                                        black,
-                                    ); // Top-right
-                                    draw_filled_circle_mut(
-                                        &mut img,
-                                        (x + r_i32, y + (height as i32) - r_i32 - 1),
-                                        r_i32,
-                                        black,
-                                    ); // Bottom-left
-                                    draw_filled_circle_mut(
-                                        &mut img,
-                                        (
-                                            x + (width as i32) - r_i32 - 1,
-                                            y + (height as i32) - r_i32 - 1,
-                                        ),
-                                        r_i32,
-                                        black,
-                                    ); // Bottom-right
+                                    // Draw outer filled rounded rectangle
+                                    draw_filled_rounded_rect(&mut img, x, y, width, height, r1, black);
+                                    
+                                    // Calculate inner dimensions for the hollow effect
+                                    let inner_width = width.saturating_sub(thickness * 2);
+                                    let inner_height = height.saturating_sub(thickness * 2);
+                                    
+                                    if inner_width > 0 && inner_height > 0 {
+                                        // Calculate inner radius
+                                        let min_inner = inner_width.min(inner_height) as f64;
+                                        let r2 = ((rounding as f64) * min_inner / 16.0).round() as u32;
+                                        
+                                        // Draw inner rounded rectangle in white to create border effect
+                                        let white = Rgba([255u8, 255u8, 255u8, 255u8]);
+                                        draw_filled_rounded_rect(
+                                            &mut img,
+                                            x + thickness as i32,
+                                            y + thickness as i32,
+                                            inner_width,
+                                            inner_height,
+                                            r2,
+                                            white,
+                                        );
+                                    }
                                 }
                             }
                         }
@@ -355,6 +358,68 @@ impl Drawer {
 
         Ok(())
     }
+}
+
+/// Draw a filled rounded rectangle.
+/// This function draws a rounded rectangle by composing rectangles and filled circles.
+fn draw_filled_rounded_rect(
+    img: &mut RgbaImage,
+    x: i32,
+    y: i32,
+    width: u32,
+    height: u32,
+    radius: u32,
+    color: Rgba<u8>,
+) {
+    if radius == 0 || width == 0 || height == 0 {
+        // Degenerate case: draw regular rectangle
+        if width > 0 && height > 0 {
+            let rect = Rect::at(x, y).of_size(width, height);
+            draw_filled_rect_mut(img, rect, color);
+        }
+        return;
+    }
+    
+    // Clamp radius to not exceed half the smaller dimension
+    let radius = radius.min(width / 2).min(height / 2);
+    let r_i32 = radius as i32;
+    
+    // Draw the main body with two overlapping rectangles
+    // Vertical rectangle (full height, reduced width)
+    if width > radius * 2 {
+        let rect1 = Rect::at(x + r_i32, y).of_size(width - radius * 2, height);
+        draw_filled_rect_mut(img, rect1, color);
+    }
+    
+    // Horizontal rectangle (full width, reduced height)
+    if height > radius * 2 {
+        let rect2 = Rect::at(x, y + r_i32).of_size(width, height - radius * 2);
+        draw_filled_rect_mut(img, rect2, color);
+    }
+    
+    // Draw four circles at the corners
+    draw_filled_circle_mut(img, (x + r_i32, y + r_i32), r_i32, color); // Top-left
+    draw_filled_circle_mut(
+        img,
+        (x + (width as i32) - r_i32 - 1, y + r_i32),
+        r_i32,
+        color,
+    ); // Top-right
+    draw_filled_circle_mut(
+        img,
+        (x + r_i32, y + (height as i32) - r_i32 - 1),
+        r_i32,
+        color,
+    ); // Bottom-left
+    draw_filled_circle_mut(
+        img,
+        (
+            x + (width as i32) - r_i32 - 1,
+            y + (height as i32) - r_i32 - 1,
+        ),
+        r_i32,
+        color,
+    ); // Bottom-right
 }
 
 /// Drawer-level errors.
