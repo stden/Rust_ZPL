@@ -28,6 +28,10 @@ harness = false
 name = "compare_with_labelary"
 path = "tools/compare_with_labelary.rs"
 
+[[bin]]
+name = "visual_regression_test"
+path = "tools/visual_regression_test.rs"
+
 [profile.dev]
 opt-level = 0
 lto = false
