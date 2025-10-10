@@ -454,3 +454,101 @@ fn test_graphic_box_color_white() {
         _ => panic!("Expected graphic box"),
     }
 }
+
+#[test]
+fn test_by_command_sets_defaults() {
+    let zpl = b"^XA^BY3,2.5,150^BC,100^FD123456^FS^XZ";
+    let mut parser = Parser::new();
+    let labels = parser.parse(zpl).expect("Failed to parse");
+
+    assert_eq!(labels.len(), 1);
+    match &labels[0].elements[0].kind {
+        ElementKind::Barcode(be) => {
+            // Should use module_width from ^BY since ^BC doesn't specify it
+            assert_eq!(be.module_width, Some(3));
+            // Height from ^BC (100) should override ^BY (150)
+            assert_eq!(be.height, Some(100));
+        }
+        _ => panic!("Expected barcode"),
+    }
+}
+
+#[test]
+fn test_by_command_default_module_width() {
+    let zpl = b"^XA^BY4^BC^FD123^FS^XZ";
+    let mut parser = Parser::new();
+    let labels = parser.parse(zpl).expect("Failed to parse");
+
+    match &labels[0].elements[0].kind {
+        ElementKind::Barcode(be) => {
+            assert_eq!(be.module_width, Some(4));
+        }
+        _ => panic!("Expected barcode"),
+    }
+}
+
+#[test]
+fn test_by_command_default_height() {
+    let zpl = b"^XA^BY2,3.0,200^BC^FD123^FS^XZ";
+    let mut parser = Parser::new();
+    let labels = parser.parse(zpl).expect("Failed to parse");
+
+    match &labels[0].elements[0].kind {
+        ElementKind::Barcode(be) => {
+            // ^BC has no height parameter, should use ^BY default
+            assert_eq!(be.height, Some(200));
+            assert_eq!(be.module_width, Some(2));
+        }
+        _ => panic!("Expected barcode"),
+    }
+}
+
+#[test]
+fn test_by_command_persists_across_fields() {
+    let zpl = b"^XA^BY5^BC^FD123^FS^BC^FD456^FS^XZ";
+    let mut parser = Parser::new();
+    let labels = parser.parse(zpl).expect("Failed to parse");
+
+    assert_eq!(labels[0].elements.len(), 2);
+
+    // First barcode
+    match &labels[0].elements[0].kind {
+        ElementKind::Barcode(be) => {
+            assert_eq!(be.module_width, Some(5));
+        }
+        _ => panic!("Expected barcode"),
+    }
+
+    // Second barcode should also use ^BY default
+    match &labels[0].elements[1].kind {
+        ElementKind::Barcode(be) => {
+            assert_eq!(be.module_width, Some(5));
+        }
+        _ => panic!("Expected barcode"),
+    }
+}
+
+#[test]
+fn test_by_command_reset_between_labels() {
+    let zpl = b"^XA^BY5^BC^FD123^FS^XZ^XA^BC^FD456^FS^XZ";
+    let mut parser = Parser::new();
+    let labels = parser.parse(zpl).expect("Failed to parse");
+
+    assert_eq!(labels.len(), 2);
+
+    // First label: should use ^BY5
+    match &labels[0].elements[0].kind {
+        ElementKind::Barcode(be) => {
+            assert_eq!(be.module_width, Some(5));
+        }
+        _ => panic!("Expected barcode"),
+    }
+
+    // Second label: should reset to default (2)
+    match &labels[1].elements[0].kind {
+        ElementKind::Barcode(be) => {
+            assert_eq!(be.module_width, Some(2));
+        }
+        _ => panic!("Expected barcode"),
+    }
+}

@@ -80,7 +80,7 @@
 - ❌ `^B7` - PDF417
 - ❌ `^BX` - Data Matrix
 - ❌ `^BZ` - Aztec
-- ❌ `^BY` - Barcode Field Default
+- ✅ `^BY` - Barcode Field Default
 - ❌ `^GF` / `^GFA` - Graphic Field
 - ❌ `^FT` - Field Typeset
 - ❌ `^FV` - Field Variable

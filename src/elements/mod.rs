@@ -198,7 +198,7 @@ impl Default for BarcodeDimensions {
     }
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum BarcodeSymbology {
     Code128,
     Code39,

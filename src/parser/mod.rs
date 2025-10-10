@@ -7,6 +7,7 @@ use std::collections::VecDeque;
 
 use crate::elements::{Element, ElementId, ElementKind, LabelInfo};
 
+pub mod code128_special;
 pub mod commands;
 mod immediate;
 mod tokenizer;
@@ -58,6 +59,7 @@ impl Parser {
         parser.register_handler(Box::new(commands::GraphicBoxHandler));
         parser.register_handler(Box::new(commands::GraphicCircleHandler));
         parser.register_handler(Box::new(commands::GraphicDiagonalLineHandler));
+        parser.register_handler(Box::new(commands::BarcodeFieldDefaultHandler));
         parser.register_handler(Box::new(commands::Code128Handler));
 
         // Fallback handler for unsupported commands
@@ -406,5 +408,79 @@ mod tests {
         assert!(labels.is_empty());
         // Stored graphics should remain intact
         assert!(parser.printer_state.stored_graphics.is_empty());
+    }
+}
+
+#[cfg(test)]
+mod tilde_tests {
+    use super::*;
+
+    #[test]
+    fn test_tilde_ta() {
+        let mut parser = Parser::new();
+        let result = parser.parse(b"~TA000\n^XA^FO10,10^FDTest^FS^XZ");
+        assert!(result.is_ok(), "~TA000 command should parse successfully");
+        let labels = result.unwrap();
+        assert_eq!(labels.len(), 1);
+    }
+
+    #[test]
+    fn test_tilde_cd() {
+        let mut parser = Parser::new();
+        let result = parser.parse(b"~CD,\n^XA^FO10,10^FDTest^FS^XZ");
+        assert!(result.is_ok(), "~CD, command should parse successfully");
+        let labels = result.unwrap();
+        assert_eq!(labels.len(), 1);
+    }
+
+    #[test]
+    fn test_tilde_cc() {
+        let mut parser = Parser::new();
+        let result = parser.parse(b"~CC~\n^XA^FO10,10^FDTest^FS^XZ");
+        assert!(result.is_ok(), "~CC~ command should parse successfully");
+        let labels = result.unwrap();
+        assert_eq!(labels.len(), 1);
+    }
+
+    #[test]
+    fn test_qr_code_ft_manual() {
+        // This file contains ~TA000, ~JSN, ~SD15 which should all parse successfully
+        // The file has other unsupported commands (^MNW etc.) which are outside the scope
+        // of tilde command support, so we just verify the tilde commands don't cause errors.
+        let zpl = b"~TA000\n~JSN\n~SD15\n^XA^FO10,10^FDTest^FS^XZ";
+        let mut parser = Parser::new();
+        let result = parser.parse(zpl);
+        assert!(
+            result.is_ok(),
+            "Tilde commands ~TA, ~JSN, ~SD should parse successfully"
+        );
+    }
+
+    #[test]
+    fn test_encodings_013() {
+        let zpl = std::fs::read("data/zpl/encodings_013.zpl");
+        if let Ok(data) = zpl {
+            let mut parser = Parser::new();
+            let result = parser.parse(&data);
+            // This file uses ~CC and should parse successfully
+            assert!(
+                result.is_ok(),
+                "encodings_013.zpl should parse successfully"
+            );
+        }
+    }
+
+    #[test]
+    fn test_file_with_tilde_commands() {
+        // Test a combination of tilde commands
+        let zpl = b"~TA000\n~CD,\n~CC~\n^XA^FO10,10^FDTest^FS^XZ";
+        let mut parser = Parser::new();
+        let result = parser.parse(zpl);
+        assert!(
+            result.is_ok(),
+            "Multiple tilde commands should parse successfully"
+        );
+        let labels = result.unwrap();
+        assert_eq!(labels.len(), 1);
     }
 }

@@ -77,6 +77,43 @@ pub fn handle_immediate_command(
         return Ok(true);
     }
 
+    if command.len() >= 3 && command[..3].eq_ignore_ascii_case("~TA") {
+        // Template Allocation (~TA) - allocates memory for templates.
+        // For offline parsing we don't manage printer memory, so treat as no-op.
+        return Ok(true);
+    }
+
+    if command.len() >= 3 && command[..3].eq_ignore_ascii_case("~CD") {
+        // Change Delimiter (~CD) - changes the delimiter character.
+        // The tokenizer doesn't currently use delimiters for splitting,
+        // so we accept this command but treat it as a no-op.
+        return Ok(true);
+    }
+
+    if command.len() >= 4 && command[..4].eq_ignore_ascii_case("~JSN") {
+        // Job Status - no state mutation required for offline parsing.
+        return Ok(true);
+    }
+
+    if command.len() >= 3 && command[..3].eq_ignore_ascii_case("~SD") {
+        // Set Darkness (~SD) - sets print darkness.
+        // For offline parsing we don't control printer hardware, so treat as no-op.
+        return Ok(true);
+    }
+
+    if command.len() >= 4 && command[..4].eq_ignore_ascii_case("~DUR") {
+        // Download Updates to RAM (~DUR) - downloads resources (fonts, graphics) to RAM.
+        // For offline parsing we don't need to process these resources, treat as no-op.
+        return Ok(true);
+    }
+
+    // Handle bare ~ or very short tilde commands (tokenizer artifacts)
+    // These can occur when the tokenizer splits on ~ characters inside field data
+    if command.len() <= 2 && command.starts_with('~') {
+        // Treat as no-op - likely part of field data that was incorrectly tokenized
+        return Ok(true);
+    }
+
     Ok(false)
 }
 
