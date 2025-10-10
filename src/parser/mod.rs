@@ -60,6 +60,9 @@ impl Parser {
         parser.register_handler(Box::new(commands::GraphicCircleHandler));
         parser.register_handler(Box::new(commands::GraphicDiagonalLineHandler));
         parser.register_handler(Box::new(commands::GraphicFieldHandler));
+        parser.register_handler(Box::new(commands::GraphicSymbolHandler));
+        parser.register_handler(Box::new(commands::RecallGraphicsHandler));
+        parser.register_handler(Box::new(commands::ImageLoadHandler));
         parser.register_handler(Box::new(commands::DownloadGraphicsHandler));
         parser.register_handler(Box::new(commands::BarcodeFieldDefaultHandler));
         parser.register_handler(Box::new(commands::Code128Handler));
