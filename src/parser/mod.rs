@@ -408,3 +408,24 @@ mod tests {
         assert!(parser.printer_state.stored_graphics.is_empty());
     }
 }
+
+#[cfg(test)]
+mod tilde_tests {
+    use super::*;
+
+    #[test]
+    fn test_tilde_ta() {
+        let mut parser = Parser::new();
+        let result = parser.parse(b"~TA000\n^XA^FO10,10^FDTest^FS^XZ");
+        println!("~TA result: {:?}", result);
+        // This should parse successfully after implementation
+    }
+
+    #[test]
+    fn test_tilde_cd() {
+        let mut parser = Parser::new();
+        let result = parser.parse(b"~CD,\n^XA^FO10,10^FDTest^FS^XZ");
+        println!("~CD result: {:?}", result);
+        // This should parse successfully after implementation
+    }
+}
