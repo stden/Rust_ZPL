@@ -32,7 +32,10 @@ pub fn render_barcode(barcode: &BarcodeElement) -> Result<RgbaImage, String> {
 
     // Рендеринг с использованием rxing
     match &barcode.symbology {
-        BarcodeSymbology::Code128 => render_code128(&data_str, module_width, height),
+        BarcodeSymbology::Code128 => {
+            let mode = barcode.mode.as_deref();
+            render_code128_with_mode(&data_str, module_width, height, mode)
+        }
         BarcodeSymbology::Code39 => render_code39(&data_str, module_width, height),
         BarcodeSymbology::QR => render_qr(&data_str, module_width, height),
         BarcodeSymbology::Ean13 => render_ean13(&data_str, module_width, height),
@@ -50,31 +53,54 @@ pub fn render_barcode(barcode: &BarcodeElement) -> Result<RgbaImage, String> {
     }
 }
 
-/// Рендеринг Code128 через rxing с калибровкой под Zebra/Labelary
-fn render_code128(data: &str, module_width: u32, height: u32) -> Result<RgbaImage, String> {
+/// Рендеринг Code128 с поддержкой режимов A/D/N/U
+fn render_code128_with_mode(
+    data: &str,
+    module_width: u32,
+    height: u32,
+    mode: Option<&str>,
+) -> Result<RgbaImage, String> {
+    use rxing::EncodeHints;
+
     let writer = Code128Writer;
+
+    // Обработка ZPL escape-последовательностей и преобразование в Unicode символы rxing
+    let processed_data = preprocess_code128_data(data, mode);
+
+    eprintln!("  [Code128] Original data: {}", data);
+    eprintln!("  [Code128] Mode: {:?}", mode);
+    eprintln!("  [Code128] Processed data: {}", processed_data);
 
     // Вычисляем ширину с калибровкой под Zebra/Labelary
     // Code128: ~11 модулей на символ, но Zebra использует коэффициент ~0.9
     // Эмпирическая калибровка: 792px (rxing default) → 712px (Labelary) = 0.899
     const ZEBRA_WIDTH_CALIBRATION: f32 = 0.9;
-    let raw_width = data.len() as f32 * 11.0 * module_width as f32;
+    let raw_width = processed_data.len() as f32 * 11.0 * module_width as f32;
     let estimated_width = (raw_width * ZEBRA_WIDTH_CALIBRATION) as u32;
     let estimated_width = estimated_width.max(100);
 
-    eprintln!("  [Code128] Encoding data: {}", data);
     eprintln!(
         "  [Code128] Raw width: {:.0}, calibrated: {}, height: {}",
         raw_width, estimated_width, height
     );
 
+    // Настраиваем hints для принудительного использования определенного Code Set
+    let mut hints = EncodeHints::default();
+
+    // Устанавливаем принудительный Code Set для режима A
+    if let Some("A") = mode {
+        hints.ForceCodeSet = Some("A".to_string());
+        eprintln!("  [Code128] Forcing Code Set A");
+    }
+
     // Кодируем штрихкод (rxing использует i32 для размеров)
     let matrix = writer
-        .encode(
-            data,
+        .encode_with_hints(
+            &processed_data,
             &BarcodeFormat::CODE_128,
             estimated_width as i32,
             height as i32,
+            &hints,
         )
         .map_err(|e| format!("Failed to encode Code128: {:?}", e))?;
 
@@ -104,6 +130,160 @@ fn render_code128(data: &str, module_width: u32, height: u32) -> Result<RgbaImag
     }
 
     Ok(img)
+}
+
+/// Обработка ZPL escape-последовательностей для Code128
+///
+/// Преобразует ZPL escape-коды (например, >;) в Unicode символы, которые понимает rxing.
+/// Также добавляет FNC1 для режима U (UCC/EAN-128).
+fn preprocess_code128_data(data: &str, mode: Option<&str>) -> String {
+    let mut result = String::new();
+
+    // Для режима U (UCC/EAN-128) добавляем FNC1 в начало
+    if let Some("U") = mode {
+        result.push('\u{00f1}'); // FNC1
+    }
+
+    let chars: Vec<char> = data.chars().collect();
+    let mut i = 0;
+
+    while i < chars.len() {
+        if chars[i] == '>' && i + 1 < chars.len() {
+            // Обработка ZPL escape-последовательностей
+            match chars[i + 1] {
+                ';' => {
+                    // >; = FNC1 в ZPL
+                    result.push('\u{00f1}');
+                    i += 2;
+                }
+                ':' => {
+                    // >: = FNC2 в ZPL
+                    result.push('\u{00f2}');
+                    i += 2;
+                }
+                '5' => {
+                    // >5 = FNC3 в ZPL
+                    result.push('\u{00f3}');
+                    i += 2;
+                }
+                '6' => {
+                    // >6 = SHIFT или FNC4 в ZPL
+                    // В Code128 это обычно используется для переключения между наборами
+                    // Пока пропускаем, так как rxing автоматически управляет переключениями
+                    i += 2;
+                }
+                '8' => {
+                    // >8 = FNC1 (альтернативная форма)
+                    result.push('\u{00f1}');
+                    i += 2;
+                }
+                _ => {
+                    // Неизвестная escape-последовательность, копируем как есть
+                    result.push(chars[i]);
+                    i += 1;
+                }
+            }
+        } else {
+            result.push(chars[i]);
+            i += 1;
+        }
+    }
+
+    result
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_preprocess_code128_data_mode_u_adds_fnc1() {
+        let data = "123456789";
+        let result = preprocess_code128_data(data, Some("U"));
+
+        // Должно начинаться с FNC1 (U+00F1)
+        assert!(result.starts_with('\u{00f1}'));
+        assert!(result.ends_with("123456789"));
+    }
+
+    #[test]
+    fn test_preprocess_code128_data_fnc1_escape() {
+        let data = ">;123456789";
+        let result = preprocess_code128_data(data, None);
+
+        // >; должно преобразоваться в FNC1
+        assert!(result.starts_with('\u{00f1}'));
+        assert!(result.ends_with("123456789"));
+    }
+
+    #[test]
+    fn test_preprocess_code128_data_fnc2_escape() {
+        let data = ">:TEST";
+        let result = preprocess_code128_data(data, None);
+
+        // >: должно преобразоваться в FNC2
+        assert!(result.starts_with('\u{00f2}'));
+        assert!(result.ends_with("TEST"));
+    }
+
+    #[test]
+    fn test_preprocess_code128_data_fnc3_escape() {
+        let data = ">5ABC";
+        let result = preprocess_code128_data(data, None);
+
+        // >5 должно преобразоваться в FNC3
+        assert!(result.starts_with('\u{00f3}'));
+        assert!(result.ends_with("ABC"));
+    }
+
+    #[test]
+    fn test_preprocess_code128_data_shift_removed() {
+        let data = "ABC>6DEF";
+        let result = preprocess_code128_data(data, None);
+
+        // >6 (SHIFT) должно быть удалено
+        assert_eq!(result, "ABCDEF");
+    }
+
+    #[test]
+    fn test_preprocess_code128_data_mode_a_no_fnc1() {
+        let data = "123456789";
+        let result = preprocess_code128_data(data, Some("A"));
+
+        // Mode A не должен добавлять FNC1
+        assert_eq!(result, "123456789");
+    }
+
+    #[test]
+    fn test_preprocess_code128_data_mode_d_no_fnc1() {
+        let data = "123456789";
+        let result = preprocess_code128_data(data, Some("D"));
+
+        // Mode D не должен добавлять FNC1 (это делается автоматически через другой механизм)
+        assert_eq!(result, "123456789");
+    }
+
+    #[test]
+    fn test_preprocess_code128_data_multiple_escapes() {
+        let data = ">;12>634";
+        let result = preprocess_code128_data(data, None);
+
+        // >; → FNC1, >6 → удалено
+        assert!(result.starts_with('\u{00f1}'));
+        assert_eq!(result, "\u{00f1}1234");
+    }
+
+    #[test]
+    fn test_preprocess_code128_data_mode_u_with_fnc1_escape() {
+        let data = ">;123456789";
+        let result = preprocess_code128_data(data, Some("U"));
+
+        // Mode U добавляет FNC1 в начало, и >; также преобразуется в FNC1
+        assert!(result.starts_with('\u{00f1}'));
+        // Должно быть два FNC1: один от режима U, один от >;
+        let fnc1_count = result.chars().filter(|&c| c == '\u{00f1}').count();
+        assert_eq!(fnc1_count, 2);
+    }
 }
 
 /// Рендеринг Code39 через rxing
