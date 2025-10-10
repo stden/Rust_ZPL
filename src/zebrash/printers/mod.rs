@@ -7,6 +7,15 @@ use std::collections::HashMap;
 
 use crate::zebrash::elements::{BarcodeSymbology, FontRef, Orientation, Point};
 
+#[derive(Debug, Clone, Default)]
+pub struct StoredGraphic {
+    pub data: Vec<u8>,
+    pub total_bytes: usize,
+    pub row_bytes: usize,
+}
+
+pub const STORED_GRAPHICS_DEFAULT_PATH: &str = "R:UNKNOWN.GRF";
+
 #[derive(Debug, Default, Clone)]
 pub struct PrinterState {
     // Label-level state
@@ -16,7 +25,7 @@ pub struct PrinterState {
     pub print_mode: Option<String>,
     pub next_download_format_name: Option<String>,
     pub default_font: Option<FontRef>,
-    pub stored_graphics: HashMap<String, Vec<u8>>,
+    pub stored_graphics: HashMap<String, StoredGraphic>,
     pub character_encoding: Option<u32>,
 
     // Field-level state (persists across commands until reset)
@@ -53,7 +62,7 @@ impl PrinterState {
         self.print_mode = None;
         self.next_download_format_name = None;
         self.default_font = None;
-        self.stored_graphics.clear();
+        // Stored graphics persist across labels (similar to printer memory).
         self.character_encoding = None;
 
         // Reset field-level state

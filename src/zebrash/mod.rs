@@ -5,6 +5,7 @@
 
 pub mod drawers;
 pub mod elements;
+pub mod hex;
 pub mod parser;
 pub mod printers;
 

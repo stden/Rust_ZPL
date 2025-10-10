@@ -52,7 +52,9 @@ impl Parser {
         parser.register_handler(Box::new(commands::FieldDataHandler));
         parser.register_handler(Box::new(commands::FieldSeparatorHandler));
         parser.register_handler(Box::new(commands::GraphicBoxHandler));
+        parser.register_handler(Box::new(commands::GraphicFieldHandler));
         parser.register_handler(Box::new(commands::Code128Handler));
+        parser.register_handler(Box::new(commands::DownloadGraphicsHandler));
 
         // Fallback handler for unsupported commands
         parser.register_handler(Box::new(RawCommandHandler));
@@ -100,21 +102,24 @@ impl Parser {
                 continue;
             }
 
-            if !in_label {
-                return Err(ParserError::UnexpectedCommand(command));
-            }
-
             let mut handled = false;
             for handler in &self.command_parsers {
                 if handler.can_parse(&command) {
                     handled = true;
-                    let output = handler.parse(&command, &mut self.printer_state)?;
-                    for kind in output.elements {
-                        let element = Element::new(self.next_element_id(), kind);
-                        elements.push(element);
+                    if !in_label && !handler.allow_outside_label() {
+                        return Err(ParserError::UnexpectedCommand(command));
                     }
-                    for pending in output.pending_commands {
-                        elements.extend(self.apply_pending(pending)?);
+
+                    let output = handler.parse(&command, &mut self.printer_state)?;
+
+                    if in_label {
+                        for kind in output.elements {
+                            let element = Element::new(self.next_element_id(), kind);
+                            elements.push(element);
+                        }
+                        for pending in output.pending_commands {
+                            elements.extend(self.apply_pending(pending)?);
+                        }
                     }
                     break;
                 }
@@ -146,6 +151,11 @@ impl Parser {
 pub trait CommandHandler: std::fmt::Debug {
     /// Return true if the handler can process the provided command string.
     fn can_parse(&self, _command: &str) -> bool {
+        false
+    }
+
+    /// Whether the command is allowed outside of an ^XA/^XZ label pair.
+    fn allow_outside_label(&self) -> bool {
         false
     }
 
@@ -255,5 +265,20 @@ mod tests {
             }
             other => panic!("unexpected error variant: {other:?}"),
         }
+    }
+
+    #[test]
+    fn download_graphics_allowed_before_label() {
+        let mut parser = Parser::new();
+        parser
+            .parse(b"~DGLOGO,1,1,FF^XA^XZ")
+            .expect("expected parser to store graphics");
+
+        assert!(
+            parser
+                .printer_state
+                .stored_graphics
+                .contains_key("LOGO.GRF")
+        );
     }
 }
