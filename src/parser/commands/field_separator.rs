@@ -26,8 +26,12 @@ impl CommandHandler for FieldSeparatorHandler {
         if let Some(text) = state.pending_field_data.take() {
             // Check if this is barcode data
             if let Some(barcode_type) = state.pending_barcode_type.take() {
-                // Process Code128 special characters if this is a Code128 barcode
-                let processed_text = if matches!(barcode_type, BarcodeSymbology::Code128) {
+                // Process Code128 special characters only for non-Mode-A barcodes
+                // In Mode A, special chars like >;  are literal data, not escape sequences
+                let barcode_mode = state.barcode_mode.as_deref();
+                let processed_text = if matches!(barcode_type, BarcodeSymbology::Code128)
+                    && !matches!(barcode_mode, Some("A"))
+                {
                     let elements = code128_special::parse_special_chars(&text);
                     code128_special::elements_to_string(&elements)
                 } else {
