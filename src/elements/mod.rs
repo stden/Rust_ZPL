@@ -157,6 +157,10 @@ pub struct ImageElement {
     pub height: u32,
     /// Raw image bytes or reference to stored graphics.
     pub payload: Vec<u8>,
+    /// Horizontal magnification (1-10, default 1)
+    pub magnification_x: u32,
+    /// Vertical magnification (1-10, default 1)
+    pub magnification_y: u32,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]

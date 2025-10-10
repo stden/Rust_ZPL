@@ -72,6 +72,17 @@ pub struct PrinterState {
     pub barcode_print_above: Option<bool>,
     pub barcode_mode: Option<String>,
 
+    // Extended barcode parameters (for QR, PDF417, DataMatrix, etc.)
+    pub barcode_magnification: Option<u32>,
+    pub barcode_error_correction: Option<u32>,
+    pub barcode_quality: Option<u32>,
+    pub barcode_columns: Option<u32>,
+    pub barcode_rows: Option<u32>,
+    pub barcode_security_level: Option<u32>,
+    pub barcode_truncate: Option<bool>,
+    pub barcode_model: Option<u32>,
+    pub barcode_mask: Option<u32>,
+
     /// Position for the next field element (maps to Go's `NextElementPosition`).
     pub next_element_position: Point,
 }
@@ -129,6 +140,15 @@ impl PrinterState {
         self.barcode_print_interpretation = None;
         self.barcode_print_above = None;
         self.barcode_mode = None;
+        self.barcode_magnification = None;
+        self.barcode_error_correction = None;
+        self.barcode_quality = None;
+        self.barcode_columns = None;
+        self.barcode_rows = None;
+        self.barcode_security_level = None;
+        self.barcode_truncate = None;
+        self.barcode_model = None;
+        self.barcode_mask = None;
         self.next_element_position = Point::default();
     }
 
