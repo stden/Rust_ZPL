@@ -225,7 +225,8 @@ fn is_setup_command(command: &str) -> bool {
         || cmd_upper.starts_with("~CT")   // Change Tilde
         || cmd_upper.starts_with("~TA")   // Tilde Absent (disable ~)
         || cmd_upper.starts_with("~JSN")  // JSON enable
-        || cmd_upper.starts_with("~SD")   // Set Darkness
+        || cmd_upper.starts_with("~SD")
+    // Set Darkness
     {
         return true;
     }
@@ -239,7 +240,8 @@ fn is_setup_command(command: &str) -> bool {
         || cmd_upper.starts_with("^PW")   // Print Width
         || cmd_upper.starts_with("^LL")   // Label Length
         || cmd_upper.starts_with("^ID")   // Image Delete
-        || cmd_upper.starts_with("^PO")   // Print Orientation
+        || cmd_upper.starts_with("^PO")
+    // Print Orientation
     {
         return true;
     }
