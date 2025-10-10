@@ -91,6 +91,7 @@ pub struct TextElement {
     pub origin: Option<Point>,
     pub orientation: Option<Orientation>,
     pub reverse_print: bool,
+    pub field_block: Option<FieldBlock>,
 }
 
 /// Placeholder for graphic box attributes.

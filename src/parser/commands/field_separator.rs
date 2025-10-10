@@ -4,7 +4,7 @@
 //! Marks the end of a field and creates the appropriate element from accumulated state.
 
 use crate::PrinterState;
-use crate::elements::{BarcodeElement, BarcodeSymbology, ElementKind, Orientation, TextElement};
+use crate::elements::{BarcodeElement, BarcodeSymbology, ElementKind, FieldBlock, Orientation, TextAlignment, TextElement};
 use crate::parser::code128_special;
 use crate::parser::{CommandHandler, CommandOutput, ParserError};
 
@@ -68,12 +68,32 @@ impl CommandHandler for FieldSeparatorHandler {
                 elements.push(ElementKind::Barcode(element));
             } else {
                 // Regular text element
+                // Create field_block from state if parameters are present
+                let field_block = if state.field_block_width.is_some() {
+                    let alignment = state.field_block_alignment
+                        .as_ref()
+                        .and_then(|s| s.chars().next())
+                        .map(TextAlignment::from_char)
+                        .unwrap_or(TextAlignment::Left);
+                    
+                    Some(FieldBlock {
+                        max_width: state.field_block_width.unwrap_or(0) as i32,
+                        max_lines: state.field_block_max_lines.unwrap_or(1) as i32,
+                        line_spacing: state.field_block_line_spacing.unwrap_or(0),
+                        alignment,
+                        hanging_indent: state.field_block_hang_indent.unwrap_or(0) as i32,
+                    })
+                } else {
+                    None
+                };
+
                 let element = TextElement {
                     text,
                     font: state.current_font.clone(),
                     origin: state.current_origin,
                     orientation: state.field_orientation.map(Orientation::from),
                     reverse_print: state.field_reverse_print,
+                    field_block,
                 };
 
                 elements.push(ElementKind::Text(element));
