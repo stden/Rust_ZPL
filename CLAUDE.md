@@ -166,4 +166,145 @@ cargo build --release --bin visual_regression_test
 **Целевая метрика:** 99.5% среднее совпадение на всех 96 файлах
 **Подробности:** `docs/COMPARISON_REPORT.md`
 
+## Каталог ZPL файлов
+
+### 📦 Examples (4 файла)
+Простые обучающие примеры для быстрого старта:
+- `examples_hello_world.zpl` - минимальный "Hello World"
+- `examples_barcode_widths.zpl` - демонстрация ширины штрихкодов
+- `examples_shipping_label.zpl` - шаблон этикетки доставки
+- `examples_simple_receipt.zpl` - простой чек
+
+### 🏷️ Штрихкоды (21 файл)
+
+**Code 128:**
+- `barcode128.zpl` - базовый Code128
+- `barcode128_default_width.zpl` - стандартная ширина
+- `barcode128_line.zpl` - с линией под кодом
+- `barcode128_line_above.zpl` - с линией над кодом
+- `barcode128_mode_a.zpl` - режим A (ASCII)
+- `barcode128_mode_d.zpl` - режим D (данные)
+- `barcode128_mode_n.zpl` - режим N (числа)
+- `barcode128_mode_u.zpl` - режим U (UCC/EAN)
+- `barcode128_mode_n_cba_sets.zpl` - переключение наборов символов
+- `barcode128_rotated.zpl` - повёрнутый код
+- `barcode_code128.zpl` - альтернативная реализация
+
+**Другие типы:**
+- `barcode39.zpl`, `barcode_code39.zpl` - Code 39
+- `aztec_ec.zpl` - Aztec код с коррекцией ошибок
+- `codabar.zpl` - Codabar
+- `datamatrix.zpl` - DataMatrix
+- `ean13.zpl`, `ean13_barcode.zpl` - EAN-13
+- `gs1_databar_stacked.zpl` - GS1 DataBar Stacked
+- `itf.zpl` - Interleaved 2 of 5
+- `pdf417.zpl` - PDF417 2D код
+- `upca.zpl`, `upca_barcode.zpl` - UPC-A
+- `barcode_with_rotation.zpl` - с поворотом
+
+**QR коды:**
+- `qrcode.zpl` - базовый QR
+- `qr_code_label.zpl` - QR на этикетке
+- `qr_code_ft_manual.zpl` - ручное позиционирование
+- `qr_code_offset.zpl` - со смещением
+- `lc_qr.zpl` - Labelary совместимый QR
+
+### 📝 Текст и шрифты (16 файлов)
+
+**Команда ^FO (Field Origin):**
+- `text_fo_b.zpl` - жирный текст
+- `text_fo_i.zpl` - курсив
+- `text_fo_n.zpl` - обычный
+- `text_fo_r.zpl` - обратный (инверсия)
+
+**Команда ^FT (Field Typeset):**
+- `text_ft_b.zpl` - жирный
+- `text_ft_i.zpl` - курсив
+- `text_ft_n.zpl` - обычный
+- `text_ft_r.zpl` - обратный
+- `text_ft_auto_pos.zpl` - автопозиционирование
+
+**Прочее:**
+- `text_multiline.zpl` - многострочный текст
+- `text_fallback_default.zpl` - резервный шрифт
+- `simple_text.zpl` - простой текст
+- `font.zpl`, `font_command.zpl` - команды шрифтов
+- `special_characters.zpl`, `special_chars.zpl` - спецсимволы
+
+### 📐 Графика и формы (10 файлов)
+- `gb_normal.zpl` - обычная рамка (Graphic Box)
+- `gb_rounded.zpl` - скруглённая рамка
+- `gb_0_height.zpl` - нулевая высота
+- `gb_0_width.zpl` - нулевая ширина
+- `graphic_box.zpl` - графический бокс
+- `lc_graphic_box.zpl` - Labelary совместимый
+- `reverse.zpl` - инвертированная графика
+- `rotation.zpl` - поворот элементов
+- `position_1.zpl` - тест позиционирования
+- `encodings_013.zpl` - кодировки
+
+### 🏢 Реальные этикетки (27 файлов)
+
+**Логистика/доставка:**
+- `amazon.zpl` - Amazon
+- `fedex.zpl` - FedEx
+- `ups.zpl`, `ups_surepost.zpl` - UPS
+- `usps.zpl` - USPS
+- `dhlpaket.zpl`, `dhlparceluk.zpl` - DHL
+- `dhlecommercetr.zpl` - DHL eCommerce
+- `dpdpl.zpl` - DPD Poland
+- `glsdk_return.zpl` - GLS Denmark возврат
+- `swisspost.zpl` - Swiss Post
+- `posten.zpl` - Posten (скандинавская почта)
+- `porterbuddy.zpl` - PorterBuddy
+- `pocztex.zpl` - Pocztex (Польша)
+- `pnldpd.zpl` - PostNL DPD
+- `return_qrcode.zpl` - возвратная этикетка с QR
+
+**Розничная торговля:**
+- `jcpenney.zpl`, `kmart.zpl` - JCPenney, Kmart
+- `bstc.zpl` - BSTC
+- `dbs.zpl` - DBS
+- `icapaket.zpl` - ICA paket
+
+**Складские/производственные:**
+- `asset_tag.zpl` - учёт активов
+- `inventory_tag.zpl` - складская бирка
+- `warehouse_label.zpl` - складская этикетка
+- `product_barcode.zpl` - продуктовый штрихкод
+- `name_badge.zpl` - бейдж с именем
+- `food_label.zpl` - пищевая этикетка
+- `shipping_label.zpl` - этикетка доставки
+
+### 🧪 Тестовые/служебные (14 файлов)
+
+**Сложные сценарии:**
+- `complex_label.zpl` - сложная этикетка
+- `complex_layout.zpl` - сложная компоновка
+- `complex_multiple_barcodes.zpl` - множественные штрихкоды
+- `test_complex.zpl` - комплексный тест
+- `advanced_features.zpl` - продвинутые функции
+
+**Labelary совместимость:**
+- `labelary.zpl` - базовый Labelary тест
+- `lc_code128.zpl` - Code128
+- `lc_complex_layout.zpl` - сложная компоновка
+- `lc_graphic_box.zpl` - графический бокс
+- `lc_qr.zpl` - QR код
+
+**DPI/разрешение:**
+- `high_dpi.zpl` - высокое разрешение
+- `low_dpi.zpl` - низкое разрешение
+
+**Прочее:**
+- `example.zpl` - базовый пример
+- `different_text_2.zpl` - вариант текста
+- `test.zpl` - встроенный шрифт (109 КБ!)
+
+---
+
+**Итого: 100 ZPL файлов**
+- ✅ Все файлы в `zpl/`
+- 📸 Каждый файл имеет эталонный PNG: `<name>_labelary.png`
+
 > Если обнаружил противоречие между CLAUDE.md и AGENTS.md, приоритет за AGENTS.md — обнови оба файла и упомяни несоответствие в PR.
