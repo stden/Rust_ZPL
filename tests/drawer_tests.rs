@@ -98,6 +98,7 @@ fn test_render_single_text() {
             font: None,
             orientation: None,
             reverse_print: false,
+            field_block: None,
         }),
     ));
 
@@ -123,6 +124,7 @@ fn test_render_text_with_font() {
             }),
             orientation: None,
             reverse_print: false,
+            field_block: None,
         }),
     ));
 
@@ -263,6 +265,7 @@ fn test_render_multiple_elements() {
             font: None,
             orientation: None,
             reverse_print: false,
+            field_block: None,
         }),
     ));
 
@@ -287,6 +290,7 @@ fn test_render_multiple_elements() {
             font: None,
             orientation: None,
             reverse_print: false,
+            field_block: None,
         }),
     ));
 
@@ -308,6 +312,7 @@ fn test_render_at_different_resolutions() {
             font: None,
             orientation: None,
             reverse_print: false,
+            field_block: None,
         }),
     ));
 
@@ -337,6 +342,7 @@ fn test_render_text_at_origin_zero() {
             font: None,
             orientation: None,
             reverse_print: false,
+            field_block: None,
         }),
     ));
 
@@ -355,6 +361,7 @@ fn test_render_text_near_edge() {
             font: None,
             orientation: None,
             reverse_print: false,
+            field_block: None,
         }),
     ));
 
@@ -444,6 +451,7 @@ fn test_label_home_offsets_text() {
             font: None,
             orientation: None,
             reverse_print: false,
+            field_block: None,
         }),
     ));
 
@@ -458,6 +466,7 @@ fn test_label_home_offsets_text() {
             font: None,
             orientation: None,
             reverse_print: false,
+            field_block: None,
         }),
     ));
 
@@ -529,6 +538,7 @@ fn test_render_write_to_buffer() {
             font: None,
             orientation: None,
             reverse_print: false,
+            field_block: None,
         }),
     ));
 
@@ -563,6 +573,7 @@ fn test_render_large_label() {
                 font: None,
                 orientation: None,
                 reverse_print: false,
+                field_block: None,
             }),
         ));
     }
