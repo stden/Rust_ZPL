@@ -143,7 +143,7 @@ mod tests {
                 // The data should now contain FNC1 character (Unicode \u{00f1})
                 let data_str = String::from_utf8_lossy(&be.data);
                 // Check that it starts with FNC1
-                assert_eq!(data_str.chars().nth(0), Some('\u{00f1}'));
+                assert_eq!(data_str.chars().next(), Some('\u{00f1}'));
             }
             _ => panic!("Expected barcode element"),
         }

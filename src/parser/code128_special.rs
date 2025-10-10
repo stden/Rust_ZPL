@@ -217,7 +217,7 @@ mod tests {
             CodeElement::Char('1'),
         ];
         let result = elements_to_string(&elements);
-        assert_eq!(result.chars().nth(0), Some(FNC1));
+        assert_eq!(result.chars().next(), Some(FNC1));
         assert_eq!(result.chars().nth(1), Some('0'));
     }
 

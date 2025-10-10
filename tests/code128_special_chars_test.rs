@@ -27,7 +27,7 @@ fn test_parse_code128_with_special_chars() {
 
         // The first character should be FNC1 (U+00F1) from >;
         assert_eq!(
-            data_str.chars().nth(0),
+            data_str.chars().next(),
             Some('\u{00f1}'),
             "First character should be FNC1"
         );
@@ -118,7 +118,7 @@ fn test_parse_code128_all_fnc_codes() {
 
         // Should contain FNC characters (Unicode private use area)
         assert_eq!(
-            data_str.chars().nth(0),
+            data_str.chars().next(),
             Some('\u{00f1}'),
             "Should start with FNC1"
         );
