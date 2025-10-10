@@ -59,6 +59,8 @@ impl Parser {
         parser.register_handler(Box::new(commands::GraphicBoxHandler));
         parser.register_handler(Box::new(commands::GraphicCircleHandler));
         parser.register_handler(Box::new(commands::GraphicDiagonalLineHandler));
+        parser.register_handler(Box::new(commands::GraphicFieldHandler));
+        parser.register_handler(Box::new(commands::DownloadGraphicsHandler));
         parser.register_handler(Box::new(commands::BarcodeFieldDefaultHandler));
         parser.register_handler(Box::new(commands::Code128Handler));
 
@@ -338,7 +340,7 @@ mod tests {
             .get("R:TEST.GRF")
             .cloned()
             .expect("graphic should be stored");
-        assert_eq!(stored, vec![0xFF, 0xFF, 0xFF, 0xFF]);
+        assert_eq!(stored.data, vec![0xFF, 0xFF, 0xFF, 0xFF]);
     }
 
     #[test]
@@ -354,7 +356,7 @@ mod tests {
             .get("R:Z64.GRF")
             .cloned()
             .expect("graphic should be stored");
-        assert_eq!(stored, vec![0x00, 0x11, 0x22, 0x33]);
+        assert_eq!(stored.data, vec![0x00, 0x11, 0x22, 0x33]);
     }
 
     #[test]
@@ -370,7 +372,7 @@ mod tests {
             .get("TEST.GRF")
             .cloned()
             .expect("graphic should be stored");
-        assert_eq!(stored, vec![0xFF, 0xFF, 0xFF, 0xFF]);
+        assert_eq!(stored.data, vec![0xFF, 0xFF, 0xFF, 0xFF]);
     }
 
     #[test]
@@ -386,7 +388,7 @@ mod tests {
             .get("TMP.GRF")
             .cloned()
             .expect("graphic should be stored");
-        assert_eq!(stored, vec![0xFF, 0xFF, 0xFF, 0xFF]);
+        assert_eq!(stored.data, vec![0xFF, 0xFF, 0xFF, 0xFF]);
     }
 
     #[test]

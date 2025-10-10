@@ -151,7 +151,15 @@ fn download_graphic(params: &str, state: &mut PrinterState) -> Result<(), Parser
         // We keep the decoded data regardless of this discrepancy.
     }
 
-    state.stored_graphics.insert(name.to_string(), graphic);
+    let row_bytes = _bytes_per_row.unwrap_or(0);
+    state.stored_graphics.insert(
+        name.to_string(),
+        crate::printers::StoredGraphic {
+            data: graphic.clone(),
+            total_bytes: total_bytes.unwrap_or(graphic.len()),
+            row_bytes,
+        },
+    );
 
     Ok(())
 }

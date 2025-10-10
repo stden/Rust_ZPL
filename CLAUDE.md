@@ -17,7 +17,7 @@
 1. Изучи запрос пользователя и убедись, что он не противоречит репо-гайдлайнам.
 2. Измерь текущее состояние кода (`cargo check`, просмотр модулей) и составь план.
 3. Вноси изменения преимущественно в библиотеку, затем подключай их в CLI.
-4. Пиши или обновляй тесты. Для сложных сценариев используй `examples/*.zpl`.
+4. Пиши или обновляй тесты. Для сложных сценариев используй `zpl/examples_*.zpl`.
 5. Запусти `cargo fmt`, `cargo clippy -- -D warnings`, `cargo test`. При необходимости добавь скрипты сравнения с Labelary (см. раздел ниже).
 6. Обнови документацию (README, CLAUDE.md) только по делу; избегай дублирования.
 
@@ -34,9 +34,9 @@ cargo test -- --show-output     # Тесты с выводом stdout/stderr
 
 ## Работа с CLI
 ```bash
-cargo run -- --input examples/hello_world.zpl --output /tmp/hello.png
-cargo run -- --input examples/hello_world.zpl --output /tmp/hello.png -w 800 -H 600
-cargo run -- --help
+cargo run --bin rust_zpl -- --input zpl/examples_hello_world.zpl --output /tmp/hello.png
+cargo run --bin rust_zpl -- --input zpl/examples_hello_world.zpl --output /tmp/hello.png -w 800 -H 600
+cargo run --bin rust_zpl -- --help
 ```
 
 ## Сравнение с Labelary
@@ -49,7 +49,7 @@ cargo build --release --bin compare_with_labelary
 ```
 
 ### Текущий статус (2025-10-10)
-- **Тестовых файлов:** 96 ZPL из `data/zpl/`
+- **Тестовых файлов:** 96 ZPL из `zpl/`
 - **Успешно обработано:** 85/96 (88.5%)
 - **Среднее совпадение:** 92.63%
 - **Идеальное совпадение (>99.9%):** 6 файлов
@@ -93,8 +93,7 @@ cargo build --release --bin visual_regression_test
 - `src/lib.rs` — основной парсер с тестами и публичным API.
 - `src/main.rs` — CLI на базе clap; минимальная логика, только связывает парсер и рендер.
 - `src/zebrash/` — порт Go-библиотеки BinaryKits.Zpl; поддерживай код модульно и синхронизируй с документом `docs/ZEBRASH.md`.
-- `examples/*.zpl` — реальные примеры меток для ручной проверки и регрессий.
-- `data/zpl/` — 96 файлов для пакетного сравнения с Labelary.
+- `zpl/` — все ZPL файлы (100 файлов для тестирования, включая примеры из examples/ с префиксом `examples_`).
 - `resources/DejaVuSans.ttf` — внедрённый шрифт; при замене обнови путь в коде.
 - `docs/` — архитектурные заметки, планы миграции, отчёты сравнения (см. `ARCHITECTURE.md`, `PARSER.md`, `IMPROVEMENT_PLAN.md`).
 - `zebrash/` — независимый Go-проект; запускать `go test ./...` только при изменениях в этой части.

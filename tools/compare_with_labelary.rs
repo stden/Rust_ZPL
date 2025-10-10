@@ -33,8 +33,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     fs::create_dir_all("comparison/ours")?;
     fs::create_dir_all("comparison/diff")?;
 
-    // Find all ZPL files in data/zpl/
-    let zpl_files = find_zpl_files("data/zpl")?;
+    // Find all ZPL files in zpl/
+    let zpl_files = find_zpl_files("zpl")?;
     println!("Found {} ZPL files\n", zpl_files.len());
 
     let mut results = Vec::new();

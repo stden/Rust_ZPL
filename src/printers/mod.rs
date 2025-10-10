@@ -10,6 +10,17 @@ use crate::elements::{
     MediaTracking, MediaType, Point, PrintOrientation, ReversePrint,
 };
 
+/// Stored graphic data from ~DG commands
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct StoredGraphic {
+    pub data: Vec<u8>,
+    pub total_bytes: usize,
+    pub row_bytes: usize,
+}
+
+/// Default path for stored graphics
+pub const STORED_GRAPHICS_DEFAULT_PATH: &str = "R:UNKNOWN.GRF";
+
 /// Aggregated printer state carried across command handlers.
 #[derive(Debug, Clone, Default)]
 pub struct PrinterState {
@@ -22,7 +33,7 @@ pub struct PrinterState {
     pub default_font: FontInfo,
     pub default_orientation: FieldOrientation,
     pub default_alignment: FieldAlignment,
-    pub stored_graphics: HashMap<String, Vec<u8>>,
+    pub stored_graphics: HashMap<String, StoredGraphic>,
     pub default_barcode_dimensions: BarcodeDimensions,
     pub character_encoding: Option<u32>,
     pub label_reverse: bool,
