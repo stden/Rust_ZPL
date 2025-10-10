@@ -4,6 +4,7 @@
 // Zebrash module structure (drawers, elements, parser, printers)
 pub mod drawers;
 pub mod elements;
+pub mod fonts;
 pub mod hex;
 pub mod parser;
 pub mod printers;

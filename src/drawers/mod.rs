@@ -21,6 +21,7 @@ use crate::elements::{BarcodeElement, ElementKind, ImageElement, LabelInfo};
 use crate::elements::{
     GraphicBoxElement, GraphicCircleElement, GraphicDiagonalLineElement, Point, TextElement,
 };
+use crate::fonts;
 use images::{
     COLOR_BLACK, COLOR_TRANSPARENT, COLOR_WHITE, blank_like, encode_monochrome, new_scaled,
     reverse_print, zerofill,
@@ -173,25 +174,65 @@ impl Drawer {
 
     fn render_text(&self, target: &mut RgbaImage, text_elem: &TextElement, home: Point) {
         if let Some(origin) = text_elem.origin {
-            let scale = text_elem
-                .font
-                .as_ref()
-                .and_then(|font_ref| font_ref.height)
-                .map(|h| PxScale::from(h as f32))
-                .unwrap_or_else(|| PxScale::from(24.0));
-
             let x = (origin.x + home.x).max(0);
             let y = (origin.y + home.y).max(0);
 
-            draw_text_mut(
-                target,
-                COLOR_BLACK,
-                x,
-                y,
-                scale,
-                &self.font,
-                &text_elem.text,
-            );
+            // Try to use bitmap font if available
+            let font_family = text_elem.font.as_ref().and_then(|f| f.family.as_deref());
+            let use_bitmap = font_family
+                .map(|family| fonts::get_bitmap_font(family).is_some())
+                .unwrap_or(false);
+
+            if use_bitmap {
+                // Use bitmap rendering
+                if let Some(family) = font_family {
+                    if let Some(bitmap_font) = fonts::get_bitmap_font(family) {
+                        let scale_x = text_elem
+                            .font
+                            .as_ref()
+                            .and_then(|f| f.width)
+                            .map(|w| (w as usize / bitmap_font.char_width).max(1))
+                            .unwrap_or(1);
+                        let scale_y = text_elem
+                            .font
+                            .as_ref()
+                            .and_then(|f| f.height)
+                            .map(|h| (h as usize / bitmap_font.char_height).max(1))
+                            .unwrap_or(1);
+
+                        fonts::render_text_bitmap(
+                            target,
+                            &text_elem.text,
+                            bitmap_font,
+                            fonts::RenderParams {
+                                x,
+                                y,
+                                color: COLOR_BLACK,
+                                scale_x,
+                                scale_y,
+                            },
+                        );
+                    }
+                }
+            } else {
+                // Fallback to TrueType rendering
+                let scale = text_elem
+                    .font
+                    .as_ref()
+                    .and_then(|font_ref| font_ref.height)
+                    .map(|h| PxScale::from(h as f32))
+                    .unwrap_or_else(|| PxScale::from(24.0));
+
+                draw_text_mut(
+                    target,
+                    COLOR_BLACK,
+                    x,
+                    y,
+                    scale,
+                    &self.font,
+                    &text_elem.text,
+                );
+            }
         }
     }
 
