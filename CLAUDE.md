@@ -99,6 +99,27 @@ cargo build --release --bin visual_regression_test
 - `docs/` — архитектурные заметки, планы миграции, отчёты сравнения (см. `ARCHITECTURE.md`, `PARSER.md`, `IMPROVEMENT_PLAN.md`).
 - `zebrash/` — независимый Go-проект; запускать `go test ./...` только при изменениях в этой части.
 
+## GitHub Actions CI/CD
+
+### Unified CI workflow (рекомендуется)
+- ⚡ **2-3x быстрее** старых отдельных workflows
+- 💾 **Умное кеширование** с Swatinem/rust-cache
+- 🔀 **Параллельный запуск:** lint → (test-and-build || visual-regression)
+- 📊 **Результаты в Step Summary** (не нужно скачивать артефакты)
+
+```bash
+# Используется unified-ci.yml (автоматически)
+# Старые workflows: ci.yml, build.yml, visual-regression.yml
+```
+
+Подробности: [docs/CI_OPTIMIZATION.md](docs/CI_OPTIMIZATION.md)
+
+### Типичное время выполнения
+- **Lint (fmt + clippy):** 30-40 сек
+- **Test & Build (matrix):** 1-2 мин (параллельно)
+- **Visual Regression:** 1-2 мин (параллельно)
+- **Общее:** ~1.5-2 мин (vs 3-4 мин со старыми workflows)
+
 ## Проверка изменений перед PR
 - Убедись, что все автоматические проверки (`fmt`, `clippy`, `test`) прошли успешно.
 - Для визуальных изменений приложи путь к сгенерированным PNG (например, `/tmp/hello.png`).
