@@ -1,0 +1,180 @@
+name: Unified CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+  RUST_BACKTRACE: 1
+
+jobs:
+  # Быстрые проверки (fmt/clippy) - запускаются первыми
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Check formatting
+        run: cargo fmt -- --check
+
+      - name: Run Clippy
+        run: cargo clippy --all-targets -- -D warnings
+        env:
+          RUSTFLAGS: ""
+
+  # Тесты + сборка (параллельно с visual regression)
+  test-and-build:
+    runs-on: ${{ matrix.os }}
+    needs: lint
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.os }}-cargo
+          shared-key: "build"
+
+      - name: Run tests
+        run: cargo test --all-targets
+        env:
+          RUSTFLAGS: ""
+
+      - name: Build release binaries
+        run: cargo build --release --bins
+        env:
+          RUSTFLAGS: ""
+
+      - name: Upload binaries (Ubuntu)
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust_zpl-linux
+          path: target/release/rust_zpl
+          retention-days: 7
+
+      - name: Upload binaries (Windows)
+        if: matrix.os == 'windows-latest'
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust_zpl-windows
+          path: target/release/rust_zpl.exe
+          retention-days: 7
+
+  # Visual regression - запускается параллельно с test-and-build
+  visual-regression:
+    runs-on: ubuntu-latest
+    needs: lint
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: visual-regression
+          shared-key: "build"
+
+      - name: Build visual regression tool
+        run: cargo build --release --bin visual_regression_test
+        env:
+          RUSTFLAGS: ""
+
+      - name: Run visual regression tests
+        id: regression
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          ./target/release/visual_regression_test 2>&1 | tee regression_output.txt
+
+      - name: Parse results
+        id: parse
+        run: |
+          PASSED=$(grep "Passed:" regression_output.txt | awk '{print $2}')
+          FAILED=$(grep "Failed:" regression_output.txt | awk '{print $2}')
+          AVERAGE=$(grep "Average Match:" regression_output.txt | awk '{print $3}' | tr -d '%')
+          echo "passed=$PASSED" >> $GITHUB_OUTPUT
+          echo "failed=$FAILED" >> $GITHUB_OUTPUT
+          echo "average=$AVERAGE" >> $GITHUB_OUTPUT
+
+          # Создаём summary
+          echo "## 🧪 Visual Regression Results" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "- ✅ Passed: $PASSED tests" >> $GITHUB_STEP_SUMMARY
+          echo "- ❌ Failed: $FAILED tests" >> $GITHUB_STEP_SUMMARY
+          echo "- 📊 Average: $AVERAGE%" >> $GITHUB_STEP_SUMMARY
+
+      - name: Upload regression results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-regression-results
+          path: |
+            regression_output.txt
+            comparison/regression/*.png
+            comparison/regression/diff/*.png
+          retention-days: 7
+          compression-level: 9
+
+      - name: Comment on PR
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const passed = '${{ steps.parse.outputs.passed }}';
+            const failed = '${{ steps.parse.outputs.failed }}';
+            const average = '${{ steps.parse.outputs.average }}';
+
+            const body = `## 🧪 Visual Regression Test Results
+
+            - ✅ **Passed:** ${passed} tests
+            - ❌ **Failed:** ${failed} tests
+            - 📊 **Average Match:** ${average}%
+
+            📥 Download [regression artifacts](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}) to see detailed diff images.`;
+
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: body
+            });
+
+      - name: Check threshold
+        run: |
+          AVERAGE=$(grep "Average Match:" regression_output.txt | awk '{print $3}' | tr -d '%')
+          THRESHOLD=93.0
+          echo "Average match: $AVERAGE%"
+          echo "Threshold: $THRESHOLD%"
+          if (( $(echo "$AVERAGE < $THRESHOLD" | bc -l) )); then
+            echo "❌ Average match $AVERAGE% is below threshold $THRESHOLD%"
+            exit 1
+          else
+            echo "✅ Average match $AVERAGE% meets threshold $THRESHOLD%"
+          fi

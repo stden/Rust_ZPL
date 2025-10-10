@@ -314,7 +314,7 @@ fn test_barcode_code128_minimal() {
         eprintln!("Element {}: {:?}", i, elem.kind);
     }
 
-    assert!(labels[0].elements.len() > 0, "No elements created");
+    assert!(!labels[0].elements.is_empty(), "No elements created");
 
     // Check that we have a barcode element
     let has_barcode = labels[0]
@@ -332,7 +332,7 @@ fn test_barcode_code128_with_params() {
 
     // Barcode should be created with parameters
     assert_eq!(labels.len(), 1);
-    assert!(labels[0].elements.len() > 0);
+    assert!(!labels[0].elements.is_empty());
 
     // Check that we have a barcode element
     let has_barcode = labels[0]
