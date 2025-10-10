@@ -149,7 +149,15 @@ impl Drawer {
                             default_color
                         };
 
-                        draw_text_mut(&mut img, text_color, x, y, scale, &self.font, &text_elem.text);
+                        draw_text_mut(
+                            &mut img,
+                            text_color,
+                            x,
+                            y,
+                            scale,
+                            &self.font,
+                            &text_elem.text,
+                        );
                     }
                 }
                 ElementKind::GraphicBox(box_elem) => {
@@ -188,7 +196,11 @@ impl Drawer {
                                         if w > 0 && h > 0 {
                                             let inset_rect =
                                                 Rect::at(x + t as i32, y + t as i32).of_size(w, h);
-                                            draw_hollow_rect_mut(&mut img, inset_rect, default_color);
+                                            draw_hollow_rect_mut(
+                                                &mut img,
+                                                inset_rect,
+                                                default_color,
+                                            );
                                         }
                                     }
                                 }

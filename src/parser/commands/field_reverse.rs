@@ -14,7 +14,11 @@ impl CommandHandler for FieldReverseHandler {
         command.len() >= 3 && command[..3].eq_ignore_ascii_case("^FR")
     }
 
-    fn parse(&self, _command: &str, state: &mut PrinterState) -> Result<CommandOutput, ParserError> {
+    fn parse(
+        &self,
+        _command: &str,
+        state: &mut PrinterState,
+    ) -> Result<CommandOutput, ParserError> {
         // Set field reverse print flag
         state.field_reverse_print = true;
 
