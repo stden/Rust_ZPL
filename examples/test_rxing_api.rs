@@ -6,7 +6,7 @@ use rxing::oned::Code128Writer;
 fn main() {
     println!("🔬 Тестирование rxing API для Code128\n");
 
-    let writer = Code128Writer::default(); // Используем Default трейт
+    let writer = Code128Writer; // Unit struct не нужно инстанцировать
     let data = "TEST123";
 
     println!("Попытка 1: encode() с параметрами (data, format, width, height)");

@@ -1,7 +1,7 @@
 //! Benchmarks for ZPL parsing and rendering performance.
 
 use criterion::{BenchmarkId, Criterion, black_box, criterion_group, criterion_main};
-use rust_zpl::zebrash::{
+use rust_zpl::{
     drawers::{Drawer, DrawerOptions},
     parser::Parser,
 };

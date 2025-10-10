@@ -1,5 +1,7 @@
 //! Unit tests for the drawer/rendering module.
 
+#![allow(clippy::field_reassign_with_default)]
+
 use rust_zpl::{
     drawers::{Drawer, DrawerOptions},
     elements::{
