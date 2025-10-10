@@ -59,7 +59,7 @@ impl CommandHandler for GraphicFieldHandler {
             .get(3)
             .and_then(|s| s.trim().parse::<usize>().ok())
             .unwrap_or(0)
-            .min(9_999_999);
+            .min(99999);
 
         let data = if parts.len() > 4 {
             parts[4..].join(",").trim().to_string()
