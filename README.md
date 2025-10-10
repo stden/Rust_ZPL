@@ -13,6 +13,7 @@
 
 - Преобразование ZPL файлов в PNG изображения
 - Настраиваемые размеры выходного изображения
+- **🆕 Bitmap font rendering** - Pixel-perfect text with Zebra Font A (see [docs/BITMAP_FONTS.md](docs/BITMAP_FONTS.md))
 - Поддержка 12+ команд ZPL:
   - `^XA` / `^XZ` - Начало/конец метки
   - `^FO` - Позиционирование поля (Field Origin)
@@ -24,7 +25,7 @@
   - `^LH` - Начало метки (Label Home)
   - `^MM` - Режим печати
   - `^CI` - Кодировка (UTF-8, CP1252, USA1)
-  - `^A` / `^CF` - Шрифты
+  - `^A` / `^CF` - Шрифты (with bitmap Font A support)
 
 ## Установка
 
