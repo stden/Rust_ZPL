@@ -211,7 +211,7 @@ pub fn decode_graphic_field_data(data: &str, row_bytes: usize) -> Result<Vec<u8>
                 let missing = row_hex.saturating_sub(line.len());
                 validate_embedded_image_size(result.len(), line.len(), missing)?;
                 if row_hex > line.len() {
-                    line.push_str(&"0".repeat(missing));
+                    line.extend(std::iter::repeat('0').take(missing));
                 }
                 continue;
             }
