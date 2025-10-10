@@ -82,16 +82,14 @@ pub fn split_zpl_commands(input: &[u8]) -> Result<Vec<CommandToken>, ParserError
 
             if (normalized.starts_with("^CT") || normalized.starts_with("~CT"))
                 && normalized.len() >= 4
+                && let Some(&new_tilde) = raw.as_bytes().get(3)
             {
-                if let Some(&new_tilde) = raw.as_bytes().get(3) {
-                    tilde = new_tilde;
-                }
+                tilde = new_tilde;
             } else if (normalized.starts_with("^CC") || normalized.starts_with("~CC"))
                 && normalized.len() >= 4
+                && let Some(&new_caret) = raw.as_bytes().get(3)
             {
-                if let Some(&new_caret) = raw.as_bytes().get(3) {
-                    caret = new_caret;
-                }
+                caret = new_caret;
             }
 
             tokens.push(CommandToken::new(normalized));
