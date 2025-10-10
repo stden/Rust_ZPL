@@ -93,45 +93,11 @@ fn build_font_a() -> ZebraFont {
 fn build_font_b() -> ZebraFont {
     let mut font = ZebraFont::new("B", 7, 11, 9);
 
-    // Font B is larger (7 width × 11 height)
-    // Space
-    font.add_glyph(' ', vec![0; 11]);
-
-    // A (0x41)
-    font.add_glyph(
-        'A',
-        vec![
-            0b0011100_0,
-            0b0100010_0,
-            0b0100010_0,
-            0b1000001_0,
-            0b1000001_0,
-            0b1111111_0,
-            0b1000001_0,
-            0b1000001_0,
-            0b1000001_0,
-            0b0000000_0,
-            0b0000000_0,
-        ],
-    );
-
-    // Add basic characters - simplified for now
-    font.add_glyph(
-        '0',
-        vec![
-            0b0111110_0,
-            0b1000001_0,
-            0b1000011_0,
-            0b1000101_0,
-            0b1001001_0,
-            0b1010001_0,
-            0b1100001_0,
-            0b1000001_0,
-            0b0111110_0,
-            0b0000000_0,
-            0b0000000_0,
-        ],
-    );
+    // Load all ASCII printable characters from font_data module
+    let glyphs = font_data::build_complete_font_b();
+    for (ch, bitmap) in glyphs {
+        font.add_glyph(ch, bitmap);
+    }
 
     font
 }
