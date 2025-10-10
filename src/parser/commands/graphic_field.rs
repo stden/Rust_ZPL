@@ -11,17 +11,12 @@ use crate::parser::{CommandHandler, CommandOutput, ParserError};
 #[derive(Debug, Default)]
 pub struct GraphicFieldHandler;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 enum GraphicFormat {
+    #[default]
     Hex,
     Raw,
     Ar,
-}
-
-impl Default for GraphicFormat {
-    fn default() -> Self {
-        GraphicFormat::Hex
-    }
 }
 
 impl CommandHandler for GraphicFieldHandler {
@@ -34,8 +29,8 @@ impl CommandHandler for GraphicFieldHandler {
         let parts: Vec<&str> = params.split(',').collect();
 
         let mut format = GraphicFormat::default();
-        if let Some(part) = parts.first() {
-            if let Some(ch) = part.trim().chars().next() {
+        if let Some(part) = parts.first()
+            && let Some(ch) = part.trim().chars().next() {
                 format = match ch.to_ascii_uppercase() {
                     'A' => GraphicFormat::Hex,
                     'B' => GraphicFormat::Raw,
@@ -43,7 +38,6 @@ impl CommandHandler for GraphicFieldHandler {
                     _ => GraphicFormat::Hex,
                 };
             }
-        }
 
         let data_bytes = parts
             .get(1)
@@ -85,7 +79,7 @@ impl CommandHandler for GraphicFieldHandler {
 
         let width = (row_bytes * 8) as u32;
         let height = if row_bytes > 0 {
-            (total_bytes + row_bytes - 1) / row_bytes
+            total_bytes.div_ceil(row_bytes)
         } else {
             0
         } as u32;

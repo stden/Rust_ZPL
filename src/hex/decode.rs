@@ -187,8 +187,8 @@ pub fn decode_graphic_field_data(data: &str, row_bytes: usize) -> Result<Vec<u8>
         return Ok(Vec::new());
     }
 
-    if trimmed.starts_with(Z64_PREFIX) {
-        let mut payload = &trimmed[Z64_PREFIX.len()..];
+    if let Some(after_prefix) = trimmed.strip_prefix(Z64_PREFIX) {
+        let mut payload = after_prefix;
         if let Some(idx) = payload.rfind(':') {
             payload = &payload[..idx];
         }
@@ -219,7 +219,7 @@ pub fn decode_graphic_field_data(data: &str, row_bytes: usize) -> Result<Vec<u8>
                 let missing = row_hex.saturating_sub(line.len());
                 validate_embedded_image_size(result.len(), line.len(), missing)?;
                 if row_hex > line.len() {
-                    line.extend(std::iter::repeat('0').take(missing));
+                    line.extend(std::iter::repeat_n('0', missing));
                 }
                 continue;
             }
@@ -227,7 +227,7 @@ pub fn decode_graphic_field_data(data: &str, row_bytes: usize) -> Result<Vec<u8>
                 let missing = row_hex.saturating_sub(line.len());
                 validate_embedded_image_size(result.len(), line.len(), missing)?;
                 if row_hex > line.len() {
-                    line.extend(std::iter::repeat('1').take(missing));
+                    line.extend(std::iter::repeat_n('1', missing));
                 }
                 continue;
             }
@@ -242,7 +242,7 @@ pub fn decode_graphic_field_data(data: &str, row_bytes: usize) -> Result<Vec<u8>
 
         let repeat = compress_count.max(1);
         validate_embedded_image_size(result.len(), line.len(), repeat)?;
-        let chunk: String = std::iter::repeat(token).take(repeat).collect();
+        let chunk: String = std::iter::repeat_n(token, repeat).collect();
         line.push_str(&chunk);
         compress_count = 0;
     }

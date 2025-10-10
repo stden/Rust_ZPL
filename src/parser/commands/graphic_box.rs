@@ -18,7 +18,7 @@ impl CommandHandler for GraphicBoxHandler {
     fn can_parse(&self, command: &str) -> bool {
         command.len() >= 3 && command[..3].eq_ignore_ascii_case("^GB")
     }
-
+    #[allow(clippy::derivable_impls)]
     fn parse(&self, command: &str, state: &mut PrinterState) -> Result<CommandOutput, ParserError> {
         let params = &command[3..]; // Skip "^GB"
 
