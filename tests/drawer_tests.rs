@@ -6,7 +6,7 @@ use rust_zpl::{
     drawers::{Drawer, DrawerOptions},
     elements::{
         Element, ElementId, ElementKind, FontRef, GraphicBoxElement, GraphicCircleElement,
-        GraphicDiagonalLineElement, LabelInfo, LineColor, Point, TextElement,
+        GraphicDiagonalLineElement, ImageElement, LabelInfo, LineColor, Point, TextElement,
     },
 };
 
@@ -425,6 +425,36 @@ fn test_render_multiple_elements() {
 
     assert!(img.width() > 0);
     assert!(img.height() > 0);
+}
+
+#[test]
+fn test_render_graphic_field_image() {
+    let mut label = LabelInfo::default();
+    label.elements.push(Element::new(
+        ElementId(0),
+        ElementKind::Image(ImageElement {
+            origin: Some(Point { x: 20, y: 30 }),
+            width: 8,
+            height: 1,
+            payload: vec![0b1111_0000],
+            magnification_x: 2,
+            magnification_y: 1,
+            ..Default::default()
+        }),
+    ));
+
+    let drawer = Drawer::with_options(create_test_options());
+    let img = drawer.draw_label(&label).expect("Failed to render");
+
+    // Magnification 2 doubles width, so expect black pixels across 4*2 columns starting at origin
+    for x in 20..28 {
+        let pixel = img.get_pixel(x, 30);
+        assert_eq!(pixel[0], 0, "expected black pixel at x={x}");
+    }
+
+    // Following pixels should remain white (transparent area)
+    let pixel = img.get_pixel(28, 30);
+    assert_eq!(pixel[0], 255);
 }
 
 #[test]

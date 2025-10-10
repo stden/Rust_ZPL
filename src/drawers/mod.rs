@@ -17,11 +17,14 @@ use imageproc::{
 };
 
 use crate::elements::LineColor;
-use crate::elements::{BarcodeElement, ElementKind, LabelInfo};
+use crate::elements::{BarcodeElement, ElementKind, ImageElement, LabelInfo};
 use crate::elements::{
     GraphicBoxElement, GraphicCircleElement, GraphicDiagonalLineElement, Point, TextElement,
 };
-use images::{COLOR_BLACK, COLOR_WHITE, blank_like, encode_monochrome, reverse_print, zerofill};
+use images::{
+    COLOR_BLACK, COLOR_TRANSPARENT, COLOR_WHITE, blank_like, encode_monochrome, new_scaled,
+    reverse_print, zerofill,
+};
 
 /// Options controlling rasterisation behaviour.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -157,8 +160,8 @@ impl Drawer {
             ElementKind::Maxicode(_) => {
                 // TODO: Implement maxicode rendering
             }
-            ElementKind::Image(_) => {
-                // TODO: Implement image rendering
+            ElementKind::Image(image_elem) => {
+                self.render_image(target, image_elem, home)?;
             }
             ElementKind::RawCommand(_) => {
                 // Skip raw commands (not rendered)
@@ -347,6 +350,60 @@ impl Drawer {
 
             draw_polygon_mut(target, &polygon, colour);
         }
+    }
+
+    fn render_image(
+        &self,
+        target: &mut RgbaImage,
+        image_elem: &ImageElement,
+        home: Point,
+    ) -> Result<(), DrawerError> {
+        if image_elem.width == 0 || image_elem.height == 0 {
+            return Ok(());
+        }
+
+        if image_elem.payload.is_empty() {
+            return Ok(());
+        }
+
+        let width = image_elem.width as usize;
+        let height = image_elem.height as usize;
+        let row_bytes = width.div_ceil(8).max(1);
+
+        let mut bitmap =
+            RgbaImage::from_pixel(image_elem.width, image_elem.height, COLOR_TRANSPARENT);
+
+        for y in 0..height {
+            for x in 0..width {
+                let byte_index = y * row_bytes + (x / 8);
+                if byte_index >= image_elem.payload.len() {
+                    continue;
+                }
+
+                let byte = image_elem.payload[byte_index];
+                let bit = 0x80 >> (x % 8);
+
+                if byte & bit != 0 {
+                    bitmap.put_pixel(x as u32, y as u32, COLOR_BLACK);
+                }
+            }
+        }
+
+        let mag_x = image_elem.magnification_x.max(1);
+        let mag_y = image_elem.magnification_y.max(1);
+        let bitmap = if mag_x == 1 && mag_y == 1 {
+            bitmap
+        } else {
+            new_scaled(&bitmap, mag_x, mag_y)
+        };
+
+        let origin = image_elem.origin.unwrap_or_default();
+        let ox = (origin.x + home.x).max(0) as u32;
+        let oy = (origin.y + home.y).max(0) as u32;
+
+        image::imageops::overlay(target, &bitmap, ox as i64, oy as i64);
+
+        Ok(())
     }
 
     fn render_barcode(
