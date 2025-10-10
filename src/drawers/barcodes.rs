@@ -75,8 +75,10 @@ pub fn render_barcode(barcode: &BarcodeElement) -> Result<RgbaImage, String> {
 /// - `>;` → FNC1 (`\u{00f1}`) - используется в GS1 штрихкодах
 /// - `>:` → FNC2 (`\u{00f2}`)
 /// - `>5` → FNC3 (`\u{00f3}`)
+/// - `>7` → FNC4 (`\u{00f4}`)
 /// - `>6` → SHIFT (удаляется, так как rxing автоматически управляет переключениями)
 /// - `>8` → FNC1 (альтернативная форма)
+/// - `>9` → CodeB (удаляется, так как rxing автоматически управляет переключениями)
 ///
 /// # Примеры
 ///
@@ -204,6 +206,12 @@ fn render_code128_with_mode(
 /// ```
 fn preprocess_code128_data(data: &str, mode: Option<&str>) -> String {
     let mut result = String::new();
+
+    // Для режима A (Automatic) escape-последовательности обрабатываются как литеральные символы
+    // В field_separator.rs они уже не были обработаны, поэтому здесь тоже не обрабатываем
+    if matches!(mode, Some("A")) {
+        return data.to_string();
+    }
 
     // Для режима U (UCC/EAN-128) добавляем FNC1 в начало
     if let Some("U") = mode {
