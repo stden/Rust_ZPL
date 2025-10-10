@@ -3,6 +3,7 @@
 //! Renders parsed label elements to raster images using the `image` and `imageproc` crates.
 
 pub mod barcodes;
+pub mod fonts;
 
 use ab_glyph::{FontVec, PxScale};
 use image::{ImageBuffer, Rgba, RgbaImage};
@@ -14,6 +15,7 @@ use imageproc::{
     rect::Rect,
 };
 
+use self::fonts::get_zebra_font;
 use crate::elements::{ElementKind, LabelInfo};
 
 /// Options controlling rasterisation behaviour.
@@ -117,18 +119,68 @@ impl Drawer {
             match &element.kind {
                 ElementKind::Text(text_elem) => {
                     if let Some(origin) = text_elem.origin {
-                        let scale = if let Some(ref font_ref) = text_elem.font {
-                            // Use font height if specified, otherwise default to 24
-                            let height = font_ref.height.unwrap_or(24) as f32;
-                            PxScale::from(height)
-                        } else {
-                            PxScale::from(24.0)
-                        };
-
                         let x = (origin.x + home.x).max(0);
                         let y = (origin.y + home.y).max(0);
 
-                        draw_text_mut(&mut img, black, x, y, scale, &self.font, &text_elem.text);
+                        // Try to use Zebra bitmap font first
+                        if let Some(ref font_ref) = text_elem.font {
+                            let font_name = font_ref.family.as_deref().unwrap_or("0");
+
+                            // Try to get Zebra bitmap font
+                            if let Some(zebra_font) = get_zebra_font(font_name) {
+                                // Calculate scaling factors based on requested size
+                                let base_height = zebra_font.char_height as f64;
+                                let base_width = zebra_font.char_width as f64;
+
+                                let requested_height =
+                                    font_ref.height.map(|h| h as f64).unwrap_or(base_height);
+                                let requested_width =
+                                    font_ref.width.map(|w| w as f64).unwrap_or(base_width);
+
+                                // Calculate integer scaling factors
+                                let scale_y =
+                                    (requested_height / base_height).round().max(1.0) as u32;
+                                let scale_x =
+                                    (requested_width / base_width).round().max(1.0) as u32;
+
+                                // Render using bitmap font
+                                draw_bitmap_text(
+                                    &mut img,
+                                    &text_elem.text,
+                                    &zebra_font,
+                                    x,
+                                    y,
+                                    scale_x,
+                                    scale_y,
+                                    black,
+                                );
+                            } else {
+                                // Fallback to TrueType font
+                                let height = font_ref.height.unwrap_or(24) as f32;
+                                let scale = PxScale::from(height);
+                                draw_text_mut(
+                                    &mut img,
+                                    black,
+                                    x,
+                                    y,
+                                    scale,
+                                    &self.font,
+                                    &text_elem.text,
+                                );
+                            }
+                        } else {
+                            // No font specified, use default TrueType
+                            let scale = PxScale::from(24.0);
+                            draw_text_mut(
+                                &mut img,
+                                black,
+                                x,
+                                y,
+                                scale,
+                                &self.font,
+                                &text_elem.text,
+                            );
+                        }
                     }
                 }
                 ElementKind::GraphicBox(box_elem) => {
@@ -354,6 +406,61 @@ impl Drawer {
             .map_err(|e| DrawerError::IoError(e.to_string()))?;
 
         Ok(())
+    }
+}
+
+/// Render bitmap text to an image
+fn draw_bitmap_text(
+    img: &mut RgbaImage,
+    text: &str,
+    font: &fonts::ZebraFont,
+    x: i32,
+    y: i32,
+    scale_x: u32,
+    scale_y: u32,
+    color: Rgba<u8>,
+) {
+    let mut cursor_x = x;
+
+    for ch in text.chars() {
+        if let Some(glyph_data) = font.get_glyph(ch) {
+            // Render each pixel of the glyph
+            for row in 0..font.char_height {
+                let byte_idx = row as usize;
+                if byte_idx >= glyph_data.len() {
+                    break;
+                }
+                let byte = glyph_data[byte_idx];
+
+                for col in 0..font.char_width {
+                    // Check if this pixel is set (read from left to right, MSB first)
+                    let bit_pos = 7 - col;
+                    let is_set = (byte >> bit_pos) & 1 == 1;
+
+                    if is_set {
+                        // Draw scaled pixel
+                        for sy in 0..scale_y {
+                            for sx in 0..scale_x {
+                                let px = cursor_x + (col * scale_x + sx) as i32;
+                                let py = y + (row * scale_y + sy) as i32;
+
+                                // Check bounds
+                                if px >= 0
+                                    && py >= 0
+                                    && px < img.width() as i32
+                                    && py < img.height() as i32
+                                {
+                                    img.put_pixel(px as u32, py as u32, color);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Move cursor to next character position
+            cursor_x += (font.char_width * scale_x) as i32;
+        }
     }
 }
 
