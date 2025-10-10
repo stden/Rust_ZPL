@@ -9,8 +9,9 @@ use image::{ImageBuffer, Rgba, RgbaImage};
 use imageproc::{
     drawing::{
         draw_filled_circle_mut, draw_filled_rect_mut, draw_hollow_circle_mut, draw_hollow_rect_mut,
-        draw_line_segment_mut, draw_text_mut,
+        draw_polygon_mut, draw_text_mut,
     },
+    point::Point as ImagePoint,
     rect::Rect,
 };
 
@@ -243,15 +244,21 @@ impl Drawer {
 
                         if radius > 0 {
                             let thickness = circle_elem.border_thickness.max(1) as i32;
-                            for offset in 0..thickness {
-                                let current_radius = radius - offset;
-                                if current_radius > 0 {
-                                    draw_hollow_circle_mut(
-                                        &mut img,
-                                        (centre_x, centre_y),
-                                        current_radius,
-                                        colour,
-                                    );
+                            // If thickness is >= radius, draw a filled circle
+                            if thickness >= radius {
+                                draw_filled_circle_mut(&mut img, (centre_x, centre_y), radius, colour);
+                            } else {
+                                // Draw hollow circle with thickness by drawing concentric circles inward
+                                for offset in 0..thickness {
+                                    let current_radius = radius - offset;
+                                    if current_radius > 0 {
+                                        draw_hollow_circle_mut(
+                                            &mut img,
+                                            (centre_x, centre_y),
+                                            current_radius,
+                                            colour,
+                                        );
+                                    }
                                 }
                             }
                         } else {
@@ -278,31 +285,27 @@ impl Drawer {
                             continue;
                         }
 
-                        let (start_x, start_y, end_x, end_y) = if line_elem.top_to_bottom {
-                            (x as f32, y as f32, (x + width) as f32, (y + height) as f32)
+                        // Draw diagonal line as a filled parallelogram (polygon)
+                        // This matches the ZPL specification and the Go implementation
+                        let polygon = if line_elem.top_to_bottom {
+                            // L orientation: top-left to bottom-right (like \)
+                            vec![
+                                ImagePoint::new(x, y),
+                                ImagePoint::new(x + thickness, y),
+                                ImagePoint::new(x + width + thickness, y + height),
+                                ImagePoint::new(x + width, y + height),
+                            ]
                         } else {
-                            (x as f32, (y + height) as f32, (x + width) as f32, y as f32)
+                            // R orientation: bottom-left to top-right (like /)
+                            vec![
+                                ImagePoint::new(x, y + height),
+                                ImagePoint::new(x + thickness, y + height),
+                                ImagePoint::new(x + width + thickness, y),
+                                ImagePoint::new(x + width, y),
+                            ]
                         };
 
-                        let dx = end_x - start_x;
-                        let dy = end_y - start_y;
-                        let length = (dx * dx + dy * dy).sqrt().max(1.0);
-                        let nx = dy / length;
-                        let ny = -dx / length;
-                        let half = (thickness as f32 - 1.0) / 2.0;
-
-                        for i in 0..thickness {
-                            let offset = i as f32 - half;
-                            let ox = nx * offset;
-                            let oy = ny * offset;
-
-                            draw_line_segment_mut(
-                                &mut img,
-                                (start_x + ox, start_y + oy),
-                                (end_x + ox, end_y + oy),
-                                colour,
-                            );
-                        }
+                        draw_polygon_mut(&mut img, &polygon, colour);
                     }
                 }
                 ElementKind::Barcode(barcode_elem) => {
