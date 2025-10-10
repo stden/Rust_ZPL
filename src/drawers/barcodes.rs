@@ -178,7 +178,9 @@ fn render_code128_with_mode(
 /// | `>8` | FNC1 | `\u{00f1}` | Альтернативная форма FNC1 |
 /// | `>:` | FNC2 | `\u{00f2}` | Message Append |
 /// | `>5` | FNC3 | `\u{00f3}` | Initialize/Reset |
+/// | `>7` | FNC4 | `\u{00f4}` | Extended ASCII |
 /// | `>6` | SHIFT | (удаляется) | Временное переключение Code Set |
+/// | `>9` | CodeB | (удаляется) | Переключение на Code Set B |
 ///
 /// # Режим U (UCC/EAN-128)
 ///
@@ -196,6 +198,9 @@ fn render_code128_with_mode(
 ///
 /// // SHIFT удаляется
 /// preprocess_code128_data("ABC>6DEF", None)  // → "ABCDEF"
+///
+/// // FNC4 преобразуется
+/// preprocess_code128_data(">7DATA", None)  // → "\u{00f4}DATA"
 /// ```
 fn preprocess_code128_data(data: &str, mode: Option<&str>) -> String {
     let mut result = String::new();
@@ -233,9 +238,20 @@ fn preprocess_code128_data(data: &str, mode: Option<&str>) -> String {
                     // Пока пропускаем, так как rxing автоматически управляет переключениями
                     i += 2;
                 }
+                '7' => {
+                    // >7 = FNC4 в ZPL
+                    result.push('\u{00f4}');
+                    i += 2;
+                }
                 '8' => {
                     // >8 = FNC1 (альтернативная форма)
                     result.push('\u{00f1}');
+                    i += 2;
+                }
+                '9' => {
+                    // >9 = Code Set B переключение в ZPL
+                    // rxing автоматически управляет переключениями между Code Sets,
+                    // поэтому пропускаем эту команду
                     i += 2;
                 }
                 _ => {
@@ -342,6 +358,43 @@ mod tests {
         // Mode U добавляет FNC1 в начало, и >; также преобразуется в FNC1
         assert!(result.starts_with('\u{00f1}'));
         // Должно быть два FNC1: один от режима U, один от >;
+        let fnc1_count = result.chars().filter(|&c| c == '\u{00f1}').count();
+        assert_eq!(fnc1_count, 2);
+    }
+
+    #[test]
+    fn test_preprocess_code128_data_fnc4_escape() {
+        let data = ">7DATA";
+        let result = preprocess_code128_data(data, None);
+
+        // >7 должно преобразоваться в FNC4
+        assert!(result.starts_with('\u{00f4}'));
+        assert!(result.ends_with("DATA"));
+    }
+
+    #[test]
+    fn test_preprocess_code128_data_codeb_removed() {
+        let data = "ABC>9DEF";
+        let result = preprocess_code128_data(data, None);
+
+        // >9 (Code Set B) должно быть удалено, так как rxing управляет переключениями
+        assert_eq!(result, "ABCDEF");
+    }
+
+    #[test]
+    fn test_preprocess_code128_data_all_escapes() {
+        let data = ">;>:>5>6>7>8>9TEST";
+        let result = preprocess_code128_data(data, None);
+
+        // Проверяем что все escape-последовательности обработаны
+        // >; → FNC1, >: → FNC2, >5 → FNC3, >6 → удалено, >7 → FNC4, >8 → FNC1, >9 → удалено
+        assert!(result.starts_with('\u{00f1}')); // FNC1
+        assert!(result.contains('\u{00f2}')); // FNC2
+        assert!(result.contains('\u{00f3}')); // FNC3
+        assert!(result.contains('\u{00f4}')); // FNC4
+        assert!(result.ends_with("TEST"));
+        
+        // Должно быть два FNC1 (от >; и от >8)
         let fnc1_count = result.chars().filter(|&c| c == '\u{00f1}').count();
         assert_eq!(fnc1_count, 2);
     }
