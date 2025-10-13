@@ -193,9 +193,12 @@ fn render_code128_with_mode(
             let scale = PxScale::from(14.0); // Small font size
             let text_y = actual_height as i32 + 2; // 2px padding from barcode
 
-            // Center the text horizontally
+            // Center the text horizontally with Labelary calibration
+            // Labelary positions SSCC text slightly to the left of perfect center
             let text_width_estimate = sscc_text.len() as i32 * 7; // ~7px per char
-            let text_x = ((actual_width as i32 - text_width_estimate) / 2).max(0);
+            const LABELARY_TEXT_OFFSET: i32 = -10; // Shift left to match Labelary
+            let text_x =
+                (((actual_width as i32 - text_width_estimate) / 2) + LABELARY_TEXT_OFFSET).max(0);
 
             draw_text_mut(
                 &mut img_with_text,

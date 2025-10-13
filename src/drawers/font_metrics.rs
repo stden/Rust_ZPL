@@ -25,7 +25,12 @@ pub fn calculate_baseline_offset(font: &FontVec, scale: PxScale) -> i32 {
     // imageproc positions text at top of bounding box
     // We need to move up by the ascent to position at baseline
     // Labelary uses baseline positioning, so we subtract ascent
-    -((ascent * 0.85) as i32) // 0.85 factor calibrated against Labelary
+    //
+    // Add small calibration adjustment to match Labelary's text positioning
+    // Empirical testing shows Labelary positions text ~2px lower than pure baseline
+    const LABELARY_BASELINE_ADJUSTMENT: i32 = -2;
+
+    -(ascent.round() as i32) + LABELARY_BASELINE_ADJUSTMENT
 }
 
 /// Calculate proper pixel scale from ZPL height considering font metrics.

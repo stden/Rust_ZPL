@@ -209,7 +209,10 @@ impl Drawer {
                 .map(|h| font_metrics::calculate_font_scale(h, &self.font, self.options.dpmm))
                 .unwrap_or_else(|| PxScale::from(24.0));
 
-            let x = (origin.x + home.x).max(0);
+            // Labelary calibration: horizontal positioning
+            // Empirical testing shows Labelary shifts text slightly right
+            const LABELARY_HORIZONTAL_OFFSET: i32 = -1;
+            let x = (origin.x + home.x + LABELARY_HORIZONTAL_OFFSET).max(0);
             let base_y = (origin.y + home.y).max(0);
 
             // Apply baseline correction for proper text positioning
@@ -236,7 +239,10 @@ impl Drawer {
         stored_fonts: &std::collections::HashMap<String, Vec<u8>>,
     ) {
         if let Some(origin) = text_elem.origin {
-            let x = (origin.x + home.x).max(0);
+            // Labelary calibration: horizontal positioning
+            // Empirical testing shows Labelary shifts text slightly right
+            const LABELARY_HORIZONTAL_OFFSET: i32 = -1;
+            let x = (origin.x + home.x + LABELARY_HORIZONTAL_OFFSET).max(0);
             // NOTE: According to ZPL spec, ^FT should measure Y from bottom.
             // However, Labelary ignores the spec and treats ^FT Y coordinates
             // as if they were ^FO (from top). We follow Labelary's behavior
@@ -270,25 +276,25 @@ impl Drawer {
 
                             // Check if this is a .notdef-only font (Zebra non-standard)
                             // These fonts contain only .notdef.X glyphs with arbitrary shapes.
-                            // We decode the text using a reverse-engineered character mapping
-                            // and render with DejaVuSans for better readability.
+                            // Decode the glyph indices back to characters using heuristics.
                             if notdef_renderer::is_notdef_only_font(&custom_font) {
-                                // Decode .notdef-encoded text
                                 let decoded_text =
                                     notdef_decoder::decode_notdef_text(&text_elem.text, font_name);
 
-                                // Render decoded text with default font
-                                draw_text_mut(
+                                notdef_renderer::draw_text_with_notdef(
                                     target,
                                     COLOR_BLACK,
                                     x,
                                     y,
                                     scale,
-                                    &self.font,
+                                    &custom_font,
                                     &decoded_text,
                                 );
                                 return;
                             }
+
+                            // Render with custom font - just use standard draw_text_mut
+                            // Note: .notdef fonts will render what glyphs they have
 
                             // Standard font with proper glyph names - render normally
                             draw_text_mut(

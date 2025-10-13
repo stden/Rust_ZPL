@@ -1,5 +1,6 @@
 //! Additional parser unit tests for edge cases and error handling.
 
+use ab_glyph::FontVec;
 use rust_zpl::{
     elements::{ElementKind, LineColor, Point},
     parser::Parser,
@@ -649,6 +650,19 @@ fn test_parse_test_zpl_fixture() {
             .any(|element| matches!(element.kind, ElementKind::Text(_)))),
         "Expected at least one text element across test.zpl labels"
     );
+
+    let printable_label = labels
+        .iter()
+        .find(|label| !label.elements.is_empty())
+        .expect("Expected at least one printable label in test.zpl");
+
+    let font_data = printable_label
+        .stored_fonts
+        .get("R:1.FNT")
+        .cloned()
+        .expect("Printable label should reference R:1.FNT");
+
+    FontVec::try_from_vec(font_data).expect("Downloaded font should be a valid TrueType font");
 }
 
 #[test]

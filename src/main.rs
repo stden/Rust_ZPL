@@ -19,12 +19,12 @@ struct Args {
     #[arg(value_name = "OUTPUT")]
     output: PathBuf,
 
-    /// Image width in pixels (default: 600)
-    #[arg(short, long, default_value_t = 600)]
+    /// Image width in pixels (default: 812, matching 4x6in Labelary output)
+    #[arg(short, long, default_value_t = 812)]
     width: u32,
 
-    /// Image height in pixels (default: 400)
-    #[arg(short = 'H', long, default_value_t = 400)]
+    /// Image height in pixels (default: 1218, matching 4x6in Labelary output)
+    #[arg(short = 'H', long, default_value_t = 1218)]
     height: u32,
 
     /// DPI for rendering (default: 203)
@@ -48,13 +48,34 @@ fn run(args: Args) -> Result<(), Box<dyn std::error::Error>> {
     let zpl_bytes = std::fs::read(&args.input)?;
     let mut parser = ZplParser::new();
     let mut labels = parser.parse(&zpl_bytes)?;
+    let original_label_count = labels.len();
 
-    if labels.is_empty() {
+    if original_label_count == 0 {
         return Err(io::Error::new(
             io::ErrorKind::InvalidData,
             "input did not produce any printable labels",
         )
         .into());
+    }
+
+    let printable_count = labels
+        .iter()
+        .filter(|label| !label.elements.is_empty())
+        .count();
+    if printable_count == 0 {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            format!("parsed {original_label_count} labels but none contain renderable elements"),
+        )
+        .into());
+    }
+
+    if printable_count < original_label_count {
+        let skipped = original_label_count - printable_count;
+        eprintln!(
+            "Warning: parsed {original_label_count} labels (skipping {skipped} empty setup labels)"
+        );
+        labels.retain(|label| !label.elements.is_empty());
     }
 
     if labels.len() > 1 {
@@ -78,6 +99,7 @@ fn run(args: Args) -> Result<(), Box<dyn std::error::Error>> {
     }
 
     let dpmm = calculate_dpmm(args.dpi);
+    // Create DrawerOptions based on the command-line arguments for defaults
     let options = DrawerOptions {
         label_width_mm: pixels_to_mm(args.width, dpmm),
         label_height_mm: pixels_to_mm(args.height, dpmm),

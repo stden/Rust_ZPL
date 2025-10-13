@@ -50,6 +50,19 @@ lto = false
 
 
 
+[[bin]]
+name = "debug_simple"
+path = "tools/debug_simple.rs"
+
+[[bin]]
+name = "debug_label_dims"
+path = "tools/debug_label_dims.rs"
+
 [profile.release]
 opt-level = 3
 
+[profile.profiling]
+inherits = "release"
+debug = true
+debug-assertions = false
+overflow-checks = false
