@@ -5,6 +5,7 @@
 pub mod barcodes;
 pub mod font_metrics;
 pub mod images;
+pub mod notdef_renderer;
 
 use ab_glyph::{FontVec, PxScale};
 use image::{ImageBuffer, Rgba, RgbaImage};
@@ -266,16 +267,26 @@ impl Drawer {
                                 font_metrics::calculate_baseline_offset(&custom_font, scale);
                             let y = (base_y + baseline_offset).max(0);
 
-                            draw_text_mut(
-                                target,
-                                COLOR_BLACK,
-                                x,
-                                y,
-                                scale,
-                                &custom_font,
-                                &text_elem.text,
-                            );
-                            return;
+                            // Check if this is a .notdef-only font (Zebra non-standard)
+                            // These fonts contain only .notdef.X glyphs with arbitrary shapes.
+                            // Rather than rendering these non-standard glyphs, we fall back
+                            // to DejaVuSans which produces better readability and closer
+                            // match to Labelary's output (which also uses font substitution).
+                            if notdef_renderer::is_notdef_only_font(&custom_font) {
+                                // Fall through to use default font (font substitution)
+                            } else {
+                                // Standard font with proper glyph names - render normally
+                                draw_text_mut(
+                                    target,
+                                    COLOR_BLACK,
+                                    x,
+                                    y,
+                                    scale,
+                                    &custom_font,
+                                    &text_elem.text,
+                                );
+                                return;
+                            }
                         }
                         Err(_) => {
                             // Failed to load custom font, fall back to default
