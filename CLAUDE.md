@@ -1,392 +1,412 @@
 # Claude Agent Guide
 
-При выполнении любых команд (промптов, просьб) пользователя:
-- Использовуй готовые Rust функции из существующих модулей
-- Создавай новые функции, если нужных нет
-- Документируй всё на русском языке, обновляй CLAUDE.md
-- В конце каждого изменения делай git commit с кратким комментарием на русском языке + git push 
+## Document Purpose
 
-Ensure 100% unit-tests code coverage! Create more BDD tests!
+This file describes how Claude agent works with the `Rust_ZPL` repository.
+Use it as a quick reference before starting a task and update it when processes change.
 
-## Repository Snapshot
-- `src/lib.rs` exposes the reusable ZPL parser (`ZplDocument`, `ZplCommand`) plus unit tests.
-- `src/main.rs` implements the `rust_zpl` CLI: argument parsing, lightweight parsing, and PNG rendering via `image`/`imageproc`.
-- `src/zebrash/` - модульная архитектура:
-  - `parser/` - парсеры ZPL команд (11 обработчиков)
-  - `drawers/` - рендеринг PNG из элементов
-  - `elements/` - типы данных (текст, графика, штрихкоды)
-  - `printers/` - состояние виртуального принтера
-- `resources/DejaVuSans.ttf` provides the embedded font; update the include path if you swap the asset.
-- `data/zpl/` - 96 тестовых ZPL файлов для проверки совместимости
-- `tools/compare_with_labelary.rs` - инструмент сравнения с Labelary API
-- `docs/COMPARISON_REPORT.md` - отчёт о совпадении с Labelary (95.02% в среднем)
-- `zebrash/` mirrors the functionality in Go (parser, drawers, fixtures). Keep both implementations in sync when behaviour should match.
+**All documentation and comments in this project must be in English!**
 
-## Rust Build, Test, and Lint Commands
+## Core Principles
+- After each change do: git add ., git commit, git push + check last GitHub pipeline
+- Follow rules from `AGENTS.md`; extend library in `src/lib.rs` before modifying CLI (`src/main.rs`)
+- Reuse existing functions; document new modules with `rustdoc` and tests in the same file
+- Maintain readability with `rustfmt` style (4 spaces, snake_case for functions, PascalCase for types)
+- Before PR always run `cargo fmt`, `cargo clippy -- -D warnings` and `cargo test`; fix found issues
+- Write tests in Rust in `src/lib.rs`; for CLI regressions save manual verification steps with files from `examples/`
+- Format commits in imperative mood in English, e.g.: `Add parser guard for empty labels`; group logically related changes into one commit
+
+## Typical Workflow
+1. Study user request and ensure it doesn't contradict repo guidelines
+2. Measure current code state (`cargo check`, review modules) and create a plan
+3. Make changes primarily in library, then integrate them in CLI
+4. Write or update tests. For complex scenarios use `zpl/examples_*.zpl`
+5. Run `cargo fmt`, `cargo clippy -- -D warnings`, `cargo test`. Add Labelary comparison scripts if needed (see section below)
+6. Update documentation (README, CLAUDE.md) only when necessary; avoid duplication
+
+## Useful Commands
 ```bash
-cargo check                     # Fast validation loop
+cargo check                     # Quick compilation check
 cargo build                     # Debug build
-cargo build --release           # Optimised binary (target/release/)
-cargo fmt                       # Format Rust sources
-cargo clippy -- -D warnings     # Lint; treat warnings as errors
-cargo test                      # Run unit tests
-cargo test -- --show-output     # Emit captured stdout/stderr
+cargo build --release           # Release binary build
+cargo fmt                       # Formatting
+cargo clippy -- -D warnings     # Static analysis
+cargo test                      # Run tests (26 tests in src/lib.rs)
+cargo test -- --show-output     # Tests with stdout/stderr output
 ```
 
-## Running the CLI Locally
+## zebrash (Go) -> Rust Migration Plan
+- Gather full overview of `zebrash/` functionality: command list, dependencies, input/output formats, rendering specifics and fonts used
+- Design target architecture in `src/`: define modules, public APIs, error model and possible additions to `Cargo.toml`
+- Design data structures and enums in Rust corresponding to Go project states and entities (geometry, commands, printer state), describe serialization conventions
+- Split migration into stages: utils and common types -> parser -> graphics generators -> text and barcode rendering -> CLI integration; maintain backward compatibility with current `lib.rs`
+- Port tests: adapt Go tests to `#[test]`, add integration checks with `examples/` and PNG comparison with golden images
+- Implement intermediate validation: after each stage run `cargo fmt`, `cargo clippy -- -D warnings`, `cargo test`, document differences
+- After completion replace Go code, update documentation and instructions, commit golden images and manual verification scenarios
+
+## Working with CLI
 ```bash
-cargo run -- --input examples/hello_world.zpl --output /tmp/hello.png
-cargo run -- -i examples/shipping_label.zpl -o /tmp/label.png --width 800 --height 600
+cargo run --bin rust_zpl -- --input zpl/examples_hello_world.zpl --output /tmp/hello.png
+cargo run --bin rust_zpl -- --input zpl/examples_hello_world.zpl --output /tmp/hello.png -w 800 -H 600
+cargo run --bin rust_zpl -- --help
 ```
 
-## Сравнение с Labelary
+## Comparison with Labelary
+
+### Running Comparison
 ```bash
-# Сборка инструмента сравнения
 cargo build --release --bin compare_with_labelary
-
-# Запуск сравнения всех ZPL файлов из data/zpl/
 ./target/release/compare_with_labelary
-
-# Результаты:
-# - comparison/ours/      - наши PNG
-# - comparison/labelary/  - PNG от Labelary
-# - comparison/diff/      - визуализация различий (красным)
+# PNG files will appear in comparison/{ours,labelary,diff}/
 ```
 
-**Текущее состояние (2025-10-07):**
-- ✅ 6/84 файлов - идеальное совпадение (≥99.9%)
-- ⚠️ 48/84 файлов - хорошее совпадение (95-99.9%)
-- ❌ 30/84 файлов - требуют доработки (<95%)
-- **Средний процент совпадения: 90.45%**
+### Current Status (2025-10-10)
+- **Test files:** 96 ZPL from `zpl/`
+- **Successfully processed:** 85/96 (88.5%)
+- **Average match:** 92.63%
+- **Perfect match (>99.9%):** 6 files
+- **Good match (≥95%):** 48 files
+- **Parsing errors:** 11 files
 
-### ✅ Что уже работает:
+Detailed report in `docs/COMPARISON_REPORT.md`.
 
-**Реализованные команды:**
-- ✅ `^XA` / `^XZ` - границы метки (label start/end)
-- ✅ `^FO` - позиционирование поля (field origin)
-- ✅ `^FD` / `^FS` - данные поля и разделитель
-- ✅ `^GB` - графические прямоугольники (graphic box)
-- ✅ `^BC` - штрихкод Code128
-- ✅ `^BQ` - QR код
-- ✅ `^PW` - ширина печати
-- ✅ `^LL` - длина метки
-- ✅ `^LH` - начало метки (label home)
-- ✅ `^MM` - режим печати (print mode)
-- ✅ `^CI` - кодировка (UTF-8, CP1252, USA1)
-- ✅ `^A` / `^CF` - шрифты
+## Visual Regression Testing
 
-**Рендеринг:**
-- ✅ Текст с поддержкой DejaVuSans.ttf
-- ✅ Графические примитивы (box, линии)
-- ✅ Штрихкоды: Code128, Code39, QR, EAN13, Codabar, PDF417, DataMatrix
-- ✅ Label home смещение
+### Automated Regression Testing
+System compares our render with golden images from Labelary (no network requests):
 
-### ❌ Что нужно доработать для 100% совпадения:
+```bash
+# Local run
+cargo build --release --bin visual_regression_test
+./target/release/visual_regression_test
 
-**Критичные проблемы:**
-
-1. **Tilde-команды** (парсинговые ошибки):
-   - `~JO` - отмена активных форматов
-   - `~CC` - смена управляющего символа
-   - `~DGR` - загрузка графики
-
-2. **Команды ориентации/медиа:**
-   - `^MT` - Media Type
-   - `^MN` - Media Tracking
-   - `^PO` - Print Orientation
-
-3. **Рендеринг штрихкодов**:
-   - Размеры не совпадают с Labelary
-   - Позиционирование требует калибровки
-   - Режимы Code128 (A, D, N, U) работают неточно
-
-4. **Графика:**
-   - `^GB` с округлёнными углами (corner_rounding) рисуется некорректно
-   - Нужна точная эмуляция Zebra алгоритма
-
-5. **Шрифты:**
-   - DejaVuSans.ttf вместо растровых шрифтов Zebra
-   - Размеры символов отличаются
-   - Межсимвольные интервалы требуют коррекции
-
-**Дополнительные команды:**
-- `^FR` - Field Reverse
-- `^FW` - Field Orientation/Rotation
-- `^BY` - Bar Code Field Default
-- `^GC` - Graphic Circle
-- `^GD` - Graphic Diagonal Line
-- `^GF` / `^GFA` - Graphic Field (загрузка изображений)
-
-Подробный отчёт: [docs/COMPARISON_REPORT.md](docs/COMPARISON_REPORT.md)
-
-### 📋 Приоритеты разработки:
-
-**Для достижения 95%+ совпадения:**
-1. Исправить парсинг tilde-команд (~JO, ~CC, ~DGR)
-2. Добавить команды ^MT, ^MN, ^PO
-3. Калибровать размеры штрихкодов
-4. Исправить округлённые углы ^GB
-
-**Для достижения 100% совпадения:**
-5. Портировать растровые шрифты Zebra или создать точные метрики
-6. Реализовать все режимы Code128 с точностью Zebra
-7. Добавить ^GC, ^GD, ^FR, ^FW, ^BY
-8. Реализовать загрузку графики (^GF, ^GFA)
-
-### 🔧 Технические детали:
-
-**Архитектура:**
-- Модульный дизайн `src/zebrash/` (parser, drawers, elements, printers)
-- Парсеры реализованы как trait `CommandHandler`
-- Рендеринг через `image` + `imageproc` + `ab_glyph`
-- Штрихкоды через библиотеку `barcode`
-
-**Сборка:**
-- Edition 2024 для поддержки let chains
-- Локальный `.cargo/config.toml` с `rustflags = []` для обхода LTO проблем
-- GitHub Actions CI/CD для Linux и Windows
-
-**Тестирование:**
-- 96 ZPL файлов в `data/zpl/`
-- Автоматическое сравнение с Labelary API
-- Юнит-тесты для каждого парсера
-- Интеграционные тесты для рендеринга
-
-**История изменений:**
-- Вся история Git сжата в один коммит
-- Предыдущие достижения: 99%+ точность на подмножестве тестов
-- Текущая версия: 90.45% среднее совпадение на полном наборе
-
-## Go Module (`zebrash/`)
-- Format with `gofmt`.
-- Run `go test ./...` when touching Go sources.
-- Fixtures live in `zebrash/testdata/`; reuse them for regression coverage.
-
-## Architectural Notes
-- Library and CLI maintain separate `ZplCommand` enums on purpose: the library focuses on round-trip parsing (`^XA`, `^XZ`, `^FO`, `^A`, `^FD`, `^FS`), while the CLI targets rendering (`^FO`, `^FD`, `^GB`, `^FS`).
-- Parsing logic tokenises on `^`. The library enforces document guards (must start `^XA`/end `^XZ`); mirror this when adding commands.
-- Rendering draws onto a white `RgbaImage`, using `draw_text_mut` for text and `draw_filled_rect_mut` for boxes.
-- Парсер фиксирует параметры носителя: `^PW`, `^LL`, `^LH`, `^MM` сохраняются в `PrinterState`, итоговый `LabelInfo` содержит `print_width`, `label_length`, `label_home`, `print_mode`.
-- Drawer учитывает параметры метки: размеры из `LabelInfo` переопределяют `DrawerOptions`, а `label_home` автоматически добавляется к координатам текстов и графических элементов.
-- Тесты `test_drawer_uses_label_dimensions`, `test_label_home_offsets_text`, `test_label_home_offsets_box` подтверждают корректность новых вычислений.
-
-## Adding or Modifying ZPL Support
-1. Extend the relevant `ZplCommand` enum (library, CLI, or both).
-2. Update parsers and validation rules.
-3. Add unit tests in `src/lib.rs` (use `#[test]` functions named `test_*`).
-4. If rendering changes, add integration coverage or document manual steps using the examples directory.
-5. Mirror behaviour in `zebrash/` when parity matters and update `parser_test.go`.
-
-## Continuous Integration
-GitHub Actions workflow (`.github/workflows/build.yml`) builds release binaries for Linux and Windows on each push and publishes tagged releases (`v*`). Ensure `cargo fmt`, `cargo clippy -- -D warnings`, `cargo test`, and (if relevant) `go test ./...` pass before opening a PR.
-
-## Final Checklist for Claude
-- Edit files in place; preserve user changes.
-- Reference sample commands or PNG outputs in PR descriptions when behaviour shifts.
-- Flag risky assumptions to maintainers before landing parser or renderer alterations.
-
-## Go → Rust Migration Roadmap
-
-### High-Level Strategy
-- **Scope Definition**: catalogue public Go APIs (`parser.go`, `drawer.go`, options) and identify external deps (gg, freetype, barcode libs, maxicode, x/image, x/text) with Rust equivalents or reimplementation plans.
-- **Foundations**: sketch Rust module tree mirroring Go packages inside `src/zebrash/`; define shared types (label info, element enums, drawer state) and decide rendering backend (`imageproc` vs alternatives). Establish adapters if Go path remains during transition.
-- **Parser Layer**: port tokenizer (`splitZplCommands`) including caret/tilde remaps; migrate structural parsers (`^XA/^XZ`, field origin/block/data, defaults) with Rust tests cloned from Go fixtures; maintain feature parity checklist.
-- **Elements & Drawers**: re-create element structs/enums, drawer state machine, and rendering dispatch in idiomatic Rust; expose incremental rendering hooks for the CLI to exercise new drawers as they land.
-- **Barcode Engines**: for each symbology (Code128, Code39, 2of5, QR, DataMatrix, PDF417, Aztec, Maxicode) evaluate Rust crates vs. porting Go implementations; translate shared utilities (bit arrays, Reed–Solomon) first, then encoders; validate using existing Go testdata.
-- **Image Utilities**: implement monochrome, reverse print, scaling, and zero-fill helpers atop `image` crate; profile performance as parity work progresses.
-- **Assets & Fonts**: port asset loader (`internal/assets`) and ensure glyph rendering matches Go outputs via pixel comparisons.
-- **Testing Strategy**: mirror Go unit tests in Rust; build integration suite that renders example labels and compares PNGs (tolerant diff). Run both Go and Rust pipelines until parity is confirmed.
-- **Gradual Cutover**: provide flag to select Go vs. Rust renderer; retire Go code once critical paths pass; update docs/CI to Rust-only workflow.
-- **Project Management**: maintain migration tracker, document new architecture in `AGENTS.md`/`CLAUDE.md`, and communicate dependency changes.
-- **Risks**: barcode complexity, rendering drift, contributor ramp-up—mitigate via small PRs, extensive comments, and automated comparisons.
-
-### Detailed Translation Plan: Option 3 (Full Translation)
-
-**Total Scope:** 142 Go files, ~20,000 lines
-**Estimated Time:** 8-12 hours
-**Complexity:** High (complex barcode encoders, error correction algorithms, image processing)
-
-#### Codebase Analysis Summary
-- **Barcodes** (56 files, ~8,183 lines): Utils (bit arrays, Reed-Solomon, Galois Field), Code128, Code39, 2of5, PDF417, Aztec, DataMatrix, QRCode
-- **Parsers** (33 files, ~1,629 lines): All ZPL command parsers including field, graphic, barcode, font, charset, image parsers
-- **Drawers** (15 files, ~1,039 lines): Element rendering system for graphics, text, all barcode types
-- **Elements** (24 files, ~711 lines): Core data types (TextField, GraphicBox, all barcode types, font info, positioning)
-- **Images** (5 files, ~129 lines): Monochrome encoding, reverse print, scaling, color utilities
-- **Support** (9 files, ~325 lines): VirtualPrinter state, hex decoding, drawer options, assets
-
-#### Phase-by-Phase Breakdown
-
-**Phase 1: Foundation Types (1-1.5 hrs, ~35 files, ~1,100 lines)**
-- Create `src/zebrash/` module structure
-- Translate element foundation types: `LabelPosition`, `ReversePrint`, `FieldOrientation`, `FieldAlignment`, `TextAlignment`, `LineColor`, `FieldBlock`
-- Translate `FontInfo` with complex bitmap font sizing calculations
-- Translate hex decoder (`internal/hex/decode.go`, 202 lines - handles binary ZPL data)
-- Key challenge: Font sizing logic with bitmap adjustments
-
-**Phase 2: Barcode Utilities (1.5-2 hrs, 8 files, ~1,300 lines)**
-- `BitArray` (~254 lines): Dynamic bit storage
-- `BitMatrix` (~407 lines): 2D bit matrices for barcodes
-- `Bitlist` (~119 lines): List-based bit operations
-- `GaloisField` (~85 lines): Finite field arithmetic
-- `GFPoly` (~110 lines): Galois polynomial operations
-- `ReedSolomon` (~145 lines): Error correction encoding
-- Key challenge: Galois Field mathematics, efficient bit manipulation
-
-**Phase 3: Barcode Encoders (3-4 hrs, 48 files, ~6,883 lines)**
-- Code39 (1 file, ~141 lines) - simplest, start here
-- 2of5 (1 file, ~60 lines)
-- Code128 (2 files, ~697 lines - complex state machine)
-- PDF417 (6 files, ~1,394 lines - codeword generation, high-level encoding)
-- Aztec (6 files, ~1,203 lines - encoding state machine)
-- DataMatrix (16 files, ~2,537 lines - most complex, multiple encoders)
-- QRCode (16 files, ~2,851 lines - version specs, matrix building, masking)
-- Key challenges: Complex algorithms, large lookup tables, format-specific bit placement
-
-**Phase 4: Element Types (1 hr, ~18 files, ~450 lines)**
-- Graphic elements: Box, Circle, DiagonalLine, Field (complex - handles images), Symbol
-- Text element: TextField
-- Barcode elements: All 7 types plus BarcodeInfo, MaxiCode
-- StoredGraphics for image caching
-- Key challenge: GraphicField complexity (embedded images, base64, compression)
-
-**Phase 5: Command Parsers (2-2.5 hrs, 33 files, ~1,629 lines)**
-- Base CommandParser trait
-- Field parsers: Origin, Data, Separator (179 lines - most complex), Value, Orientation, Block, Typeset, ReversePrint
-- Graphic parsers: Box, Circle, DiagonalLine, Field, Symbol
-- Barcode parsers: All 7 types plus FieldDefaults
-- Font/charset: ChangeFont, ChangeDefaultFont, ChangeCharset
-- Image parsers: DownloadGraphics, ImageLoad, RecallGraphics
-- Utility: HexEscape (202 lines), LabelHome, LabelReversePrint, PrintWidth
-- Key challenges: FieldSeparator complexity, HexEscape binary handling, state management
-
-**Phase 6: Drawer System (1.5-2 hrs, 15 files, ~1,039 lines)**
-- ElementDrawer trait definition
-- DrawerState for render state management
-- TextField drawer (~210 lines - complex text rendering with rotations)
-- Graphic drawers: Box, Circle, DiagonalLine, Field
-- Barcode drawers: All 7 types integrating encoders
-- MaxiCode drawer
-- Key challenges: Text rendering with fonts/rotations, field blocks (wrapping, alignment), barcode image generation
-
-**Phase 7: Image Utilities (0.5 hr, 5 files, ~129 lines)**
-- Color constants and utilities
-- Monochrome PNG encoding (threshold conversion)
-- Reverse print compositing (XOR/invert operations)
-- Image scaling
-- Zero-fill (buffer clearing)
-- Key challenge: Efficient pixel manipulation, proper alpha blending
-
-**Phase 8: Core API (0.5 hr, 4 files, ~276 lines)**
-- VirtualPrinter state machine (~80 lines)
-- Parser command dispatching (~170 lines)
-- Drawer element dispatching (~111 lines)
-- DrawerOptions configuration (~28 lines)
-- Assets/font embedding (~16 lines)
-- Key challenges: State management, dynamic dispatch, error propagation
-
-**Phase 9: Dependencies (0.5 hr)**
-Update `Cargo.toml`:
-```toml
-image = "0.25"          # Already present
-imageproc = "0.25"      # Already present
-ab_glyph = "0.2"        # Already present
-rusttype = "0.9"        # Font rendering alternative
-encoding_rs = "0.8"     # Character encoding (replaces golang.org/x/text)
-base64 = "0.22"         # Base64 for embedded images
-flate2 = "1.0"          # Compression support
+# Results:
+# - comparison/regression/     - our PNGs
+# - comparison/regression/diff/ - diff visualization
 ```
 
-**Phase 10: Testing & Integration (1-2 hrs)**
-- Port `parser_test.go` (326 lines) to Rust integration tests
-- Add unit tests for barcode encoders (validate against Go outputs)
-- Visual comparison tests using `zebrash/testdata/` fixtures
-- Pixel-perfect matching with Go implementation
-- Performance benchmarking
-- Fix edge cases and encoding differences
+### Current Metrics
+- ✅ **Passed:** 67/110 tests (61%)
+- ❌ **Failed:** 43/110 tests (39%)
+- 📊 **Average Match:** 86.43%
 
-#### File Translation Priority Order
+### GitHub Actions
+Runs automatically on every push/PR:
+- Checks threshold: 93% average match
+- Uploads diff images as artifacts
+- Comments results in PR
 
-**Must-Do-First (Foundation - files 1-8):**
-1. `internal/elements/label_position.go`
-2. `internal/elements/reverse_print.go`
-3. `internal/elements/field_orientation.go`
-4. `internal/elements/field_alignment.go`
-5. `internal/elements/text_alignment.go`
-6. `internal/elements/line_color.go`
-7. `internal/elements/font.go` (complex font sizing)
-8. `internal/elements/field_block.go`
+### Golden Images
+- `zpl/*_labelary.png` - golden PNGs from Labelary (209 files, 812×1218 pixels)
+- `comparison/labelary/` - additional golden images (if any)
+- All images: 4×6 inches at 203 DPI / 8 dpmm
 
-**Barcode Foundation (files 9-16):**
-9-16. `internal/barcodes/utils/*.go` (8 files: bit arrays, matrices, Galois Field, Reed-Solomon)
+## Repository Structure
+- `src/lib.rs` — main parser with tests and public API
+- `src/main.rs` — CLI based on clap; minimal logic, only connects parser and renderer
+- `src/zebrash/` — port of Go library BinaryKits.Zpl; keep code modular and sync with document `docs/ZEBRASH.md`
+- `zpl/` — all ZPL files (100 ZPL) and golden PNGs from Labelary (209 PNGs with suffix `_labelary.png`)
+- `resources/DejaVuSans.ttf` — embedded font; update path in code when replacing
+- `docs/` — architecture notes, migration plans, comparison reports (see `ARCHITECTURE.md`, `PARSER.md`, `IMPROVEMENT_PLAN.md`)
+- `zebrash/` — independent Go project; run `go test ./...` only when changing this part
 
-**Barcode Encoders (files 17-64):**
-17. 2of5 (simplest - validation test)
-18. Code39
-19-20. Code128 (2 files)
-21-26. PDF417 (6 files)
-27-32. Aztec (6 files)
-33-48. DataMatrix (16 files - largest)
-49-64. QRCode (16 files)
+## GitHub Actions CI/CD
 
-**Elements (files 65-80):**
-65. `elements/label_info.go`
-66-79. All element types (graphics, text, barcodes)
-80. `internal/elements/stored_graphics.go`
+### Optimized Workflows
+- ⚡ **Smart caching** with Swatinem/rust-cache@v2 (~90% cache hit rate)
+- 🔀 **Parallel execution:** 3 independent workflows
+- 📊 **Visual Regression Testing** with automatic diff artifacts
+- 💾 **Time savings:** 30-60 seconds per run thanks to cache
 
-**Support Modules (files 81-83):**
-81. `internal/hex/decode.go`
-82. `internal/printers/virtual.go`
-83. `drawers/drawer_options.go`
+**Active workflows:**
+- `ci.yml` - formatting, clippy, tests (~1 min)
+- `visual-regression.yml` - comparison with Labelary (~50 sec)
+- `build.yml` - Windows executable (~3-4 min)
 
-**Parsers (files 84-116):**
-84. `internal/parsers/command_parser.go` (base trait)
-85-116. All 32 command parsers (order: label → field → graphic → barcode → image)
+Details: [docs/CI_OPTIMIZATION.md](docs/CI_OPTIMIZATION.md), [docs/CACHING_STRATEGY.md](docs/CACHING_STRATEGY.md)
 
-**Image Utils (files 117-121):**
-117-121. `internal/images/*.go` (5 files)
+### Typical Execution Time
+- **ci.yml (lint + test):** ~1 minute
+- **visual-regression.yml:** ~50 seconds
+- **build.yml (Windows):** ~3-4 minutes
+- **Total time (parallel):** ~4 minutes (longest workflow)
 
-**Drawers (files 122-136):**
-122-123. Drawer trait + state
-124-136. All element drawers (13 files)
+## Pre-PR Checklist
+- Ensure all automated checks (`fmt`, `clippy`, `test`) pass successfully
+- For visual changes attach path to generated PNGs (e.g., `/tmp/hello.png`)
+- Update documentation when adding new CLI options or changing architecture
+- Provide Labelary comparison results if fixing rendering
 
-**Core API (files 137-139):**
-137. `internal/assets/assets.go`
-138. `parser.go`
-139. `drawer.go`
+## Additional Materials
+- Architecture overview: `docs/ARCHITECTURE.md`
+- Parser details: `docs/PARSER.md`
+- Improvement plan: `docs/IMPROVEMENT_PLAN.md`
+- Comparison statistics: `docs/COMPARISON_REPORT.md`
+- **Roadmap to 99.5%:** [`ROADMAP.md`](ROADMAP.md) ⭐ - main development plan
+- ZPL command reference: `docs/zpl_command_summary.md`
 
-**Testing (files 140-142):**
-140. `parser_test.go` → integration tests
-141. Module unit tests
-142. Barcode encoder validation tests
+## Plan to Achieve 99.5% Match with Labelary
 
-#### Success Criteria
-- [ ] All 33 parsers functional
-- [ ] All 7 barcode types encoding correctly
-- [ ] All graphics rendering correctly
-- [ ] Text rendering with all fonts/rotations
-- [ ] Reverse print compositing working
-- [ ] State management correct
-- [ ] All zebrash Go tests passing in Rust
-- [ ] Pixel-perfect output vs Go
-- [ ] No clippy warnings
-- [ ] Performance within 2x of Go
+**See detailed roadmap:** [`ROADMAP.md`](ROADMAP.md)
 
-#### Risk Mitigation
-**High Risk:** Barcode encoders (complex algorithms)
-- Strategy: Generate test vectors from Go, exhaustive validation
+### Brief Summary:
 
-**High Risk:** Galois Field / Reed-Solomon (math-heavy)
-- Strategy: Port tests first, validate against reference implementations
+### Phase 1: Critical Fixes (P0) → 94.5% average [7-11 hours]
+1. **Parser: Commands outside label** - allow `^CI`, `^MN`, `^MM` before `^XA`
+2. **Parser: Tilde commands** - ✅ **Completed in PR #19** - `~TA`, `~CD`, `~CC`, `~JSN`, `~SD`, `~DUR`
+3. **Fix integer overflow** - fix bug in compare_with_labelary
+4. **Result:** 96/96 files processed (100%)
 
-**Medium Risk:** Text rendering (fonts, rotations, field blocks)
-- Strategy: Visual comparison tests, pixel-perfect matching
+### Phase 2: Code128 Barcodes (P1) → 96.5% average [13-17 hours]
+1. **Modes A/D/N/U** - correct subset switching
+2. **Special symbols** - `>6`, `>;`, `>:`, `>5` (shift chars, FNC1-3)
+3. **Command ^BY** - barcode module width
+4. **Result:** +15 files from 69-93% → >95%
 
-**Medium Risk:** State management (VirtualPrinter across commands)
-- Strategy: State machine testing, command sequence validation
+### Phase 3: Graphics and Layout (P2) → 97.5% average [9-12 hours]
+1. **^GB rounded corners** - port algorithm from Go
+2. **^GC, ^GD** - full implementation of graphic commands
+3. **^FB improvements** - alignment, line wrapping
+4. **Result:** +10 files from 86-94% → >95%
 
-#### Post-Translation
-1. Add rustdoc to all public APIs
-2. Update main.rs to use new zebrash parser/drawer
-3. Profile and optimize hot paths
-4. Update CLAUDE.md/AGENTS.md with new architecture
-5. Create migration guide from old implementation
+### Phase 4: Typography (P3) → 99.0% average [8-12 hours]
+1. **Zebra bitmap fonts** - port Font 0, A-E
+2. **Metrics calibration** - spacing, height, baseline
+3. **DPI/DPMM synchronization** - verification on real printers
+4. **Expected result:** All files >99.5%
+
+**Target metric:** 99.5% average match on all 96 files
+**Details:** `docs/COMPARISON_REPORT.md`
+
+## test.zpl Rendering Improvement Plan
+
+**Current status:** RMSE = 28762.4 (43.9% difference)
+**Goal:** RMSE < 500 (>99.99% match)
+
+### Work Completed (2025-10-12)
+
+1. ✅ **Fixed tokenizer** ([src/parser/tokenizer.rs:48-93](src/parser/tokenizer.rs#L48-L93))
+   - Added special handling for ~DUR command
+   - Parser now correctly handles embedded fonts (17 KB hex data)
+   - All 7 labels now parse correctly
+   - **Result:** test.zpl no longer returns empty page
+   - **Tests:** +31 new tests for tokenizer
+
+2. ✅ **Fixed vertical orientation** ([src/drawers/mod.rs:231-239](src/drawers/mod.rs#L231-L239))
+   - ^FT Y-coordinates now handled as ^FO (top-down)
+   - Labelary ignores ZPL specification and uses top-down coordinates
+   - **Result:** Label no longer vertically flipped
+
+3. ✅ **Implemented hex-escape decoding** ([src/parser/commands/field_data.rs](src/parser/commands/field_data.rs))
+   - Added `decode_hex_escapes()` function
+   - Support for escape character `!` (default)
+   - Examples: `!53` → 'S', `!43` → 'C'
+   - **Tests:** +4 new tests for hex-escape
+   - **Status:** ✅ Works correctly
+
+4. ✅ **Embedded TrueType font support** (2025-10-12)
+   - ✅ Fully implemented ~DUR command parsing
+   - ✅ Fonts stored in PrinterState and LabelInfo
+   - ✅ ^A@ correctly selects custom font (e.g., R:1.FNT, R:3.FNT)
+   - ✅ Renderer successfully loads TrueType bytes via ab_glyph
+   - ✅ Calibrated font metrics applied
+
+5. ⚠️ **Discovered limitation: `.notdef` glyphs in fonts** (2025-10-13)
+   - Diagnostics showed: text `"!!"#!#$!%#%!&&!$&'!'"` uses font R:3.FNT
+   - This font contains ONLY `.notdef.1` ... `.notdef.9` glyphs
+   - Symbols `!`, `"`, `#`, `$` etc. map to `.notdef.X` glyphs
+   - **Problem:** ab_glyph/imageproc correctly ignores `.notdef` glyphs (they mean "missing glyph")
+   - **Zebra printers** render `.notdef.X` as normal glyphs (non-standard behavior)
+   - **Status:** ✅ Accepted as known limitation
+   - **Affected:** 1 file out of 96 (1.04%)
+   - **Details:** [docs/NOTDEF_GLYPHS_LIMITATION.md](docs/NOTDEF_GLYPHS_LIMITATION.md)
+
+### Next Steps
+
+**Priority #1: Basic positioning corrections**
+- Most differences in test.zpl are positioning and font metrics issues
+- RMSE improvement: 28762 → ~20000 (-30%)
+
+**Step 2: Basic positioning corrections** (RMSE ~20800, -8000)
+- Text "SSCC" should appear in lower left corner of barcode
+- Region #9 (bottom barcode): 49% → <10% difference
+- See [/tmp/diff_step1.png](/tmp/diff_step1.png)
+
+**Step 3: Text baseline calibration** (RMSE ~14500, -6300)
+- Region #1 (y=81): shift (0, -10) → improvement 10.6%
+- Region #4 (y=390): shift (-10, 6) → improvement 7.9%
+- Regions #5, #6, #7, #8: various shifts (see [comparison/test_analysis/diff_analysis.txt](comparison/test_analysis/diff_analysis.txt))
+
+**Step 4: Final font tuning** (RMSE <500, -14000)
+- Calibrate font scale factor (currently 0.95)
+- Adjust character spacing
+- Fine-tune line heights
+
+### Analysis Tools
+
+**Python script for pixel-by-pixel analysis:**
+```bash
+python3 tools/analyze_label_diff.py zpl/test.png zpl/test_labelary.png comparison/step_analysis
+```
+
+**Generation and comparison:**
+```bash
+# 1. Generate PNG
+env RUSTFLAGS="" ./target/release/rust_zpl zpl/test.zpl zpl/test.png --label 6 -w 812 -H 1218 -d 203
+
+# 2. Compare with golden
+compare -metric RMSE zpl/test.png zpl/test_labelary.png /tmp/diff.png
+
+# 3. Detailed analysis
+python3 tools/analyze_label_diff.py zpl/test.png zpl/test_labelary.png comparison/analysis
+```
+
+### Documentation Links
+
+- **Detailed difference analysis:** [comparison/test_analysis/diff_analysis.txt](comparison/test_analysis/diff_analysis.txt)
+- **Visual comparison:** [/tmp/diff_step1.png](/tmp/diff_step1.png)
+- **Precise fix plan:** `docs/PRECISE_FIX_PLAN.md`
+- **Vertical flip analysis:** `docs/VERTICAL_FLIP_ANALYSIS.md`
+
+## ZPL Files Catalog
+
+### 📦 Examples (4 files)
+Simple learning examples for quick start:
+- `examples_hello_world.zpl` - minimal "Hello World"
+- `examples_barcode_widths.zpl` - barcode width demonstration
+- `examples_shipping_label.zpl` - shipping label template
+- `examples_simple_receipt.zpl` - simple receipt
+
+### 🏷️ Barcodes (21 files)
+
+**Code 128:**
+- `barcode128.zpl` - basic Code128
+- `barcode128_default_width.zpl` - standard width
+- `barcode128_line.zpl` - with line below
+- `barcode128_line_above.zpl` - with line above
+- `barcode128_mode_a.zpl` - mode A (ASCII)
+- `barcode128_mode_d.zpl` - mode D (data)
+- `barcode128_mode_n.zpl` - mode N (numbers)
+- `barcode128_mode_u.zpl` - mode U (UCC/EAN)
+- `barcode128_mode_n_cba_sets.zpl` - character set switching
+- `barcode128_rotated.zpl` - rotated code
+- `barcode_code128.zpl` - alternative implementation
+
+**Other types:**
+- `barcode39.zpl`, `barcode_code39.zpl` - Code 39
+- `aztec_ec.zpl` - Aztec code with error correction
+- `codabar.zpl` - Codabar
+- `datamatrix.zpl` - DataMatrix
+- `ean13.zpl`, `ean13_barcode.zpl` - EAN-13
+- `gs1_databar_stacked.zpl` - GS1 DataBar Stacked
+- `itf.zpl` - Interleaved 2 of 5
+- `pdf417.zpl` - PDF417 2D code
+- `upca.zpl`, `upca_barcode.zpl` - UPC-A
+- `barcode_with_rotation.zpl` - with rotation
+
+**QR codes:**
+- `qrcode.zpl` - basic QR
+- `qr_code_label.zpl` - QR on label
+- `qr_code_ft_manual.zpl` - manual positioning
+- `qr_code_offset.zpl` - with offset
+- `lc_qr.zpl` - Labelary compatible QR
+
+### 📝 Text and Fonts (16 files)
+
+**^FO Command (Field Origin):**
+- `text_fo_b.zpl` - bold text
+- `text_fo_i.zpl` - italic
+- `text_fo_n.zpl` - normal
+- `text_fo_r.zpl` - reverse (inversion)
+
+**^FT Command (Field Typeset):**
+- `text_ft_b.zpl` - bold
+- `text_ft_i.zpl` - italic
+- `text_ft_n.zpl` - normal
+- `text_ft_r.zpl` - reverse
+- `text_ft_auto_pos.zpl` - auto positioning
+
+**Other:**
+- `text_multiline.zpl` - multiline text
+- `text_fallback_default.zpl` - fallback font
+- `simple_text.zpl` - simple text
+- `font.zpl`, `font_command.zpl` - font commands
+- `special_characters.zpl`, `special_chars.zpl` - special characters
+
+### 📐 Graphics and Shapes (10 files)
+- `gb_normal.zpl` - normal box (Graphic Box)
+- `gb_rounded.zpl` - rounded box
+- `gb_0_height.zpl` - zero height
+- `gb_0_width.zpl` - zero width
+- `graphic_box.zpl` - graphic box
+- `lc_graphic_box.zpl` - Labelary compatible
+- `reverse.zpl` - inverted graphics
+- `rotation.zpl` - element rotation
+- `position_1.zpl` - positioning test
+- `encodings_013.zpl` - encodings
+
+### 🏢 Real Labels (27 files)
+
+**Logistics/Shipping:**
+- `amazon.zpl` - Amazon
+- `fedex.zpl` - FedEx
+- `ups.zpl`, `ups_surepost.zpl` - UPS
+- `usps.zpl` - USPS
+- `dhlpaket.zpl`, `dhlparceluk.zpl` - DHL
+- `dhlecommercetr.zpl` - DHL eCommerce
+- `dpdpl.zpl` - DPD Poland
+- `glsdk_return.zpl` - GLS Denmark return
+- `swisspost.zpl` - Swiss Post
+- `posten.zpl` - Posten (Scandinavian post)
+- `porterbuddy.zpl` - PorterBuddy
+- `pocztex.zpl` - Pocztex (Poland)
+- `pnldpd.zpl` - PostNL DPD
+- `return_qrcode.zpl` - return label with QR
+
+**Retail:**
+- `jcpenney.zpl`, `kmart.zpl` - JCPenney, Kmart
+- `bstc.zpl` - BSTC
+- `dbs.zpl` - DBS
+- `icapaket.zpl` - ICA paket
+
+**Warehouse/Manufacturing:**
+- `asset_tag.zpl` - asset tracking
+- `inventory_tag.zpl` - inventory tag
+- `warehouse_label.zpl` - warehouse label
+- `product_barcode.zpl` - product barcode
+- `name_badge.zpl` - name badge
+- `food_label.zpl` - food label
+- `shipping_label.zpl` - shipping label
+
+### 🧪 Test/Utility (14 files)
+
+**Complex scenarios:**
+- `complex_label.zpl` - complex label
+- `complex_layout.zpl` - complex layout
+- `complex_multiple_barcodes.zpl` - multiple barcodes
+- `test_complex.zpl` - complex test
+- `advanced_features.zpl` - advanced features
+
+**Labelary compatibility:**
+- `labelary.zpl` - basic Labelary test
+- `lc_code128.zpl` - Code128
+- `lc_complex_layout.zpl` - complex layout
+- `lc_graphic_box.zpl` - graphic box
+- `lc_qr.zpl` - QR code
+
+**DPI/Resolution:**
+- `high_dpi.zpl` - high resolution
+- `low_dpi.zpl` - low resolution
+
+**Other:**
+- `example.zpl` - basic example
+- `different_text_2.zpl` - text variant
+- `test.zpl` - embedded font (109 KB!)
+
+---
+
+**Total: 100 ZPL files**
+- ✅ All files in `zpl/`
+- 📸 Each file has golden PNG: `<name>_labelary.png`
+
+> If you find a conflict between CLAUDE.md and AGENTS.md, AGENTS.md takes priority — update both files and mention the discrepancy in PR.

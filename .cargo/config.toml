@@ -1,24 +1,29 @@
-# Local cargo configuration for Rust_ZPL project
-# Overrides global LTO settings that cause proc-macro build failures
-
-[build]
-# Empty rustflags to override global config that sets aggressive LTO
-# Global config causes "lto cannot be used for `proc-macro` crate type" errors
-# Using target-specific rustflags to ensure override
-rustflags = []
-
-[target.x86_64-unknown-linux-gnu]
-rustflags = []
-
-[target.x86_64-pc-windows-msvc]
-rustflags = []
+# Local Cargo configuration for rust_zpl.
+# Override global LTO-heavy rustflags that break proc-macro builds.
 
 [profile.dev]
-# Development profile - fast compilation
+lto = false
 opt-level = 0
 
 [profile.release]
-# Release profile - optimized but without problematic LTO settings
 opt-level = 3
 lto = false
 codegen-units = 1
+
+[build]
+rustflags = ["-Clto=off"]
+
+[target.'cfg(all())']
+rustflags = ["-Clto=off"]
+
+[target.x86_64-unknown-linux-gnu]
+rustflags = ["-Clto=off"]
+
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-Clto=off"]
+
+[target.aarch64-apple-darwin]
+rustflags = ["-Clto=off"]
+
+[target.aarch64-unknown-linux-gnu]
+rustflags = ["-Clto=off"]

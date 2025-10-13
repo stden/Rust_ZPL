@@ -1,10 +1,12 @@
 //! Unit tests for the drawer/rendering module.
 
-use rust_zpl::zebrash::{
+#![allow(clippy::field_reassign_with_default)]
+
+use rust_zpl::{
     drawers::{Drawer, DrawerOptions},
     elements::{
-        Element, ElementId, ElementKind, FontRef, GraphicBoxElement, LabelInfo, LineColor, Point,
-        TextElement,
+        Element, ElementId, ElementKind, FontRef, GraphicBoxElement, GraphicCircleElement,
+        GraphicDiagonalLineElement, ImageElement, LabelInfo, LineColor, Point, TextElement,
     },
 };
 
@@ -96,6 +98,8 @@ fn test_render_single_text() {
             font: None,
             orientation: None,
             reverse_print: false,
+            field_block: None,
+            from_bottom: false,
         }),
     ));
 
@@ -121,6 +125,8 @@ fn test_render_text_with_font() {
             }),
             orientation: None,
             reverse_print: false,
+            field_block: None,
+            from_bottom: false,
         }),
     ));
 
@@ -192,7 +198,7 @@ fn test_render_graphic_box_with_color() {
             width: 100,
             height: 100,
             border_thickness: 5,
-            line_color: Some(LineColor(0, 0, 0)),
+            line_color: Some(LineColor::Black),
             reverse_print: false,
             ..Default::default()
         }),
@@ -202,6 +208,177 @@ fn test_render_graphic_box_with_color() {
     let _img = drawer.draw_label(&label).expect("Failed to render");
 
     // Just verify it renders without panic
+}
+
+#[test]
+fn test_render_graphic_circle() {
+    let mut label = LabelInfo::default();
+    label.elements.push(Element::new(
+        ElementId(0),
+        ElementKind::GraphicCircle(GraphicCircleElement {
+            origin: Some(Point { x: 120, y: 120 }),
+            diameter: 40,
+            border_thickness: 3,
+            line_color: Some(LineColor::Black),
+            reverse_print: false,
+        }),
+    ));
+
+    let drawer = Drawer::with_options(create_test_options());
+    let img = drawer.draw_label(&label).expect("Failed to render");
+
+    let radius = 20; // diameter / 2
+    let top_pixel = img.get_pixel((120 + radius) as u32, 120u32);
+    assert_eq!(top_pixel[0], 0);
+}
+
+#[test]
+fn test_render_graphic_diagonal_line() {
+    let mut label = LabelInfo::default();
+    label.elements.push(Element::new(
+        ElementId(0),
+        ElementKind::GraphicDiagonalLine(GraphicDiagonalLineElement {
+            origin: Some(Point { x: 50, y: 150 }),
+            width: 60,
+            height: 30,
+            border_thickness: 4,
+            line_color: Some(LineColor::Black),
+            top_to_bottom: true,
+            reverse_print: false,
+        }),
+    ));
+
+    let drawer = Drawer::with_options(create_test_options());
+    let img = drawer.draw_label(&label).expect("Failed to render");
+
+    // Check a pixel that should be inside the parallelogram
+    // The diagonal line forms a parallelogram from (50,150) to (110,180) with thickness 4
+    // At y=150 (the top edge), x ranges from 50 to 54
+    let sample = img.get_pixel(52, 150);
+    assert_eq!(sample[0], 0);
+}
+
+#[test]
+fn test_render_graphic_circle_filled() {
+    // Test that when thickness >= radius, the circle is filled
+    let mut label = LabelInfo::default();
+    label.elements.push(Element::new(
+        ElementId(0),
+        ElementKind::GraphicCircle(GraphicCircleElement {
+            origin: Some(Point { x: 100, y: 100 }),
+            diameter: 40,
+            border_thickness: 20, // >= radius (20), should be filled
+            line_color: Some(LineColor::Black),
+            reverse_print: false,
+        }),
+    ));
+
+    let drawer = Drawer::with_options(create_test_options());
+    let img = drawer.draw_label(&label).expect("Failed to render");
+
+    // Check center pixel should be black for filled circle
+    let center = img.get_pixel(120, 120); // origin + radius
+    assert_eq!(center[0], 0);
+}
+
+#[test]
+fn test_render_graphic_circle_hollow() {
+    // Test that hollow circles have correct thickness
+    let mut label = LabelInfo::default();
+    label.elements.push(Element::new(
+        ElementId(0),
+        ElementKind::GraphicCircle(GraphicCircleElement {
+            origin: Some(Point { x: 100, y: 100 }),
+            diameter: 100,
+            border_thickness: 3,
+            line_color: Some(LineColor::Black),
+            reverse_print: false,
+        }),
+    ));
+
+    let drawer = Drawer::with_options(create_test_options());
+    let img = drawer.draw_label(&label).expect("Failed to render");
+
+    // Check edge pixel should be black
+    // Center is at (150, 150), radius is 50
+    // Check right edge at (200, 150)
+    let edge = img.get_pixel(200, 150);
+    assert_eq!(edge[0], 0);
+}
+
+#[test]
+fn test_render_graphic_circle_white() {
+    // Test white color rendering
+    let mut label = LabelInfo::default();
+    label.elements.push(Element::new(
+        ElementId(0),
+        ElementKind::GraphicCircle(GraphicCircleElement {
+            origin: Some(Point { x: 100, y: 100 }),
+            diameter: 50,
+            border_thickness: 5,
+            line_color: Some(LineColor::White),
+            reverse_print: false,
+        }),
+    ));
+
+    let drawer = Drawer::with_options(create_test_options());
+    let img = drawer.draw_label(&label).expect("Failed to render");
+
+    // Check that circle edge is white (255)
+    let edge = img.get_pixel(125, 100); // right edge
+    assert_eq!(edge[0], 255);
+}
+
+#[test]
+fn test_render_graphic_diagonal_line_bottom_to_top() {
+    // Test R orientation (bottom-left to top-right, like /)
+    let mut label = LabelInfo::default();
+    label.elements.push(Element::new(
+        ElementId(0),
+        ElementKind::GraphicDiagonalLine(GraphicDiagonalLineElement {
+            origin: Some(Point { x: 50, y: 150 }),
+            width: 60,
+            height: 30,
+            border_thickness: 4,
+            line_color: Some(LineColor::Black),
+            top_to_bottom: false, // R orientation
+            reverse_print: false,
+        }),
+    ));
+
+    let drawer = Drawer::with_options(create_test_options());
+    let img = drawer.draw_label(&label).expect("Failed to render");
+
+    // Check a pixel at the bottom edge
+    // The line goes from (50,180) to (110,150) with thickness 4
+    // At y=180 (bottom edge), x ranges from 50 to 54
+    let sample = img.get_pixel(52, 180);
+    assert_eq!(sample[0], 0);
+}
+
+#[test]
+fn test_render_graphic_diagonal_line_white() {
+    // Test white color rendering for diagonal lines
+    let mut label = LabelInfo::default();
+    label.elements.push(Element::new(
+        ElementId(0),
+        ElementKind::GraphicDiagonalLine(GraphicDiagonalLineElement {
+            origin: Some(Point { x: 50, y: 150 }),
+            width: 60,
+            height: 30,
+            border_thickness: 4,
+            line_color: Some(LineColor::White),
+            top_to_bottom: true,
+            reverse_print: false,
+        }),
+    ));
+
+    let drawer = Drawer::with_options(create_test_options());
+    let img = drawer.draw_label(&label).expect("Failed to render");
+
+    // Check that the line is white
+    let sample = img.get_pixel(52, 150);
+    assert_eq!(sample[0], 255);
 }
 
 #[test]
@@ -216,6 +393,8 @@ fn test_render_multiple_elements() {
             font: None,
             orientation: None,
             reverse_print: false,
+            field_block: None,
+            from_bottom: false,
         }),
     ));
 
@@ -240,6 +419,8 @@ fn test_render_multiple_elements() {
             font: None,
             orientation: None,
             reverse_print: false,
+            field_block: None,
+            from_bottom: false,
         }),
     ));
 
@@ -248,6 +429,36 @@ fn test_render_multiple_elements() {
 
     assert!(img.width() > 0);
     assert!(img.height() > 0);
+}
+
+#[test]
+fn test_render_graphic_field_image() {
+    let mut label = LabelInfo::default();
+    label.elements.push(Element::new(
+        ElementId(0),
+        ElementKind::Image(ImageElement {
+            origin: Some(Point { x: 20, y: 30 }),
+            width: 8,
+            height: 1,
+            payload: vec![0b1111_0000],
+            magnification_x: 2,
+            magnification_y: 1,
+            ..Default::default()
+        }),
+    ));
+
+    let drawer = Drawer::with_options(create_test_options());
+    let img = drawer.draw_label(&label).expect("Failed to render");
+
+    // Magnification 2 doubles width, so expect black pixels across 4*2 columns starting at origin
+    for x in 20..28 {
+        let pixel = img.get_pixel(x, 30);
+        assert_eq!(pixel[0], 0, "expected black pixel at x={x}");
+    }
+
+    // Following pixels should remain white (transparent area)
+    let pixel = img.get_pixel(28, 30);
+    assert_eq!(pixel[0], 255);
 }
 
 #[test]
@@ -261,6 +472,8 @@ fn test_render_at_different_resolutions() {
             font: None,
             orientation: None,
             reverse_print: false,
+            field_block: None,
+            from_bottom: false,
         }),
     ));
 
@@ -290,6 +503,8 @@ fn test_render_text_at_origin_zero() {
             font: None,
             orientation: None,
             reverse_print: false,
+            field_block: None,
+            from_bottom: false,
         }),
     ));
 
@@ -308,6 +523,8 @@ fn test_render_text_near_edge() {
             font: None,
             orientation: None,
             reverse_print: false,
+            field_block: None,
+            from_bottom: false,
         }),
     ));
 
@@ -397,6 +614,8 @@ fn test_label_home_offsets_text() {
             font: None,
             orientation: None,
             reverse_print: false,
+            field_block: None,
+            from_bottom: false,
         }),
     ));
 
@@ -411,6 +630,8 @@ fn test_label_home_offsets_text() {
             font: None,
             orientation: None,
             reverse_print: false,
+            field_block: None,
+            from_bottom: false,
         }),
     ));
 
@@ -482,6 +703,8 @@ fn test_render_write_to_buffer() {
             font: None,
             orientation: None,
             reverse_print: false,
+            field_block: None,
+            from_bottom: false,
         }),
     ));
 
@@ -516,6 +739,8 @@ fn test_render_large_label() {
                 font: None,
                 orientation: None,
                 reverse_print: false,
+                field_block: None,
+                from_bottom: false,
             }),
         ));
     }

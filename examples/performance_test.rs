@@ -1,6 +1,6 @@
 //! Simple performance test for ZPL parsing and rendering.
 
-use rust_zpl::zebrash::{
+use rust_zpl::{
     drawers::{Drawer, DrawerOptions},
     parser::Parser,
 };

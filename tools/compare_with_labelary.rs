@@ -1,262 +1,320 @@
-//! Tool to compare our ZPL renderer with Labelary's output.
-//!
-//! This tool:
-//! 1. Finds all .zpl files in examples/
-//! 2. Renders them with our implementation
-//! 3. Fetches reference images from Labelary API
-//! 4. Compares pixel-by-pixel
-//! 5. Generates diff images
-//! 6. Reports differences
-
-use image::{ImageBuffer, Rgba, RgbaImage};
-use rust_zpl::zebrash::{
+use image::{Rgba, RgbaImage};
+use rust_zpl::{
     drawers::{Drawer, DrawerOptions},
-    parser::Parser,
+    parser::Parser as ZplParser,
 };
 use std::fs;
+use std::io::Cursor;
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
+/// Tool to compare rendered ZPL with Labelary reference images
+/// Usage: cargo run --bin compare_with_labelary
+const ZPL_DIR: &str = "zpl";
+const OUTPUT_DIR: &str = "comparison/ours";
+const LABELARY_DIR: &str = "comparison/labelary";
+const DIFF_DIR: &str = "comparison/diff";
+
+// Threshold for considering pixels different (0-255)
+const PIXEL_DIFF_THRESHOLD: u8 = 10;
+
+#[derive(Debug)]
 struct ComparisonResult {
     zpl_file: String,
-    different_pixels: u64,
-    max_diff: u8,
-    match_percentage: f64,
+    match_percent: Option<f64>,
+    error: Option<String>,
 }
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
-    println!("🔍 ZPL Renderer Comparison Tool");
-    println!("================================\n");
+fn main() {
+    println!("🔍 ZPL to Labelary Comparison Tool");
+    println!("==================================\n");
 
     // Create output directories
-    fs::create_dir_all("comparison/labelary")?;
-    fs::create_dir_all("comparison/ours")?;
-    fs::create_dir_all("comparison/diff")?;
+    fs::create_dir_all(OUTPUT_DIR).expect("Failed to create output dir");
+    fs::create_dir_all(LABELARY_DIR).expect("Failed to create labelary dir");
+    fs::create_dir_all(DIFF_DIR).expect("Failed to create diff dir");
 
-    // Find all ZPL files in data/zpl/
-    let zpl_files = find_zpl_files("data/zpl")?;
-    println!("Found {} ZPL files\n", zpl_files.len());
+    // Find all ZPL files
+    let zpl_files = find_zpl_files();
+    println!("📄 Found {} ZPL files to compare\n", zpl_files.len());
 
+    // Process each ZPL file
     let mut results = Vec::new();
-    let mut parser = Parser::new();
-
-    // Labelary settings: 8 dpmm (203 DPI), 4×6 inch labels = 812×1218 pixels
-    let drawer_options = DrawerOptions {
-        label_width_mm: 101.5,   // 812 / 8
-        label_height_mm: 152.25, // 1218 / 8
-        dpmm: 8,
-    };
+    let mut successful = 0;
+    let mut failed = 0;
 
     for zpl_path in &zpl_files {
-        let name = zpl_path.file_stem().unwrap().to_string_lossy().to_string();
-        println!("📄 Processing: {name}");
+        let result = compare_zpl_file(zpl_path);
 
-        // Read ZPL
-        let zpl_content = fs::read(zpl_path)?;
-
-        // Parse with our implementation
-        let labels = match parser.parse(&zpl_content) {
-            Ok(labels) => labels,
-            Err(e) => {
-                println!("  ❌ Parse error: {e}");
-                continue;
-            }
-        };
-
-        if labels.is_empty() {
-            println!("  ⚠️  No labels parsed");
-            continue;
+        if result.error.is_none() {
+            successful += 1;
+            print!("✅");
+        } else {
+            failed += 1;
+            print!("❌");
         }
 
-        // Render with our implementation
-        let drawer = Drawer::with_options(drawer_options);
-        let our_img = match drawer.draw_label(&labels[0]) {
-            Ok(img) => img,
-            Err(e) => {
-                println!("  ❌ Render error: {e}");
-                continue;
+        results.push(result);
+    }
+
+    println!("\n\n📊 Comparison Results Summary");
+    println!("===========================");
+    println!("Total:     {}", results.len());
+    println!("Successful: {}", successful);
+    println!("Failed:    {}", failed);
+    println!();
+
+    // Calculate statistics
+    let mut total_match = 0.0;
+    let mut match_count = 0;
+    let mut perfect_matches = 0;
+    let mut good_matches = 0; // >= 95% match
+
+    println!("📋 Detailed Results:");
+    println!("-------------------");
+    for result in &results {
+        if let Some(match_pct) = result.match_percent {
+            total_match += match_pct;
+            match_count += 1;
+
+            if match_pct > 99.9 {
+                perfect_matches += 1;
             }
-        };
+            if match_pct >= 95.0 {
+                good_matches += 1;
+            }
 
-        // Save our output
-        let our_path = format!("comparison/ours/{name}.png");
-        our_img.save(&our_path)?;
-
-        // Fetch from Labelary
-        let labelary_path = format!("comparison/labelary/{name}.png");
-        if let Err(e) = fetch_labelary_png(&zpl_content, &labelary_path) {
-            println!("  ⚠️  Labelary fetch failed: {e}");
-            continue;
+            println!("{:6.2}% - {}", match_pct, result.zpl_file);
+        } else if let Some(err) = &result.error {
+            println!("ERROR  - {} ({})", result.zpl_file, err);
         }
+    }
 
+    if match_count > 0 {
+        let avg_match = total_match / match_count as f64;
+        println!("\n📈 Statistics:");
+        println!("  Average match: {:.2}%", avg_match);
+        println!("  Perfect matches (>99.9%): {}", perfect_matches);
+        println!("  Good matches (≥95%): {}", good_matches);
+        println!("  Total processed: {}", match_count);
+    }
+
+    println!("\n💾 Files generated:");
+    println!("  Our renderings: {}/", OUTPUT_DIR);
+    println!("  Diff images: {}/", DIFF_DIR);
+}
+
+fn find_zpl_files() -> Vec<PathBuf> {
+    let mut files = Vec::new();
+    let zpl_path = Path::new(ZPL_DIR);
+
+    if let Ok(entries) = fs::read_dir(zpl_path) {
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if path.extension().and_then(|s| s.to_str()) == Some("zpl") {
+                files.push(path);
+            }
+        }
+    }
+
+    files.sort();
+    files
+}
+
+fn compare_zpl_file(zpl_path: &Path) -> ComparisonResult {
+    let zpl_file = zpl_path
+        .file_name()
+        .and_then(|s| s.to_str())
+        .unwrap_or("unknown")
+        .to_string();
+
+    // Extract stem for naming
+    let stem = zpl_path
+        .file_stem()
+        .and_then(|s| s.to_str())
+        .unwrap_or("unknown");
+
+    // Render ZPL to our PNG
+    let our_render = match render_zpl(zpl_path) {
+        Ok(img) => img,
+        Err(e) => {
+            return ComparisonResult {
+                zpl_file,
+                match_percent: None,
+                error: Some(e.to_string()),
+            };
+        }
+    };
+
+    // Save our rendered image
+    let our_path = Path::new(OUTPUT_DIR).join(format!("{}.png", stem));
+    if let Err(e) = our_render.save(&our_path) {
+        return ComparisonResult {
+            zpl_file,
+            match_percent: None,
+            error: Some(format!("Failed to save rendered: {}", e)),
+        };
+    }
+
+    // Find corresponding Labelary PNG (could be in zpl dir with _labelary suffix or in comparison/labelary)
+    let labelary_path = find_labelary_path(stem);
+
+    if let Some(labelary_path) = labelary_path {
         // Load Labelary image
         let labelary_img = match image::open(&labelary_path) {
             Ok(img) => img.to_rgba8(),
             Err(e) => {
-                println!("  ❌ Failed to load Labelary image: {e}");
-                continue;
+                return ComparisonResult {
+                    zpl_file,
+                    match_percent: None,
+                    error: Some(format!("Failed to load labelary: {}", e)),
+                };
             }
         };
 
-        // Compare
-        let result = compare_images(&our_img, &labelary_img, &name)?;
+        // Compare images
+        let (match_percent, diff_img) = compare_images(&our_render, &labelary_img);
 
-        if result.match_percentage >= 99.9 {
-            println!("  ✅ PERFECT MATCH ({:.2}%)", result.match_percentage);
-        } else if result.match_percentage >= 95.0 {
-            println!(
-                "  ⚠️  Good match ({:.2}%), max diff: {}",
-                result.match_percentage, result.max_diff
-            );
-        } else {
-            println!(
-                "  ❌ MISMATCH ({:.2}%), {} different pixels, max diff: {}",
-                result.match_percentage, result.different_pixels, result.max_diff
-            );
+        // Save diff image
+        let diff_path = Path::new(DIFF_DIR).join(format!("{}_diff.png", stem));
+        if let Err(e) = diff_img.save(&diff_path) {
+            eprintln!("Warning: Failed to save diff image: {}", e);
         }
 
-        results.push(result);
-        println!();
-    }
-
-    // Summary
-    println!("\n📊 Summary");
-    println!("==========");
-    let perfect_matches = results
-        .iter()
-        .filter(|r| r.match_percentage >= 99.9)
-        .count();
-    let good_matches = results
-        .iter()
-        .filter(|r| r.match_percentage >= 95.0 && r.match_percentage < 99.9)
-        .count();
-    let mismatches = results.iter().filter(|r| r.match_percentage < 95.0).count();
-
-    println!("✅ Perfect matches: {}/{}", perfect_matches, results.len());
-    println!("⚠️  Good matches:    {}/{}", good_matches, results.len());
-    println!("❌ Mismatches:      {}/{}", mismatches, results.len());
-
-    if !results.is_empty() {
-        let avg_match: f64 =
-            results.iter().map(|r| r.match_percentage).sum::<f64>() / results.len() as f64;
-        println!("\nAverage match: {avg_match:.2}%");
-    }
-
-    // List mismatches
-    if mismatches > 0 {
-        println!("\n🔍 Files with significant differences:");
-        for result in results.iter().filter(|r| r.match_percentage < 95.0) {
-            println!(
-                "  - {} ({:.2}%, {} different pixels)",
-                result.zpl_file, result.match_percentage, result.different_pixels
-            );
+        ComparisonResult {
+            zpl_file,
+            match_percent: Some(match_percent),
+            error: None,
+        }
+    } else {
+        // No labelary file to compare with, just note that rendering was successful
+        ComparisonResult {
+            zpl_file,
+            match_percent: None, // No comparison possible
+            error: None,
         }
     }
-
-    Ok(())
 }
 
-fn find_zpl_files<P: AsRef<Path>>(dir: P) -> Result<Vec<PathBuf>, Box<dyn std::error::Error>> {
-    let mut zpl_files = Vec::new();
-
-    for entry in fs::read_dir(dir)? {
-        let entry = entry?;
-        let path = entry.path();
-
-        if path.is_file() && path.extension().and_then(|s| s.to_str()) == Some("zpl") {
-            zpl_files.push(path);
-        }
+fn find_labelary_path(stem: &str) -> Option<PathBuf> {
+    // First check zpl directory for _labelary.png files
+    let zpl_labelary_path = Path::new(ZPL_DIR).join(format!("{}_labelary.png", stem));
+    if zpl_labelary_path.exists() {
+        return Some(zpl_labelary_path);
     }
 
-    zpl_files.sort();
-    Ok(zpl_files)
+    // Then check comparison/labelary directory
+    let comp_labelary_path = Path::new(LABELARY_DIR).join(format!("{}.png", stem));
+    if comp_labelary_path.exists() {
+        return Some(comp_labelary_path);
+    }
+
+    // Try just the stem name in comparison/labelary
+    let comp_stem_path = Path::new(LABELARY_DIR).join(format!("{}_labelary.png", stem));
+    if comp_stem_path.exists() {
+        return Some(comp_stem_path);
+    }
+
+    // Try alternative naming pattern in zpl directory
+    let alt_path = Path::new(ZPL_DIR).join(format!("{}_labelary.png", stem));
+    if alt_path.exists() {
+        return Some(alt_path);
+    }
+
+    None
 }
 
-fn fetch_labelary_png(zpl: &[u8], output_path: &str) -> Result<(), Box<dyn std::error::Error>> {
-    // Use curl to fetch from Labelary API
-    // API: http://api.labelary.com/v1/printers/{dpmm}dpmm/labels/{width}x{height}/{index}/{zpl}
+fn render_zpl(zpl_path: &Path) -> Result<RgbaImage, Box<dyn std::error::Error>> {
+    let zpl_bytes = fs::read(zpl_path)?;
+    let mut parser = ZplParser::new();
+    let mut labels = parser.parse(&zpl_bytes)?;
 
-    let zpl_str = String::from_utf8_lossy(zpl);
-
-    // Try to fetch using curl
-    let output = Command::new("curl")
-        .arg("-X")
-        .arg("POST")
-        .arg("http://api.labelary.com/v1/printers/8dpmm/labels/4x6/0/")
-        .arg("--data-binary")
-        .arg(zpl_str.as_ref())
-        .arg("-o")
-        .arg(output_path)
-        .arg("-s")
-        .output()?;
-
-    if !output.status.success() {
-        return Err(format!("curl failed: {:?}", String::from_utf8_lossy(&output.stderr)).into());
+    if labels.is_empty() {
+        return Err("No labels parsed".into());
     }
 
-    Ok(())
+    // Use first label
+    let label = labels.remove(0);
+
+    // Standard label size matching Labelary (4x6 inches at 203 DPI = 812x1218 pixels)
+    // 812 pixels / 8 dpmm = 101.5 mm width
+    // 1218 pixels / 8 dpmm = 152.25 mm height
+    let dpmm = 8; // 203 DPI ≈ 8 dots per mm
+    let options = DrawerOptions {
+        label_width_mm: 101.5,   // 812 pixels / 8 dpmm
+        label_height_mm: 152.25, // 1218 pixels / 8 dpmm
+        dpmm,
+    };
+
+    let drawer = Drawer::with_options(options);
+
+    // Render to memory (use Cursor for Seek trait)
+    let mut buffer = Cursor::new(Vec::new());
+    drawer.draw_label_as_png(&label, &mut buffer)?;
+
+    // Load image from buffer
+    let img = image::load_from_memory(buffer.get_ref())?.to_rgba8();
+    Ok(img)
 }
 
-fn compare_images(
-    our_img: &RgbaImage,
-    labelary_img: &RgbaImage,
-    name: &str,
-) -> Result<ComparisonResult, Box<dyn std::error::Error>> {
-    let (width, height) = our_img.dimensions();
-    let (lw, lh) = labelary_img.dimensions();
+fn compare_images(img1: &RgbaImage, img2: &RgbaImage) -> (f64, RgbaImage) {
+    let (w1, h1) = img1.dimensions();
+    let (w2, h2) = img2.dimensions();
 
-    if width != lw || height != lh {
-        return Ok(ComparisonResult {
-            zpl_file: name.to_string(),
-            different_pixels: u64::MAX,
-            max_diff: 255,
-            match_percentage: 0.0,
-        });
-    }
+    // If dimensions don't match, pad smaller image or create comparison area
+    let max_w = w1.max(w2);
+    let max_h = h1.max(h2);
 
-    let total_pixels = (width as u64) * (height as u64);
+    // Create images of the same size by padding with transparent pixels
+    let padded_img1 = pad_image(img1, max_w, max_h);
+    let padded_img2 = pad_image(img2, max_w, max_h);
+
+    let total_pixels = (max_w as u64) * (max_h as u64);
     let mut different_pixels = 0u64;
-    let mut max_diff = 0u8;
+    let mut diff = RgbaImage::new(max_w, max_h);
 
-    // Create diff image (red = different pixels)
-    let mut diff_img: RgbaImage = ImageBuffer::new(width, height);
+    for y in 0..max_h {
+        for x in 0..max_w {
+            let p1 = padded_img1.get_pixel(x, y);
+            let p2 = padded_img2.get_pixel(x, y);
 
-    for y in 0..height {
-        for x in 0..width {
-            let our_pixel = our_img.get_pixel(x, y);
-            let lab_pixel = labelary_img.get_pixel(x, y);
-
-            // Calculate difference
-            let diff_r = (our_pixel[0] as i16 - lab_pixel[0] as i16).unsigned_abs() as u8;
-            let diff_g = (our_pixel[1] as i16 - lab_pixel[1] as i16).unsigned_abs() as u8;
-            let diff_b = (our_pixel[2] as i16 - lab_pixel[2] as i16).unsigned_abs() as u8;
+            // Calculate difference between pixels (simple RGB distance)
+            let diff_r = (p1[0] as i16 - p2[0] as i16).unsigned_abs() as u8;
+            let diff_g = (p1[1] as i16 - p2[1] as i16).unsigned_abs() as u8;
+            let diff_b = (p1[2] as i16 - p2[2] as i16).unsigned_abs() as u8;
 
             let max_channel_diff = diff_r.max(diff_g).max(diff_b);
-            max_diff = max_diff.max(max_channel_diff);
 
-            if max_channel_diff > 10 {
-                // Threshold for "different"
-                different_pixels += 1;
-                // Mark as red in diff image
-                diff_img.put_pixel(x, y, Rgba([255, 0, 0, 255]));
+            if max_channel_diff > PIXEL_DIFF_THRESHOLD {
+                different_pixels = different_pixels.saturating_add(1);
+                // Red for differing pixels
+                diff.put_pixel(x, y, Rgba([255, 0, 0, 255]));
             } else {
-                // Copy from our image (grayscale)
-                let gray = (our_pixel[0] as u16 + our_pixel[1] as u16 + our_pixel[2] as u16) / 3;
-                diff_img.put_pixel(x, y, Rgba([gray as u8, gray as u8, gray as u8, 255]));
+                // Gray for matching pixels (use grayscale for visualization)
+                let gray = (p1[0] as u16 + p1[1] as u16 + p1[2] as u16) / 3;
+                diff.put_pixel(x, y, Rgba([gray as u8, gray as u8, gray as u8, 255]));
             }
         }
     }
 
-    // Save diff image
-    let diff_path = format!("comparison/diff/{name}_diff.png");
-    diff_img.save(&diff_path)?;
+    // Calculate match percentage
+    let match_percent = 100.0 * (1.0 - (different_pixels as f64 / total_pixels as f64));
+    (match_percent, diff)
+}
 
-    let match_percentage = 100.0 * (1.0 - (different_pixels as f64 / total_pixels as f64));
+fn pad_image(img: &RgbaImage, target_width: u32, target_height: u32) -> RgbaImage {
+    if img.width() == target_width && img.height() == target_height {
+        return img.clone();
+    }
 
-    Ok(ComparisonResult {
-        zpl_file: name.to_string(),
-        different_pixels,
-        max_diff,
-        match_percentage,
-    })
+    let mut padded = RgbaImage::new(target_width, target_height);
+
+    // Copy original image to top-left corner
+    for y in 0..img.height().min(target_height) {
+        for x in 0..img.width().min(target_width) {
+            let pixel = img.get_pixel(x, y);
+            padded.put_pixel(x, y, *pixel);
+        }
+    }
+
+    padded
 }
