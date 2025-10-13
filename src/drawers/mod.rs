@@ -5,6 +5,7 @@
 pub mod barcodes;
 pub mod font_metrics;
 pub mod images;
+pub mod notdef_decoder;
 pub mod notdef_renderer;
 
 use ab_glyph::{FontVec, PxScale};
@@ -269,24 +270,37 @@ impl Drawer {
 
                             // Check if this is a .notdef-only font (Zebra non-standard)
                             // These fonts contain only .notdef.X glyphs with arbitrary shapes.
-                            // Rather than rendering these non-standard glyphs, we fall back
-                            // to DejaVuSans which produces better readability and closer
-                            // match to Labelary's output (which also uses font substitution).
+                            // We decode the text using a reverse-engineered character mapping
+                            // and render with DejaVuSans for better readability.
                             if notdef_renderer::is_notdef_only_font(&custom_font) {
-                                // Fall through to use default font (font substitution)
-                            } else {
-                                // Standard font with proper glyph names - render normally
+                                // Decode .notdef-encoded text
+                                let decoded_text =
+                                    notdef_decoder::decode_notdef_text(&text_elem.text, font_name);
+
+                                // Render decoded text with default font
                                 draw_text_mut(
                                     target,
                                     COLOR_BLACK,
                                     x,
                                     y,
                                     scale,
-                                    &custom_font,
-                                    &text_elem.text,
+                                    &self.font,
+                                    &decoded_text,
                                 );
                                 return;
                             }
+
+                            // Standard font with proper glyph names - render normally
+                            draw_text_mut(
+                                target,
+                                COLOR_BLACK,
+                                x,
+                                y,
+                                scale,
+                                &custom_font,
+                                &text_elem.text,
+                            );
+                            return;
                         }
                         Err(_) => {
                             // Failed to load custom font, fall back to default
