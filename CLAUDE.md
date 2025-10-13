@@ -46,7 +46,7 @@ cargo test -- --show-output     # Tests with stdout/stderr output
 
 ## Working with CLI
 ```bash
-cargo run --bin rust_zpl -- zpl/examples_hello_world.zpl /tmp/hello.png
+кукгтcargo run --bin rust_zpl -- zpl/examples_hello_world.zpl /tmp/hello.png
 cargo run --bin rust_zpl -- -w 800 -H 600 zpl/examples_hello_world.zpl /tmp/hello.png
 cargo run --bin rust_zpl -- --help
 ```
@@ -59,27 +59,6 @@ cargo build --release --bin compare_with_labelary
 ./target/release/compare_with_labelary
 # PNG files will appear in comparison/{ours,labelary,diff}/
 ```
-
-### PNG Comparison Tool (New!)
-Rust-native tool for detailed PNG comparison and analysis:
-
-```bash
-# Compare two images
-cargo run --release --bin compare_png -- image1.png image2.png output_dir
-
-# Example: test.zpl analysis
-cargo run --release --bin compare_png -- \
-  output/test.png \
-  zpl/test_labelary.png \
-  ./comparison_output
-```
-
-**Features:**
-- RMSE and pixel difference metrics
-- Region detection with classification (TEXT, BARCODE, LINE)
-- Recommended offsets for each region
-- JSON + Text reports + Visual diff PNG
-- See [docs/PNG_COMPARISON_TOOL.md](docs/PNG_COMPARISON_TOOL.md) for details
 
 ### Current Status (2025-10-13)
 - **Test files:** 110 ZPL from `zpl/`
@@ -430,3 +409,7 @@ Simple learning examples for quick start:
 - 📸 Each file has golden PNG: `<name>_labelary.png`
 
 > If you find a conflict between CLAUDE.md and AGENTS.md, AGENTS.md takes priority — update both files and mention the discrepancy in PR.
+
+
+Run covertion from "zpl/test.zpl" to "zpl/test.png" and compare with "zpl/test_labelary.png", describe differences and fix Rust code!
+env RUSTFLAGS="" ./target/release/rust_zpl zpl/test.zpl zpl/test.png
