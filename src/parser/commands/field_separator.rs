@@ -56,10 +56,26 @@ impl CommandHandler for FieldSeparatorHandler {
                     },
                 );
 
+                // Adjust barcode origin for ^FT positioning
+                // When ^FT is used (origin_from_bottom = true), the Y coordinate represents
+                // the baseline (bottom) of the barcode, not the top.
+                // To convert to top-left origin: Y_top = Y_baseline - barcode_height
+                let adjusted_origin = if state.origin_from_bottom {
+                    state.current_origin.map(|pt| {
+                        let barcode_height = height.unwrap_or(100) as i32;
+                        crate::elements::Point {
+                            x: pt.x,
+                            y: pt.y - barcode_height,
+                        }
+                    })
+                } else {
+                    state.current_origin
+                };
+
                 let element = BarcodeElement {
                     symbology: barcode_type,
                     data: processed_text.into_bytes(),
-                    origin: state.current_origin,
+                    origin: adjusted_origin,
                     height,
                     module_width,
                     mode: state.barcode_mode.take(),

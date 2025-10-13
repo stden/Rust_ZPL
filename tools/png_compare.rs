@@ -301,7 +301,8 @@ fn calculate_best_offset(
             let improvement =
                 calculate_improvement_with_offset(img1, img2, x, y, width, height, dx, dy);
             if let Some(imp) = improvement
-                && imp > best_improvement && imp > 1.0
+                && imp > best_improvement
+                && imp > 1.0
             {
                 // Only consider if improvement > 1%
                 best_improvement = imp;

@@ -37,7 +37,9 @@ fn main() {
     println!();
 
     // Create output directory
-    if !output_dir.exists() && let Err(e) = fs::create_dir_all(output_dir) {
+    if !output_dir.exists()
+        && let Err(e) = fs::create_dir_all(output_dir)
+    {
         eprintln!("❌ Failed to create output directory: {}", e);
         process::exit(1);
     }
