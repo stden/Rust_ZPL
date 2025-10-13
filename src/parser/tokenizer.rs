@@ -743,7 +743,7 @@ mod tests {
         let zpl = b"~DUR:1,1000,ABCD^XA^XZ";
         let tokens = split_zpl_commands(zpl).unwrap();
         // Should not panic, should consume what's available
-        assert!(tokens.len() >= 1);
+        assert!(!tokens.is_empty());
     }
 
     #[test]

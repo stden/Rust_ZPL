@@ -342,100 +342,6 @@ fn detect_sscc_format(data: &str) -> Option<String> {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn test_preprocess_code128_data_mode_u_adds_fnc1() {
-        let data = "123456789";
-        let result = preprocess_code128_data(data, Some("U"));
-
-        // Должно начинаться с FNC1 (U+00F1)
-        assert!(result.starts_with('\u{00f1}'));
-        assert!(result.ends_with("123456789"));
-    }
-
-    #[test]
-    fn test_preprocess_code128_data_fnc1_escape() {
-        let data = ">;123456789";
-        let result = preprocess_code128_data(data, None);
-
-        // >; должно преобразоваться в FNC1
-        assert!(result.starts_with('\u{00f1}'));
-        assert!(result.ends_with("123456789"));
-    }
-
-    #[test]
-    fn test_preprocess_code128_data_fnc2_escape() {
-        let data = ">:TEST";
-        let result = preprocess_code128_data(data, None);
-
-        // >: должно преобразоваться в FNC2
-        assert!(result.starts_with('\u{00f2}'));
-        assert!(result.ends_with("TEST"));
-    }
-
-    #[test]
-    fn test_preprocess_code128_data_fnc3_escape() {
-        let data = ">5ABC";
-        let result = preprocess_code128_data(data, None);
-
-        // >5 должно преобразоваться в FNC3
-        assert!(result.starts_with('\u{00f3}'));
-        assert!(result.ends_with("ABC"));
-    }
-
-    #[test]
-    fn test_preprocess_code128_data_shift_removed() {
-        let data = "ABC>6DEF";
-        let result = preprocess_code128_data(data, None);
-
-        // >6 (SHIFT) должно быть удалено
-        assert_eq!(result, "ABCDEF");
-    }
-
-    #[test]
-    fn test_preprocess_code128_data_mode_a_no_fnc1() {
-        let data = "123456789";
-        let result = preprocess_code128_data(data, Some("A"));
-
-        // Mode A не должен добавлять FNC1
-        assert_eq!(result, "123456789");
-    }
-
-    #[test]
-    fn test_preprocess_code128_data_mode_d_no_fnc1() {
-        let data = "123456789";
-        let result = preprocess_code128_data(data, Some("D"));
-
-        // Mode D не должен добавлять FNC1 (это делается автоматически через другой механизм)
-        assert_eq!(result, "123456789");
-    }
-
-    #[test]
-    fn test_preprocess_code128_data_multiple_escapes() {
-        let data = ">;12>634";
-        let result = preprocess_code128_data(data, None);
-
-        // >; → FNC1, >6 → удалено
-        assert!(result.starts_with('\u{00f1}'));
-        assert_eq!(result, "\u{00f1}1234");
-    }
-
-    #[test]
-    fn test_preprocess_code128_data_mode_u_with_fnc1_escape() {
-        let data = ">;123456789";
-        let result = preprocess_code128_data(data, Some("U"));
-
-        // Mode U добавляет FNC1 в начало, и >; также преобразуется в FNC1
-        assert!(result.starts_with('\u{00f1}'));
-        // Должно быть два FNC1: один от режима U, один от >;
-        let fnc1_count = result.chars().filter(|&c| c == '\u{00f1}').count();
-        assert_eq!(fnc1_count, 2);
-    }
-}
-
 /// Рендеринг Code39 через rxing
 fn render_code39(data: &str, module_width: u32, height: u32) -> Result<RgbaImage, String> {
     let writer = Code39Writer;
@@ -753,4 +659,98 @@ fn render_codabar(data: &str, module_width: u32, height: u32) -> Result<RgbaImag
     }
 
     Ok(img)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_preprocess_code128_data_mode_u_adds_fnc1() {
+        let data = "123456789";
+        let result = preprocess_code128_data(data, Some("U"));
+
+        // Должно начинаться с FNC1 (U+00F1)
+        assert!(result.starts_with('\u{00f1}'));
+        assert!(result.ends_with("123456789"));
+    }
+
+    #[test]
+    fn test_preprocess_code128_data_fnc1_escape() {
+        let data = ">;123456789";
+        let result = preprocess_code128_data(data, None);
+
+        // >; должно преобразоваться в FNC1
+        assert!(result.starts_with('\u{00f1}'));
+        assert!(result.ends_with("123456789"));
+    }
+
+    #[test]
+    fn test_preprocess_code128_data_fnc2_escape() {
+        let data = ">:TEST";
+        let result = preprocess_code128_data(data, None);
+
+        // >: должно преобразоваться в FNC2
+        assert!(result.starts_with('\u{00f2}'));
+        assert!(result.ends_with("TEST"));
+    }
+
+    #[test]
+    fn test_preprocess_code128_data_fnc3_escape() {
+        let data = ">5ABC";
+        let result = preprocess_code128_data(data, None);
+
+        // >5 должно преобразоваться в FNC3
+        assert!(result.starts_with('\u{00f3}'));
+        assert!(result.ends_with("ABC"));
+    }
+
+    #[test]
+    fn test_preprocess_code128_data_shift_removed() {
+        let data = "ABC>6DEF";
+        let result = preprocess_code128_data(data, None);
+
+        // >6 (SHIFT) должно быть удалено
+        assert_eq!(result, "ABCDEF");
+    }
+
+    #[test]
+    fn test_preprocess_code128_data_mode_a_no_fnc1() {
+        let data = "123456789";
+        let result = preprocess_code128_data(data, Some("A"));
+
+        // Mode A не должен добавлять FNC1
+        assert_eq!(result, "123456789");
+    }
+
+    #[test]
+    fn test_preprocess_code128_data_mode_d_no_fnc1() {
+        let data = "123456789";
+        let result = preprocess_code128_data(data, Some("D"));
+
+        // Mode D не должен добавлять FNC1 (это делается автоматически через другой механизм)
+        assert_eq!(result, "123456789");
+    }
+
+    #[test]
+    fn test_preprocess_code128_data_multiple_escapes() {
+        let data = ">;12>634";
+        let result = preprocess_code128_data(data, None);
+
+        // >; → FNC1, >6 → удалено
+        assert!(result.starts_with('\u{00f1}'));
+        assert_eq!(result, "\u{00f1}1234");
+    }
+
+    #[test]
+    fn test_preprocess_code128_data_mode_u_with_fnc1_escape() {
+        let data = ">;123456789";
+        let result = preprocess_code128_data(data, Some("U"));
+
+        // Mode U добавляет FNC1 в начало, и >; также преобразуется в FNC1
+        assert!(result.starts_with('\u{00f1}'));
+        // Должно быть два FNC1: один от режима U, один от >;
+        let fnc1_count = result.chars().filter(|&c| c == '\u{00f1}').count();
+        assert_eq!(fnc1_count, 2);
+    }
 }

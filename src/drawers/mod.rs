@@ -643,9 +643,11 @@ mod tests {
     #[test]
     fn test_render_text_with_default_font() {
         let drawer = create_test_drawer();
-        let mut label = LabelInfo::default();
-        label.print_width = Some(400);
-        label.label_length = Some(300);
+        let mut label = LabelInfo {
+            print_width: Some(400),
+            label_length: Some(300),
+            ..Default::default()
+        };
 
         label.elements.push(Element::new(
             ElementId(0),
@@ -670,9 +672,11 @@ mod tests {
     #[test]
     fn test_render_text_with_custom_font_loaded() {
         let drawer = create_test_drawer();
-        let mut label = LabelInfo::default();
-        label.print_width = Some(400);
-        label.label_length = Some(300);
+        let mut label = LabelInfo {
+            print_width: Some(400),
+            label_length: Some(300),
+            ..Default::default()
+        };
 
         // Add custom font to stored_fonts
         let font_data = create_minimal_ttf_font();
@@ -706,9 +710,11 @@ mod tests {
     #[test]
     fn test_render_text_with_missing_custom_font_fallback() {
         let drawer = create_test_drawer();
-        let mut label = LabelInfo::default();
-        label.print_width = Some(400);
-        label.label_length = Some(300);
+        let mut label = LabelInfo {
+            print_width: Some(400),
+            label_length: Some(300),
+            ..Default::default()
+        };
 
         // Reference non-existent font - should fallback to default
         label.elements.push(Element::new(
@@ -736,9 +742,11 @@ mod tests {
     #[test]
     fn test_render_multiple_texts_with_different_fonts() {
         let drawer = create_test_drawer();
-        let mut label = LabelInfo::default();
-        label.print_width = Some(400);
-        label.label_length = Some(300);
+        let mut label = LabelInfo {
+            print_width: Some(400),
+            label_length: Some(300),
+            ..Default::default()
+        };
 
         // Add two custom fonts
         let font1 = create_minimal_ttf_font();
@@ -803,9 +811,11 @@ mod tests {
     #[test]
     fn test_render_text_with_font_height_scaling() {
         let drawer = create_test_drawer();
-        let mut label = LabelInfo::default();
-        label.print_width = Some(400);
-        label.label_length = Some(300);
+        let mut label = LabelInfo {
+            print_width: Some(400),
+            label_length: Some(300),
+            ..Default::default()
+        };
 
         let font_data = create_minimal_ttf_font();
         label.stored_fonts.insert("TEST".to_string(), font_data);
@@ -840,9 +850,11 @@ mod tests {
     #[test]
     fn test_render_text_with_corrupted_font_data() {
         let drawer = create_test_drawer();
-        let mut label = LabelInfo::default();
-        label.print_width = Some(400);
-        label.label_length = Some(300);
+        let mut label = LabelInfo {
+            print_width: Some(400),
+            label_length: Some(300),
+            ..Default::default()
+        };
 
         // Add corrupted font data (invalid TrueType)
         label
@@ -874,14 +886,16 @@ mod tests {
     #[test]
     fn test_font_name_variants() {
         let drawer = create_test_drawer();
-        let mut label = LabelInfo::default();
-        label.print_width = Some(400);
-        label.label_length = Some(300);
+        let mut label = LabelInfo {
+            print_width: Some(400),
+            label_length: Some(300),
+            ..Default::default()
+        };
 
         let font_data = create_minimal_ttf_font();
 
         // Test that different name formats work
-        let name_variants = vec![
+        let name_variants = [
             ("1", "R:1.FNT"),
             ("2", "2.FNT"),
             ("3", "R:3"),
@@ -922,9 +936,11 @@ mod tests {
     #[test]
     fn test_empty_stored_fonts_map() {
         let drawer = create_test_drawer();
-        let mut label = LabelInfo::default();
-        label.print_width = Some(400);
-        label.label_length = Some(300);
+        let mut label = LabelInfo {
+            print_width: Some(400),
+            label_length: Some(300),
+            ..Default::default()
+        };
 
         // stored_fonts is empty
         assert!(label.stored_fonts.is_empty());
@@ -953,9 +969,11 @@ mod tests {
     #[test]
     fn test_render_text_with_zero_coordinates() {
         let drawer = create_test_drawer();
-        let mut label = LabelInfo::default();
-        label.print_width = Some(400);
-        label.label_length = Some(300);
+        let mut label = LabelInfo {
+            print_width: Some(400),
+            label_length: Some(300),
+            ..Default::default()
+        };
 
         let font_data = create_minimal_ttf_font();
         label.stored_fonts.insert("TEST".to_string(), font_data);
@@ -984,9 +1002,11 @@ mod tests {
     #[test]
     fn test_render_text_near_label_edge() {
         let drawer = create_test_drawer();
-        let mut label = LabelInfo::default();
-        label.print_width = Some(400);
-        label.label_length = Some(300);
+        let mut label = LabelInfo {
+            print_width: Some(400),
+            label_length: Some(300),
+            ..Default::default()
+        };
 
         let font_data = create_minimal_ttf_font();
         label.stored_fonts.insert("TEST".to_string(), font_data);
@@ -1067,9 +1087,11 @@ mod tests {
     #[test]
     fn test_render_text_without_origin() {
         let drawer = create_test_drawer();
-        let mut label = LabelInfo::default();
-        label.print_width = Some(400);
-        label.label_length = Some(300);
+        let mut label = LabelInfo {
+            print_width: Some(400),
+            label_length: Some(300),
+            ..Default::default()
+        };
 
         // Text without origin should not render (but not crash)
         label.elements.push(Element::new(

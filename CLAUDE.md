@@ -46,8 +46,8 @@ cargo test -- --show-output     # Tests with stdout/stderr output
 
 ## Working with CLI
 ```bash
-cargo run --bin rust_zpl -- --input zpl/examples_hello_world.zpl --output /tmp/hello.png
-cargo run --bin rust_zpl -- --input zpl/examples_hello_world.zpl --output /tmp/hello.png -w 800 -H 600
+cargo run --bin rust_zpl -- zpl/examples_hello_world.zpl /tmp/hello.png
+cargo run --bin rust_zpl -- -w 800 -H 600 zpl/examples_hello_world.zpl /tmp/hello.png
 cargo run --bin rust_zpl -- --help
 ```
 
@@ -60,13 +60,33 @@ cargo build --release --bin compare_with_labelary
 # PNG files will appear in comparison/{ours,labelary,diff}/
 ```
 
-### Current Status (2025-10-10)
-- **Test files:** 96 ZPL from `zpl/`
-- **Successfully processed:** 85/96 (88.5%)
-- **Average match:** 92.63%
-- **Perfect match (>99.9%):** 6 files
-- **Good match (≥95%):** 48 files
-- **Parsing errors:** 11 files
+### PNG Comparison Tool (New!)
+Rust-native tool for detailed PNG comparison and analysis:
+
+```bash
+# Compare two images
+cargo run --release --bin compare_png -- image1.png image2.png output_dir
+
+# Example: test.zpl analysis
+cargo run --release --bin compare_png -- \
+  output/test.png \
+  zpl/test_labelary.png \
+  ./comparison_output
+```
+
+**Features:**
+- RMSE and pixel difference metrics
+- Region detection with classification (TEXT, BARCODE, LINE)
+- Recommended offsets for each region
+- JSON + Text reports + Visual diff PNG
+- See [docs/PNG_COMPARISON_TOOL.md](docs/PNG_COMPARISON_TOOL.md) for details
+
+### Current Status (2025-10-13)
+- **Test files:** 110 ZPL from `zpl/`
+- **Successfully processed:** 110/110 (100%) — 17 labels emitted warnings (multi-label inputs or stubbed symbologies)
+- **Stubbed barcode symbologies:** Aztec (6 uses), Datamatrix (7), PDF417 (2), Maxicode (2)
+- **Multi-label inputs rendered with label index 0:** 6 files
+- **Fatal parsing errors:** 0
 
 Detailed report in `docs/COMPARISON_REPORT.md`.
 
@@ -97,7 +117,7 @@ Runs automatically on every push/PR:
 - Comments results in PR
 
 ### Golden Images
-- `zpl/*_labelary.png` - golden PNGs from Labelary (209 files, 812×1218 pixels)
+- `zpl/*_labelary.png` - golden PNGs from Labelary (97 files, 812×1218 pixels)
 - `comparison/labelary/` - additional golden images (if any)
 - All images: 4×6 inches at 203 DPI / 8 dpmm
 
@@ -105,7 +125,7 @@ Runs automatically on every push/PR:
 - `src/lib.rs` — main parser with tests and public API
 - `src/main.rs` — CLI based on clap; minimal logic, only connects parser and renderer
 - `src/zebrash/` — port of Go library BinaryKits.Zpl; keep code modular and sync with document `docs/ZEBRASH.md`
-- `zpl/` — all ZPL files (100 ZPL) and golden PNGs from Labelary (209 PNGs with suffix `_labelary.png`)
+- `zpl/` — all ZPL files (110 ZPL) and golden PNGs from Labelary (97 PNGs with suffix `_labelary.png`)
 - `resources/DejaVuSans.ttf` — embedded font; update path in code when replacing
 - `docs/` — architecture notes, migration plans, comparison reports (see `ARCHITECTURE.md`, `PARSER.md`, `IMPROVEMENT_PLAN.md`)
 - `zebrash/` — independent Go project; run `go test ./...` only when changing this part

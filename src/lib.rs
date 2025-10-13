@@ -265,7 +265,6 @@ impl Default for ZplDocument {
 }
 
 #[cfg(test)]
-
 mod tests {
 
     use super::*;

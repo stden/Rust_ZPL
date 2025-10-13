@@ -1460,6 +1460,8 @@ dependencies = [
  "imageproc",
  "regex",
  "rxing",
+ "serde",
+ "serde_json",
  "thiserror 1.0.69",
 ]
 

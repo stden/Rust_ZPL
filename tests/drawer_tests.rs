@@ -443,7 +443,6 @@ fn test_render_graphic_field_image() {
             payload: vec![0b1111_0000],
             magnification_x: 2,
             magnification_y: 1,
-            ..Default::default()
         }),
     ));
 
