@@ -46,7 +46,7 @@ cargo test -- --show-output     # Tests with stdout/stderr output
 
 ## Working with CLI
 ```bash
-кукгтcargo run --bin rust_zpl -- zpl/examples_hello_world.zpl /tmp/hello.png
+run --bin rust_zpl -- zpl/examples_hello_world.zpl /tmp/hello.png
 cargo run --bin rust_zpl -- -w 800 -H 600 zpl/examples_hello_world.zpl /tmp/hello.png
 cargo run --bin rust_zpl -- --help
 ```
@@ -177,10 +177,27 @@ Details: [docs/CI_OPTIMIZATION.md](docs/CI_OPTIMIZATION.md), [docs/CACHING_STRAT
 **Target metric:** 99.5% average match on all 96 files
 **Details:** `docs/COMPARISON_REPORT.md`
 
+## Complete test.zpl Breakdown
+
+**Documentation:**
+- 📋 **File Structure**: [docs/TEST_ZPL_STRUCTURE.md](docs/TEST_ZPL_STRUCTURE.md) — detailed breakdown of 109 KB file
+- 📊 **Elements Table**: [docs/TEST_ZPL_ELEMENTS.md](docs/TEST_ZPL_ELEMENTS.md) — all 29 elements with coordinates
+
+**Quick Summary:**
+- **Size**: 109,296 bytes (106.7 KB)
+- **Embedded fonts**: 3 (~DUR commands, 53 KB total)
+- **Labels**: 7 (main label is #7)
+- **Elements in label #7**: 29 (20 texts, 2 barcodes, 5 lines, 2 settings)
+
+**Key Features:**
+- All text fields use **hex-escape encoding** (`!!`, `!"`, `!#` → ASCII characters)
+- Font R:3.FNT contains ONLY `.notdef` glyphs (known limitation)
+- Bottom barcode has **negative X-coordinate** (-123, 922)
+
 ## test.zpl Rendering Improvement Plan
 
-**Current status:** RMSE = 28762.4 (43.9% difference)
-**Goal:** RMSE < 500 (>99.99% match)
+**Current status:** RMSE = 27,276.9 (58.4% match, 180,523 different pixels)
+**Goal:** RMSE < 15,000 (>77% match)
 
 ### Work Completed (2025-10-12)
 

@@ -25,6 +25,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             i, label.print_width, label.label_length
         );
         println!("Label {} elements: {}", i, label.elements.len());
+        println!("Label {} stored fonts: {}", i, label.stored_fonts.len());
 
         // Show first few elements if any
         for (j, element) in label.elements.iter().take(3).enumerate() {

@@ -451,7 +451,7 @@ fn render_stub_barcode(
     let data_len = barcode.data.len().max(10);
 
     let width = match &barcode.symbology {
-        BarcodeSymbology::QR => height, // Квадратный
+        BarcodeSymbology::QR => height, // Square
         _ => (data_len as u32 * 10 * module_width).max(100),
     };
 
@@ -459,7 +459,7 @@ fn render_stub_barcode(
         ImageBuffer::from_pixel(width, height, Rgba([255u8, 255u8, 255u8, 255u8]));
     let black = Rgba([0u8, 0u8, 0u8, 255u8]);
 
-    // Простой паттерн полос
+    // Simple stripe pattern
     for x in 0..width {
         if (x / module_width).is_multiple_of(2) {
             for y in 0..height {
@@ -471,11 +471,11 @@ fn render_stub_barcode(
     Ok(img)
 }
 
-/// Рендеринг EAN-13 через rxing
+/// Render EAN-13 using rxing
 fn render_ean13(data: &str, module_width: u32, height: u32) -> Result<RgbaImage, String> {
     let writer = EAN13Writer;
 
-    // EAN-13: фиксированная ширина ~95 модулей
+    // EAN-13: fixed width ~95 modules
     let estimated_width = (95 * module_width).max(100);
 
     eprintln!("  [EAN-13] Encoding data: {}", data);
@@ -703,7 +703,7 @@ mod tests {
         let data = ">5ABC";
         let result = preprocess_code128_data(data, None);
 
-        // >5 должно преобразоваться в FNC3
+        // >5 should be converted to FNC3
         assert!(result.starts_with('\u{00f3}'));
         assert!(result.ends_with("ABC"));
     }
@@ -713,7 +713,7 @@ mod tests {
         let data = "ABC>6DEF";
         let result = preprocess_code128_data(data, None);
 
-        // >6 (SHIFT) должно быть удалено
+        // >6 (SHIFT) should be removed
         assert_eq!(result, "ABCDEF");
     }
 
@@ -722,7 +722,7 @@ mod tests {
         let data = "123456789";
         let result = preprocess_code128_data(data, Some("A"));
 
-        // Mode A не должен добавлять FNC1
+        // Mode A should not add FNC1
         assert_eq!(result, "123456789");
     }
 
@@ -731,7 +731,7 @@ mod tests {
         let data = "123456789";
         let result = preprocess_code128_data(data, Some("D"));
 
-        // Mode D не должен добавлять FNC1 (это делается автоматически через другой механизм)
+        // Mode D should not add FNC1 (this is done automatically via another mechanism)
         assert_eq!(result, "123456789");
     }
 
@@ -740,7 +740,7 @@ mod tests {
         let data = ">;12>634";
         let result = preprocess_code128_data(data, None);
 
-        // >; → FNC1, >6 → удалено
+        // >; → FNC1, >6 → removed
         assert!(result.starts_with('\u{00f1}'));
         assert_eq!(result, "\u{00f1}1234");
     }
@@ -750,9 +750,9 @@ mod tests {
         let data = ">;123456789";
         let result = preprocess_code128_data(data, Some("U"));
 
-        // Mode U добавляет FNC1 в начало, и >; также преобразуется в FNC1
+        // Mode U adds FNC1 at the beginning, and >; is also converted to FNC1
         assert!(result.starts_with('\u{00f1}'));
-        // Должно быть два FNC1: один от режима U, один от >;
+        // There should be two FNC1s: one from mode U, one from >;
         let fnc1_count = result.chars().filter(|&c| c == '\u{00f1}').count();
         assert_eq!(fnc1_count, 2);
     }

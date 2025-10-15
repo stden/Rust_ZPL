@@ -9,7 +9,7 @@ pub mod notdef_decoder;
 pub mod notdef_renderer;
 
 use ab_glyph::{FontVec, PxScale};
-use image::{ImageBuffer, Rgba, RgbaImage};
+use image::{DynamicImage, ImageEncoder, Rgba, RgbaImage};
 use imageproc::{
     drawing::{
         draw_filled_circle_mut, draw_filled_rect_mut, draw_hollow_circle_mut, draw_hollow_rect_mut,
@@ -25,8 +25,7 @@ use crate::elements::{
     GraphicBoxElement, GraphicCircleElement, GraphicDiagonalLineElement, Point, TextElement,
 };
 use images::{
-    COLOR_BLACK, COLOR_TRANSPARENT, COLOR_WHITE, blank_like, encode_monochrome, new_scaled,
-    reverse_print, zerofill,
+    COLOR_BLACK, COLOR_TRANSPARENT, COLOR_WHITE, encode_monochrome, new_scaled, reverse_print,
 };
 
 /// Options controlling rasterisation behaviour.
@@ -108,39 +107,53 @@ impl Drawer {
 
     /// Render a label to an RGBA image.
     pub fn draw_label(&self, label: &LabelInfo) -> Result<RgbaImage, DrawerError> {
-        let opts = self.options.with_defaults();
-        let width = label
-            .print_width
-            .filter(|w| *w > 0)
-            .unwrap_or_else(|| opts.pixel_width());
-        let height = label
-            .label_length
-            .filter(|h| *h > 0)
-            .unwrap_or_else(|| opts.pixel_height());
+        self.render_label_image(label)
+    }
 
-        let mut canvas: RgbaImage = ImageBuffer::from_pixel(width, height, COLOR_WHITE);
-        let mut reverse_mask: Option<RgbaImage> = None;
+    /// Render a label and return encoded PNG bytes.
+    pub fn draw_label_png(&self, label: &LabelInfo) -> Result<Vec<u8>, DrawerError> {
+        let image = self.render_label_image(label)?;
+        let (width, height) = image.dimensions();
+        let mut cursor = std::io::Cursor::new(Vec::new());
+
+        if label.metadata.get("monochrome") == Some(&"true".to_string()) {
+            let mono = DynamicImage::ImageRgba8(image).into_luma8();
+            image::codecs::png::PngEncoder::new(&mut cursor)
+                .write_image(&mono, width, height, image::ColorType::L8.into())
+                .map_err(|e| DrawerError::Image(e.to_string()))?;
+            return Ok(cursor.into_inner());
+        }
+
+        image::codecs::png::PngEncoder::new(&mut cursor)
+            .write_image(&image, width, height, image::ColorType::Rgba8.into())
+            .map_err(|e| DrawerError::Image(e.to_string()))?;
+
+        Ok(cursor.into_inner())
+    }
+
+    fn render_label_image(&self, label: &LabelInfo) -> Result<RgbaImage, DrawerError> {
+        let options = self.options.with_defaults();
+        let width = options.pixel_width();
+        let height = options.pixel_height();
+
+        if width == 0 || height == 0 {
+            return Err(DrawerError::ZeroDimension);
+        }
+
+        let mut image = RgbaImage::from_pixel(width, height, COLOR_WHITE);
         let home = label.label_home.unwrap_or_default();
 
         for element in &label.elements {
-            let requires_reverse = requires_reverse_print(&element.kind);
-
-            if requires_reverse {
-                let mask = reverse_mask.get_or_insert_with(|| blank_like(&canvas));
-                zerofill(mask);
-                self.render_element_with_fonts(mask, &element.kind, home, &label.stored_fonts)?;
-                reverse_print(mask, &mut canvas);
-            } else {
-                self.render_element_with_fonts(
-                    &mut canvas,
-                    &element.kind,
-                    home,
-                    &label.stored_fonts,
-                )?;
-            }
+            self.render_element_with_fonts(&mut image, &element.kind, home, &label.stored_fonts)?;
         }
 
-        Ok(canvas)
+        if label.metadata.get("reverse_print") == Some(&"true".to_string()) {
+            let mut reversed = image.clone();
+            reverse_print(&image, &mut reversed);
+            image = reversed;
+        }
+
+        Ok(image)
     }
 
     fn render_element_with_fonts(
@@ -243,60 +256,33 @@ impl Drawer {
             // Empirical testing shows Labelary shifts text slightly right
             const LABELARY_HORIZONTAL_OFFSET: i32 = -1;
             let x = (origin.x + home.x + LABELARY_HORIZONTAL_OFFSET).max(0);
-            // NOTE: According to ZPL spec, ^FT should measure Y from bottom.
-            // However, Labelary ignores the spec and treats ^FT Y coordinates
-            // as if they were ^FO (from top). We follow Labelary's behavior
-            // to maintain compatibility and achieve >99.99% match.
-            // See docs/VERTICAL_FLIP_ANALYSIS.md for details.
             let base_y = (origin.y + home.y).max(0);
 
             // Check if a custom font is requested
             if let Some(font_ref) = &text_elem.font
                 && let Some(font_name) = &font_ref.family
             {
-                // Try to load the stored font
                 if let Some(font_data) = stored_fonts.get(font_name) {
-                    match FontVec::try_from_vec(font_data.clone()) {
-                        Ok(custom_font) => {
-                            // Use calibrated font metrics for custom fonts
-                            let scale = if let Some(height) = font_ref.height {
-                                font_metrics::calculate_font_scale(
-                                    height,
-                                    &custom_font,
-                                    self.options.dpmm,
-                                )
-                            } else {
-                                PxScale::from(24.0)
-                            };
+                    if let Ok(custom_font) = FontVec::try_from_vec(font_data.clone()) {
+                        let scale = if let Some(height) = font_ref.height {
+                            font_metrics::calculate_font_scale(
+                                height,
+                                &custom_font,
+                                self.options.dpmm,
+                            )
+                        } else {
+                            PxScale::from(24.0)
+                        };
 
-                            // Apply baseline correction for proper text positioning
-                            let baseline_offset =
-                                font_metrics::calculate_baseline_offset(&custom_font, scale);
-                            let y = (base_y + baseline_offset).max(0);
+                        let baseline_offset =
+                            font_metrics::calculate_baseline_offset(&custom_font, scale);
+                        let y = (base_y + baseline_offset).max(0);
 
-                            // Check if this is a .notdef-only font (Zebra non-standard)
-                            // These fonts contain only .notdef.X glyphs with arbitrary shapes.
-                            // Decode the glyph indices back to characters using heuristics.
-                            if notdef_renderer::is_notdef_only_font(&custom_font) {
-                                let decoded_text =
-                                    notdef_decoder::decode_notdef_text(&text_elem.text, font_name);
-
-                                notdef_renderer::draw_text_with_notdef(
-                                    target,
-                                    COLOR_BLACK,
-                                    x,
-                                    y,
-                                    scale,
-                                    &custom_font,
-                                    &decoded_text,
-                                );
-                                return;
-                            }
-
-                            // Render with custom font - just use standard draw_text_mut
-                            // Note: .notdef fonts will render what glyphs they have
-
-                            // Standard font with proper glyph names - render normally
+                        if notdef_renderer::is_notdef_only_font(&custom_font) {
+                            let decoded =
+                                notdef_decoder::decode_notdef_text(&text_elem.text, font_name);
+                            draw_text_mut(target, COLOR_BLACK, x, y, scale, &self.font, &decoded);
+                        } else {
                             draw_text_mut(
                                 target,
                                 COLOR_BLACK,
@@ -306,11 +292,8 @@ impl Drawer {
                                 &custom_font,
                                 &text_elem.text,
                             );
-                            return;
                         }
-                        Err(_) => {
-                            // Failed to load custom font, fall back to default
-                        }
+                        return;
                     }
                 }
             }
@@ -595,24 +578,18 @@ impl Drawer {
         label: &LabelInfo,
         output: &mut W,
     ) -> Result<(), DrawerError> {
-        let img = self.draw_label(label)?;
+        let image = self.render_label_image(label)?;
+        let (width, height) = image.dimensions();
 
-        encode_monochrome(output, &img)?;
+        if label.metadata.get("monochrome") == Some(&"true".to_string()) {
+            encode_monochrome(output, &image)?;
+        } else {
+            image::codecs::png::PngEncoder::new(output)
+                .write_image(&image, width, height, image::ColorType::Rgba8.into())
+                .map_err(|e| DrawerError::Image(e.to_string()))?;
+        }
 
         Ok(())
-    }
-}
-
-fn requires_reverse_print(kind: &ElementKind) -> bool {
-    match kind {
-        ElementKind::Text(text) => text.reverse_print,
-        ElementKind::GraphicBox(box_elem) => box_elem.reverse_print,
-        ElementKind::GraphicCircle(circle_elem) => circle_elem.reverse_print,
-        ElementKind::GraphicDiagonalLine(line_elem) => line_elem.reverse_print,
-        ElementKind::Barcode(_) => false,
-        ElementKind::Maxicode(_) => false,
-        ElementKind::Image(_) => false,
-        ElementKind::RawCommand(_) => false,
     }
 }
 
@@ -631,6 +608,7 @@ pub enum DrawerError {
     IoError(String),
     Barcode(String),
     Image(String),
+    ZeroDimension,
 }
 
 impl std::fmt::Display for DrawerError {
@@ -639,6 +617,7 @@ impl std::fmt::Display for DrawerError {
             DrawerError::IoError(msg) => write!(f, "I/O error: {msg}"),
             DrawerError::Barcode(msg) => write!(f, "Barcode rendering failed: {msg}"),
             DrawerError::Image(msg) => write!(f, "Image processing failed: {msg}"),
+            DrawerError::ZeroDimension => write!(f, "Image dimensions cannot be zero"),
         }
     }
 }
@@ -675,8 +654,8 @@ mod tests {
     fn test_render_text_with_default_font() {
         let drawer = create_test_drawer();
         let mut label = LabelInfo {
-            print_width: Some(400),
-            label_length: Some(300),
+            print_width: Some(812),
+            label_length: Some(1218),
             ..Default::default()
         };
 
@@ -693,19 +672,18 @@ mod tests {
             }),
         ));
 
-        let result = drawer.draw_label(&label);
-        assert!(result.is_ok());
-        let img = result.unwrap();
-        assert_eq!(img.width(), 400);
-        assert_eq!(img.height(), 300);
+        let png_data = drawer.draw_label_png(&label).expect("png encoding failed");
+        let img = image::load_from_memory(&png_data).unwrap();
+        assert_eq!(img.width(), 812);
+        assert_eq!(img.height(), 1218);
     }
 
     #[test]
     fn test_render_text_with_custom_font_loaded() {
         let drawer = create_test_drawer();
         let mut label = LabelInfo {
-            print_width: Some(400),
-            label_length: Some(300),
+            print_width: Some(812),
+            label_length: Some(1218),
             ..Default::default()
         };
 
@@ -731,19 +709,18 @@ mod tests {
             }),
         ));
 
-        let result = drawer.draw_label(&label);
-        assert!(result.is_ok());
-        let img = result.unwrap();
-        assert_eq!(img.width(), 400);
-        assert_eq!(img.height(), 300);
+        let png_data = drawer.draw_label_png(&label).expect("png encoding failed");
+        let img = image::load_from_memory(&png_data).unwrap();
+        assert_eq!(img.width(), 812);
+        assert_eq!(img.height(), 1218);
     }
 
     #[test]
     fn test_render_text_with_missing_custom_font_fallback() {
         let drawer = create_test_drawer();
         let mut label = LabelInfo {
-            print_width: Some(400),
-            label_length: Some(300),
+            print_width: Some(812),
+            label_length: Some(1218),
             ..Default::default()
         };
 
@@ -774,8 +751,8 @@ mod tests {
     fn test_render_multiple_texts_with_different_fonts() {
         let drawer = create_test_drawer();
         let mut label = LabelInfo {
-            print_width: Some(400),
-            label_length: Some(300),
+            print_width: Some(812),
+            label_length: Some(1218),
             ..Default::default()
         };
 
@@ -843,8 +820,8 @@ mod tests {
     fn test_render_text_with_font_height_scaling() {
         let drawer = create_test_drawer();
         let mut label = LabelInfo {
-            print_width: Some(400),
-            label_length: Some(300),
+            print_width: Some(812),
+            label_length: Some(1218),
             ..Default::default()
         };
 
@@ -882,8 +859,8 @@ mod tests {
     fn test_render_text_with_corrupted_font_data() {
         let drawer = create_test_drawer();
         let mut label = LabelInfo {
-            print_width: Some(400),
-            label_length: Some(300),
+            print_width: Some(812),
+            label_length: Some(1218),
             ..Default::default()
         };
 
@@ -918,8 +895,8 @@ mod tests {
     fn test_font_name_variants() {
         let drawer = create_test_drawer();
         let mut label = LabelInfo {
-            print_width: Some(400),
-            label_length: Some(300),
+            print_width: Some(812),
+            label_length: Some(1218),
             ..Default::default()
         };
 
@@ -968,8 +945,8 @@ mod tests {
     fn test_empty_stored_fonts_map() {
         let drawer = create_test_drawer();
         let mut label = LabelInfo {
-            print_width: Some(400),
-            label_length: Some(300),
+            print_width: Some(812),
+            label_length: Some(1218),
             ..Default::default()
         };
 
@@ -1001,8 +978,8 @@ mod tests {
     fn test_render_text_with_zero_coordinates() {
         let drawer = create_test_drawer();
         let mut label = LabelInfo {
-            print_width: Some(400),
-            label_length: Some(300),
+            print_width: Some(812),
+            label_length: Some(1218),
             ..Default::default()
         };
 
@@ -1034,8 +1011,8 @@ mod tests {
     fn test_render_text_near_label_edge() {
         let drawer = create_test_drawer();
         let mut label = LabelInfo {
-            print_width: Some(400),
-            label_length: Some(300),
+            print_width: Some(812),
+            label_length: Some(1218),
             ..Default::default()
         };
 
@@ -1085,7 +1062,7 @@ mod tests {
     #[test]
     fn test_render_element_with_fonts_text_kind() {
         let drawer = create_test_drawer();
-        let mut target = RgbaImage::from_pixel(400, 300, COLOR_WHITE);
+        let mut target = RgbaImage::from_pixel(812, 1218, COLOR_WHITE);
         let mut stored_fonts = HashMap::new();
 
         let font_data = create_minimal_ttf_font();
@@ -1119,8 +1096,8 @@ mod tests {
     fn test_render_text_without_origin() {
         let drawer = create_test_drawer();
         let mut label = LabelInfo {
-            print_width: Some(400),
-            label_length: Some(300),
+            print_width: Some(812),
+            label_length: Some(1218),
             ..Default::default()
         };
 

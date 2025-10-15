@@ -47,7 +47,7 @@ fn main() {
 fn run(args: Args) -> Result<(), Box<dyn std::error::Error>> {
     let zpl_bytes = std::fs::read(&args.input)?;
     let mut parser = ZplParser::new();
-    let mut labels = parser.parse(&zpl_bytes)?;
+    let labels = parser.parse(&zpl_bytes)?;
     let original_label_count = labels.len();
 
     if original_label_count == 0 {
@@ -58,79 +58,90 @@ fn run(args: Args) -> Result<(), Box<dyn std::error::Error>> {
         .into());
     }
 
-    let printable_count = labels
-        .iter()
-        .filter(|label| !label.elements.is_empty())
-        .count();
-    if printable_count == 0 {
-        return Err(io::Error::new(
-            io::ErrorKind::InvalidData,
-            format!("parsed {original_label_count} labels but none contain renderable elements"),
-        )
-        .into());
-    }
-
-    if printable_count < original_label_count {
-        let skipped = original_label_count - printable_count;
-        eprintln!(
-            "Warning: parsed {original_label_count} labels (skipping {skipped} empty setup labels)"
-        );
-        labels.retain(|label| !label.elements.is_empty());
-    }
-
-    if labels.len() > 1 {
-        eprintln!(
-            "Warning: parsed {} labels; rendering label {}",
-            labels.len(),
-            args.label
-        );
-    }
-
-    if args.label >= labels.len() {
+    if args.label >= original_label_count {
         return Err(io::Error::new(
             io::ErrorKind::InvalidInput,
             format!(
                 "label index {} is out of bounds (parsed {} labels)",
-                args.label,
-                labels.len()
+                args.label, original_label_count
             ),
         )
         .into());
     }
 
-    let dpmm = calculate_dpmm(args.dpi);
-    // Create DrawerOptions based on the command-line arguments for defaults
-    let options = DrawerOptions {
-        label_width_mm: pixels_to_mm(args.width, dpmm),
-        label_height_mm: pixels_to_mm(args.height, dpmm),
-        dpmm,
-    };
-    let drawer = Drawer::with_options(options);
+    let printable_count = labels
+        .iter()
+        .filter(|label| !label.elements.is_empty())
+        .count();
 
-    let label = labels.remove(args.label);
+    if printable_count < original_label_count {
+        let skipped = original_label_count - printable_count;
+        eprintln!(
+            "Warning: parsed {original_label_count} labels (found {skipped} empty setup labels)"
+        );
+    }
+
+    let mut selected_index = args.label;
+    if labels[selected_index].elements.is_empty() {
+        if let Some((idx, _label)) = labels
+            .iter()
+            .enumerate()
+            .find(|(_, label)| !label.elements.is_empty())
+        {
+            if args.label == 0 {
+                eprintln!(
+                    "Info: label 0 is empty; falling back to first printable label {}",
+                    idx
+                );
+                selected_index = idx;
+            } else {
+                eprintln!(
+                    "Warning: selected label {} has no renderable elements",
+                    args.label
+                );
+                selected_index = idx;
+                eprintln!("Info: using label {} instead to avoid blank output", idx);
+            }
+        } else {
+            eprintln!(
+                "Warning: selected label {} has no renderable elements",
+                args.label
+            );
+        }
+    }
+
+    let selected_label = &labels[selected_index];
+
+    if labels.len() > 1 {
+        eprintln!(
+            "Info: rendering label {} of {}",
+            selected_index,
+            labels.len(),
+        );
+    }
+
+    let dpmm_value = (args.dpi as f64 / 25.4).round().max(1.0) as u32;
+    let label_width_mm = args.width as f64 / dpmm_value as f64;
+    let label_height_mm = args.height as f64 / dpmm_value as f64;
+
+    let mut drawer = Drawer::new();
+    drawer.options = DrawerOptions {
+        label_width_mm,
+        label_height_mm,
+        dpmm: dpmm_value,
+    };
+
+    let png_data = drawer.draw_label_png(selected_label)?;
+
     let file = File::create(&args.output)?;
     let mut writer = BufWriter::new(file);
-    drawer.draw_label_as_png(&label, &mut writer)?;
-    writer.flush()?;
+    writer.write_all(&png_data)?;
 
-    println!(
+    eprintln!(
         "Successfully converted {} to {}",
         args.input.display(),
         args.output.display()
     );
 
     Ok(())
-}
-
-fn calculate_dpmm(dpi: u32) -> u32 {
-    let dpmm = (dpi as f64 / 25.4).round() as u32;
-    if dpmm == 0 { 1 } else { dpmm }
-}
-
-fn pixels_to_mm(pixels: u32, dpmm: u32) -> f64 {
-    if dpmm == 0 {
-        0.0
-    } else {
-        pixels as f64 / dpmm as f64
-    }
 }
