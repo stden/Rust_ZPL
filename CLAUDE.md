@@ -143,6 +143,7 @@ Details: [docs/CI_OPTIMIZATION.md](docs/CI_OPTIMIZATION.md), [docs/CACHING_STRAT
 - Comparison statistics: `docs/COMPARISON_REPORT.md`
 - **Roadmap to 99.5%:** [`ROADMAP.md`](ROADMAP.md) ⭐ - main development plan
 - ZPL command reference: `docs/zpl_command_summary.md`
+- **LongCat AI Integration:** [`docs/LONGCAT_INTEGRATION.md`](docs/LONGCAT_INTEGRATION.md) - alternative AI provider for Claude Code
 
 ## Plan to Achieve 99.5% Match with Labelary
 
