@@ -121,13 +121,13 @@ fn render_code128_with_text(
 **Время**: 30-45 минут
 **Сложность**: Low
 **Impact**: ⚡ **+1-2%** (10-15% от текущего diff)
-**Статус**: Частично реализовано (LABELARY_SCALE_FACTOR = 1.0)
+**Статус**: ✅ Реализовано (LABELARY_SCALE_FACTOR = 0.95 в `src/drawers/font_metrics.rs`)
 
 #### Проблема
 Текст "KUEHNE + NAGEL" выглядит чуть тоньше/меньше, чем в Labelary.
 
 #### Решение
-Эмпирически подобрать `LABELARY_SCALE_FACTOR`:
+Эмпирически подобрать `LABELARY_SCALE_FACTOR` (текущая калибровка 0.95 показала наименьший RMSE):
 
 ```bash
 #!/bin/bash

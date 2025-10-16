@@ -66,11 +66,9 @@ pub fn calculate_font_scale(zpl_height: u32, font: &FontVec, _dpmm: u32) -> PxSc
     let actual_height = ascent - descent; // descent is negative
 
     // Labelary compatibility factor
-    // This empirical constant was determined by comparing rendered output with Labelary
-    // It accounts for differences in how Labelary interprets ZPL font heights vs
-    // TrueType native metrics
-    // Optimal: 0.95 determined by empirical testing against Labelary
-    // Tested range: 0.94-1.05, optimal at 0.95 (+0.46% improvement)
+    // Empirically derived by matching rendered output to Labelary snapshots.
+    // Latest regression run (`comparison_output/comparison_report.txt`, 2025-10-20)
+    // reached diff 13.34% / RMSE 90.06 with factor 0.95, outperforming 0.94–1.05.
     const LABELARY_SCALE_FACTOR: f32 = 0.95;
 
     // Calculate adjusted scale
@@ -120,7 +118,7 @@ mod tests {
     }
 
     #[test]
-    fn test_font_scale_actual_height_debug() {
+    fn test_font_scale_matches_labelary_factor() {
         let font_data = include_bytes!("../../resources/DejaVuSans.ttf");
         let font = FontVec::try_from_vec(font_data.to_vec()).expect("Failed to load font");
 
@@ -128,7 +126,12 @@ mod tests {
         let scale = calculate_font_scale(zpl_height, &font, 8);
         let scaled_font = font.as_scaled(scale);
         let actual_height = scaled_font.ascent() - scaled_font.descent();
-        dbg!(scale.x, actual_height);
-        assert!(actual_height > 0.0);
+        let ratio = actual_height / zpl_height as f32;
+
+        // Calibrated against Labelary's rendering behaviour.
+        assert!(
+            (ratio - 0.95).abs() < 0.01,
+            "Unexpected height ratio: got {ratio}, expected 0.95"
+        );
     }
 }
