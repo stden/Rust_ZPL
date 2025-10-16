@@ -273,11 +273,7 @@ impl Drawer {
                 && let Ok(custom_font) = FontVec::try_from_vec(font_data.clone())
             {
                 let scale = if let Some(height) = font_ref.height {
-                    font_metrics::calculate_font_scale(
-                        height,
-                        &custom_font,
-                        self.options.dpmm,
-                    )
+                    font_metrics::calculate_font_scale(height, &custom_font, self.options.dpmm)
                 } else {
                     PxScale::from(24.0)
                 };
@@ -300,8 +296,7 @@ impl Drawer {
                         .all(|ch| custom_font.glyph_id(ch) == GlyphId(0));
 
                 if only_notdef {
-                    let decoded =
-                        notdef_decoder::decode_notdef_text(&text_elem.text, font_name);
+                    let decoded = notdef_decoder::decode_notdef_text(&text_elem.text, font_name);
                     draw_text_mut(target, COLOR_BLACK, x, y, scale, &self.font, &decoded);
                 } else {
                     draw_text_mut(
