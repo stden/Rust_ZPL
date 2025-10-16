@@ -269,54 +269,52 @@ impl Drawer {
             // Check if a custom font is requested
             if let Some(font_ref) = &text_elem.font
                 && let Some(font_name) = &font_ref.family
+                && let Some(font_data) = stored_fonts.get(font_name)
+                && let Ok(custom_font) = FontVec::try_from_vec(font_data.clone())
             {
-                if let Some(font_data) = stored_fonts.get(font_name) {
-                    if let Ok(custom_font) = FontVec::try_from_vec(font_data.clone()) {
-                        let scale = if let Some(height) = font_ref.height {
-                            font_metrics::calculate_font_scale(
-                                height,
-                                &custom_font,
-                                self.options.dpmm,
-                            )
-                        } else {
-                            PxScale::from(24.0)
-                        };
+                let scale = if let Some(height) = font_ref.height {
+                    font_metrics::calculate_font_scale(
+                        height,
+                        &custom_font,
+                        self.options.dpmm,
+                    )
+                } else {
+                    PxScale::from(24.0)
+                };
 
-                        let mut baseline_offset =
-                            font_metrics::calculate_baseline_offset(&custom_font, scale);
+                let mut baseline_offset =
+                    font_metrics::calculate_baseline_offset(&custom_font, scale);
 
-                        // Field blocks (^FB command) require additional vertical adjustment
-                        if text_elem.field_block.is_some() {
-                            const FIELD_BLOCK_VERTICAL_OFFSET: i32 = -10;
-                            baseline_offset += FIELD_BLOCK_VERTICAL_OFFSET;
-                        }
-
-                        let y = (base_y + baseline_offset).max(0);
-
-                        let only_notdef = notdef_renderer::is_notdef_only_font(&custom_font)
-                            || text_elem
-                                .text
-                                .chars()
-                                .all(|ch| custom_font.glyph_id(ch) == GlyphId(0));
-
-                        if only_notdef {
-                            let decoded =
-                                notdef_decoder::decode_notdef_text(&text_elem.text, font_name);
-                            draw_text_mut(target, COLOR_BLACK, x, y, scale, &self.font, &decoded);
-                        } else {
-                            draw_text_mut(
-                                target,
-                                COLOR_BLACK,
-                                x,
-                                y,
-                                scale,
-                                &custom_font,
-                                &text_elem.text,
-                            );
-                        }
-                        return;
-                    }
+                // Field blocks (^FB command) require additional vertical adjustment
+                if text_elem.field_block.is_some() {
+                    const FIELD_BLOCK_VERTICAL_OFFSET: i32 = -10;
+                    baseline_offset += FIELD_BLOCK_VERTICAL_OFFSET;
                 }
+
+                let y = (base_y + baseline_offset).max(0);
+
+                let only_notdef = notdef_renderer::is_notdef_only_font(&custom_font)
+                    || text_elem
+                        .text
+                        .chars()
+                        .all(|ch| custom_font.glyph_id(ch) == GlyphId(0));
+
+                if only_notdef {
+                    let decoded =
+                        notdef_decoder::decode_notdef_text(&text_elem.text, font_name);
+                    draw_text_mut(target, COLOR_BLACK, x, y, scale, &self.font, &decoded);
+                } else {
+                    draw_text_mut(
+                        target,
+                        COLOR_BLACK,
+                        x,
+                        y,
+                        scale,
+                        &custom_font,
+                        &text_elem.text,
+                    );
+                }
+                return;
             }
 
             // Use default font with calibrated metrics
