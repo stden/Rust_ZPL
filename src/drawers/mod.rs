@@ -229,7 +229,15 @@ impl Drawer {
             let base_y = (origin.y + home.y).max(0);
 
             // Apply baseline correction for proper text positioning
-            let baseline_offset = font_metrics::calculate_baseline_offset(&self.font, scale);
+            let mut baseline_offset = font_metrics::calculate_baseline_offset(&self.font, scale);
+            
+            // Field blocks (^FB command) require additional vertical adjustment
+            // Empirical analysis shows consistent -10px offset for block-formatted text
+            if text_elem.field_block.is_some() {
+                const FIELD_BLOCK_VERTICAL_OFFSET: i32 = -10;
+                baseline_offset += FIELD_BLOCK_VERTICAL_OFFSET;
+            }
+            
             let y = (base_y + baseline_offset).max(0);
 
             draw_text_mut(
@@ -274,8 +282,15 @@ impl Drawer {
                             PxScale::from(24.0)
                         };
 
-                        let baseline_offset =
+                        let mut baseline_offset =
                             font_metrics::calculate_baseline_offset(&custom_font, scale);
+                        
+                        // Field blocks (^FB command) require additional vertical adjustment
+                        if text_elem.field_block.is_some() {
+                            const FIELD_BLOCK_VERTICAL_OFFSET: i32 = -10;
+                            baseline_offset += FIELD_BLOCK_VERTICAL_OFFSET;
+                        }
+                        
                         let y = (base_y + baseline_offset).max(0);
 
                         let only_notdef = notdef_renderer::is_notdef_only_font(&custom_font)
@@ -314,7 +329,14 @@ impl Drawer {
             };
 
             // Apply baseline correction for proper text positioning
-            let baseline_offset = font_metrics::calculate_baseline_offset(&self.font, scale);
+            let mut baseline_offset = font_metrics::calculate_baseline_offset(&self.font, scale);
+            
+            // Field blocks (^FB command) require additional vertical adjustment
+            if text_elem.field_block.is_some() {
+                const FIELD_BLOCK_VERTICAL_OFFSET: i32 = -10;
+                baseline_offset += FIELD_BLOCK_VERTICAL_OFFSET;
+            }
+            
             let y = (base_y + baseline_offset).max(0);
 
             draw_text_mut(

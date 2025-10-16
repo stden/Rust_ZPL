@@ -1,0 +1,1029 @@
+🧪 Visual Regression Test Suite
+================================
+
+📁 Found 129 golden images
+
+📄 Found 110 ZPL test files
+
+DEBUG barcode rendering:
+  symbology: QR
+  barcode.height field: Some(10)
+  using height: 10
+  module_width: 2
+  mode: None
+  data length: 22
+  [QR] Encoding data: QA,https://example.com (22 bytes)
+  [QR] Estimated size: 100 × 100 (module_width=2)
+  [QR] Actual size from rxing: 100 × 100
+DEBUG barcode rendering:
+  symbology: Code39
+  barcode.height field: Some(107)
+  using height: 107
+  module_width: 2
+  mode: Some("N")
+  data length: 8
+  [Code39] Encoding data: 1AAAAAAA
+  [Code39] Actual size: 208 × 107
+DEBUG barcode rendering:
+  symbology: Code128
+  barcode.height field: Some(166)
+  using height: 166
+  module_width: 3
+  mode: Some("N")
+  data length: 20
+  [Code128] Module width (px per module): 3
+  [Code128] Original data: AMZNCC00000010000000
+  [Code128] Mode: Some("N")
+  [Code128] Processed data: AMZNCC00000010000000
+  [Code128] Module count: 189, margin: 10, width(px): 627, height(px): 166
+DEBUG barcode rendering:
+  symbology: Code128
+  barcode.height field: Some(80)
+  using height: 80
+  module_width: 2
+  mode: Some("N")
+  data length: 12
+  [Code128] Module width (px per module): 2
+  [Code128] Original data: ASSET2025789
+  [Code128] Mode: Some("N")
+  [Code128] Processed data: ASSET2025789
+  [Code128] Module count: 145, margin: 10, width(px): 330, height(px): 80
+DEBUG barcode rendering:
+  symbology: Aztec
+  barcode.height field: Some(10)
+  using height: 10
+  module_width: 2
+  mode: None
+  data length: 40
+  ⚠️  Barcode type Aztec not yet implemented, using stub
+DEBUG barcode rendering:
+  symbology: Aztec
+  barcode.height field: Some(10)
+  using height: 10
+  module_width: 2
+  mode: None
+  data length: 40
+  ⚠️  Barcode type Aztec not yet implemented, using stub
+DEBUG barcode rendering:
+  symbology: Aztec
+  barcode.height field: Some(10)
+  using height: 10
+  module_width: 2
+  mode: None
+  data length: 40
+  ⚠️  Barcode type Aztec not yet implemented, using stub
+DEBUG barcode rendering:
+  symbology: Aztec
+  barcode.height field: Some(10)
+  using height: 10
+  module_width: 2
+  mode: None
+  data length: 40
+  ⚠️  Barcode type Aztec not yet implemented, using stub
+DEBUG barcode rendering:
+  symbology: Code128
+  barcode.height field: Some(100)
+  using height: 100
+  module_width: 2
+  mode: Some("N")
+  data length: 6
+  [Code128] Module width (px per module): 2
+  [Code128] Original data: ABC123
+  [Code128] Mode: Some("N")
+  [Code128] Processed data: ABC123
+  [Code128] Module count: 101, margin: 10, width(px): 242, height(px): 100
+DEBUG barcode rendering:
+  symbology: Code128
+  barcode.height field: Some(200)
+  using height: 200
+  module_width: 3
+  mode: Some("N")
+  data length: 36
+  [Code128] Module width (px per module): 3
+  [Code128] Original data: ñ9632080400200044387502171053828143
+  [Code128] Mode: Some("N")
+  [Code128] Processed data: ñ9632080400200044387502171053828143
+  [Code128] Module count: 233, margin: 10, width(px): 759, height(px): 200
+DEBUG barcode rendering:
+  symbology: Code128
+  barcode.height field: Some(200)
+  using height: 200
+  module_width: 2
+  mode: Some("N")
+  data length: 36
+  [Code128] Module width (px per module): 2
+  [Code128] Original data: ñ9632080400200044387502171053828143
+  [Code128] Mode: Some("N")
+  [Code128] Processed data: ñ9632080400200044387502171053828143
+  [Code128] Module count: 233, margin: 10, width(px): 506, height(px): 200
+DEBUG barcode rendering:
+  symbology: Code128
+  barcode.height field: Some(200)
+  using height: 200
+  module_width: 2
+  mode: Some("N")
+  data length: 36
+  [Code128] Module width (px per module): 2
+  [Code128] Original data: ñ9632080400200044387502171053828143
+  [Code128] Mode: Some("N")
+  [Code128] Processed data: ñ9632080400200044387502171053828143
+  [Code128] Module count: 233, margin: 10, width(px): 506, height(px): 200
+DEBUG barcode rendering:
+  symbology: Code128
+  barcode.height field: Some(200)
+  using height: 200
+  module_width: 2
+  mode: Some("A")
+  data length: 36
+  [Code128] Module width (px per module): 2
+  [Code128] Original data: >;9632080400200044387502171053828143
+  [Code128] Mode: Some("A")
+  [Code128] Processed data: 9632080400200044387502171053828143
+  [Code128] Module count: 244, margin: 10, width(px): 528, height(px): 200
+DEBUG barcode rendering:
+  symbology: Code128
+  barcode.height field: Some(200)
+  using height: 200
+  module_width: 2
+  mode: Some("D")
+  data length: 34
+  [Code128] Module width (px per module): 2
+  [Code128] Original data: 9632080400200044387502171053828143
+  [Code128] Mode: Some("D")
+  [Code128] Processed data: ñ9632080400200044387502171053828143
+  [Code128] Module count: 233, margin: 10, width(px): 506, height(px): 200
+DEBUG barcode rendering:
+  symbology: Code128
+  barcode.height field: Some(200)
+  using height: 200
+  module_width: 2
+  mode: Some("N")
+  data length: 36
+  [Code128] Module width (px per module): 2
+  [Code128] Original data: ñ9632080400200044387502171053828143
+  [Code128] Mode: Some("N")
+  [Code128] Processed data: ñ9632080400200044387502171053828143
+  [Code128] Module count: 233, margin: 10, width(px): 506, height(px): 200
+DEBUG barcode rendering:
+  symbology: Code128
+  barcode.height field: Some(100)
+  using height: 100
+  module_width: 3
+  mode: Some("N")
+  data length: 25
+  [Code128] Module width (px per module): 3
+  [Code128] Original data: ñ382436CODE128ô52375152
+  [Code128] Mode: Some("N")
+  [Code128] Processed data: ñ382436CODE128ô52375152
+  [Code128] Module count: 233, margin: 10, width(px): 759, height(px): 100
+DEBUG barcode rendering:
+  symbology: Code128
+  barcode.height field: Some(200)
+  using height: 200
+  module_width: 2
+  mode: Some("U")
+  data length: 34
+  [Code128] Module width (px per module): 2
+  [Code128] Original data: 9632080400200044387502171053828143
+  [Code128] Mode: Some("U")
+  [Code128] Processed data: 96320804002000443874
+  [Code128] Module count: 167, margin: 10, width(px): 374, height(px): 200
+DEBUG barcode rendering:
+  symbology: Code128
+  barcode.height field: Some(200)
+  using height: 200
+  module_width: 2
+  mode: Some("N")
+  data length: 36
+  [Code128] Module width (px per module): 2
+  [Code128] Original data: ñ9632080400200044387502171053828143
+  [Code128] Mode: Some("N")
+  [Code128] Processed data: ñ9632080400200044387502171053828143
+  [Code128] Module count: 233, margin: 10, width(px): 506, height(px): 200
+DEBUG barcode rendering:
+  symbology: Code128
+  barcode.height field: Some(100)
+  using height: 100
+  module_width: 2
+  mode: Some("N")
+  data length: 6
+  [Code128] Module width (px per module): 2
+  [Code128] Original data: 123456
+  [Code128] Mode: Some("N")
+  [Code128] Processed data: 123456
+  [Code128] Forcing Code Set C for numeric payload
+  [Code128] Module count: 68, margin: 10, width(px): 176, height(px): 100
+DEBUG barcode rendering:
+  symbology: Code128
+  barcode.height field: Some(100)
+  using height: 100
+  module_width: 2
+  mode: Some("N")
+  data length: 6
+  [Code128] Module width (px per module): 2
+  [Code128] Original data: ABC123
+  [Code128] Mode: Some("N")
+  [Code128] Processed data: ABC123
+  [Code128] Module count: 101, margin: 10, width(px): 242, height(px): 100
+DEBUG barcode rendering:
+  symbology: Code128
+  barcode.height field: Some(100)
+  using height: 100
+  module_width: 2
+  mode: Some("N")
+  data length: 6
+  [Code128] Module width (px per module): 2
+  [Code128] Original data: 123456
+  [Code128] Mode: Some("N")
+  [Code128] Processed data: 123456
+  [Code128] Forcing Code Set C for numeric payload
+  [Code128] Module count: 68, margin: 10, width(px): 176, height(px): 100
+DEBUG barcode rendering:
+  symbology: Code39
+  barcode.height field: Some(150)
+  using height: 150
+  module_width: 2
+  mode: Some("N")
+  data length: 11
+  [Code39] Encoding data: TEST-CODE39
+  [Code39] Actual size: 286 × 150
+DEBUG barcode rendering:
+  symbology: Aztec
+  barcode.height field: Some(10)
+  using height: 10
+  module_width: 2
+  mode: None
+  data length: 9
+  ⚠️  Barcode type Aztec not yet implemented, using stub
+DEBUG barcode rendering:
+  symbology: Code128
+  barcode.height field: Some(70)
+  using height: 70
+  module_width: 2
+  mode: Some("N")
+  data length: 5
+  [Code128] Module width (px per module): 2
+  [Code128] Original data: 12345
+  [Code128] Mode: Some("N")
+  [Code128] Processed data: 12345
+  [Code128] Module count: 79, margin: 10, width(px): 198, height(px): 70
+DEBUG barcode rendering:
+  symbology: Code128
+  barcode.height field: Some(100)
+  using height: 100
+  module_width: 3
+  mode: Some("N")
+  data length: 8
+  [Code128] Module width (px per module): 3
+  [Code128] Original data: 12345678
+  [Code128] Mode: Some("N")
+  [Code128] Processed data: 12345678
+  [Code128] Forcing Code Set C for numeric payload
+  [Code128] Module count: 79, margin: 10, width(px): 297, height(px): 100
+DEBUG barcode rendering:
+  symbology: QR
+  barcode.height field: Some(10)
+  using height: 10
+  module_width: 3
+  mode: None
+  data length: 20
+  [QR] Encoding data: QA,Tracking:12345678 (20 bytes)
+  [QR] Estimated size: 100 × 100 (module_width=3)
+  [QR] Actual size from rxing: 100 × 100
+DEBUG barcode rendering:
+  symbology: Code128
+  barcode.height field: Some(100)
+  using height: 100
+  module_width: 3
+  mode: Some("N")
+  data length: 10
+  [Code128] Module width (px per module): 3
+  [Code128] Original data: TRACK12345
+  [Code128] Mode: Some("N")
+  [Code128] Processed data: TRACK12345
+  [Code128] Module count: 134, margin: 10, width(px): 462, height(px): 100
+DEBUG barcode rendering:
+  symbology: QR
+  barcode.height field: Some(10)
+  using height: 10
+  module_width: 3
+  mode: None
+  data length: 26
+  [QR] Encoding data: QA,https://www.example.com (26 bytes)
+  [QR] Estimated size: 100 × 100 (module_width=3)
+  [QR] Actual size from rxing: 100 × 100
+DEBUG barcode rendering:
+  symbology: Datamatrix
+  barcode.height field: Some(10)
+  using height: 10
+  module_width: 3
+  mode: None
+  data length: 13
+  ⚠️  Barcode type Datamatrix not yet implemented, using stub
+DEBUG barcode rendering:
+  symbology: Datamatrix
+  barcode.height field: Some(10)
+  using height: 10
+  module_width: 2
+  mode: None
+  data length: 15
+  ⚠️  Barcode type Datamatrix not yet implemented, using stub
+DEBUG barcode rendering:
+  symbology: Code128
+  barcode.height field: Some(160)
+  using height: 160
+  module_width: 4
+  mode: Some("D")
+  data length: 8
+  [Code128] Module width (px per module): 4
+  [Code128] Original data: 42053238
+  [Code128] Mode: Some("D")
+  [Code128] Processed data: ñ42053238
+  [Code128] Module count: 90, margin: 10, width(px): 440, height(px): 160
+DEBUG barcode rendering:
+  symbology: Code128
+  barcode.height field: Some(240)
+  using height: 240
+  module_width: 4
+  mode: Some("D")
+  data length: 18
+  [Code128] Module width (px per module): 4
+  [Code128] Original data: 573313433000000000
+  [Code128] Mode: Some("D")
+  [Code128] Processed data: ñ573313433000000000
+  [Code128] Module count: 145, margin: 10, width(px): 660, height(px): 240
+DEBUG barcode rendering:
+  symbology: Code128
+  barcode.height field: Some(259)
+  using height: 259
+  module_width: 3
+  mode: Some("N")
+  data length: 26
+  [Code128] Module width (px per module): 3
+  [Code128] Original data: \u003e:D@5BBLQZJNBNDSAAA6J
+  [Code128] Mode: Some("N")
+  [Code128] Processed data: \u003e:D@5BBLQZJNBNDSAAA6J
+  [Code128] Module count: 321, margin: 10, width(px): 1023, height(px): 259
+DEBUG barcode rendering:
+  symbology: Datamatrix
+  barcode.height field: Some(7)
+  using height: 7
+  module_width: 10
+  mode: Some("1")
+  data length: 19
+  ⚠️  Barcode type Datamatrix not yet implemented, using stub
+DEBUG barcode rendering:
+  symbology: Code128
+  barcode.height field: Some(70)
+  using height: 70
+  module_width: 2
+  mode: Some("N")
+  data length: 7
+  [Code128] Module width (px per module): 2
+  [Code128] Original data: \u003e:
+  [Code128] Mode: Some("N")
+  [Code128] Processed data: \u003e:
+  [Code128] Module count: 112, margin: 10, width(px): 264, height(px): 70
+DEBUG barcode rendering:
+  symbology: Code128
+  barcode.height field: Some(208)
+  using height: 208
+  module_width: 3
+  mode: Some("D")
+  data length: 26
+  [Code128] Module width (px per module): 3
+  [Code128] Original data: 40327660015+99000942000000
+  [Code128] Mode: Some("D")
+  [Code128] Processed data: ñ40327660015+99000942000000
+  [Code128] Module count: 222, margin: 10, width(px): 726, height(px): 208
+DEBUG barcode rendering:
+  symbology: Code128
+  barcode.height field: Some(208)
+  using height: 208
+  module_width: 4
+  mode: Some("D")
+  data length: 18
+  [Code128] Module width (px per module): 4
+  [Code128] Original data: 222200000000000000
+  [Code128] Mode: Some("D")
+  [Code128] Processed data: ñ222200000000000000
+  [Code128] Module count: 145, margin: 10, width(px): 660, height(px): 208
+DEBUG barcode rendering:
+  symbology: Code128
+  barcode.height field: Some(80)
+  using height: 80
+  module_width: 2
+  mode: Some("N")
+  data length: 9
+  [Code128] Module width (px per module): 2
+  [Code128] Original data: 123456789
+  [Code128] Mode: Some("N")
+  [Code128] Processed data: 123456789
+  [Code128] Module count: 101, margin: 10, width(px): 242, height(px): 80
+DEBUG barcode rendering:
+  symbology: Code128
+  barcode.height field: Some(80)
+  using height: 80
+  module_width: 3
+  mode: Some("N")
+  data length: 9
+  [Code128] Module width (px per module): 3
+  [Code128] Original data: 123456789
+  [Code128] Mode: Some("N")
+  [Code128] Processed data: 123456789
+  [Code128] Module count: 101, margin: 10, width(px): 363, height(px): 80
+DEBUG barcode rendering:
+  symbology: Code128
+  barcode.height field: Some(80)
+  using height: 80
+  module_width: 5
+  mode: Some("N")
+  data length: 9
+  [Code128] Module width (px per module): 5
+  [Code128] Original data: 123456789
+  [Code128] Mode: Some("N")
+  [Code128] Processed data: 123456789
+  [Code128] Module count: 101, margin: 10, width(px): 605, height(px): 80
+DEBUG barcode rendering:
+  symbology: Code128
+  barcode.height field: Some(150)
+  using height: 150
+  module_width: 3
+  mode: Some("N")
+  data length: 9
+  [Code128] Module width (px per module): 3
+  [Code128] Original data: 123456789
+  [Code128] Mode: Some("N")
+  [Code128] Processed data: 123456789
+  [Code128] Module count: 101, margin: 10, width(px): 363, height(px): 150
+DEBUG barcode rendering:
+  symbology: Pdf417
+  barcode.height field: Some(10)
+  using height: 10
+  module_width: 2
+  mode: None
+  data length: 248
+  ⚠️  Barcode type Pdf417 not yet implemented, using stub
+DEBUG barcode rendering:
+  symbology: Code128
+  barcode.height field: Some(200)
+  using height: 200
+  module_width: 3
+  mode: Some("N")
+  data length: 36
+  [Code128] Module width (px per module): 3
+  [Code128] Original data: ñ9632080400200044387500271053820000
+  [Code128] Mode: Some("N")
+  [Code128] Processed data: ñ9632080400200044387500271053820000
+  [Code128] Module count: 233, margin: 10, width(px): 759, height(px): 200
+DEBUG barcode rendering:
+  symbology: Code128
+  barcode.height field: Some(60)
+  using height: 60
+  module_width: 2
+  mode: Some("N")
+  data length: 12
+  [Code128] Module width (px per module): 2
+  [Code128] Original data: 850123456789
+  [Code128] Mode: Some("N")
+  [Code128] Processed data: 850123456789
+  [Code128] Forcing Code Set C for numeric payload
+  [Code128] Module count: 101, margin: 10, width(px): 242, height(px): 60
+DEBUG barcode rendering:
+  symbology: Datamatrix
+  barcode.height field: Some(4)
+  using height: 4
+  module_width: 2
+  mode: None
+  data length: 90
+  ⚠️  Barcode type Datamatrix not yet implemented, using stub
+DEBUG barcode rendering:
+  symbology: Interleaved2of5
+  barcode.height field: Some(75)
+  using height: 75
+  module_width: 3
+  mode: Some("N")
+  data length: 12
+  [ITF] Encoding data: 063070246563
+  [ITF] Estimated width: 252, height: 75
+  [ITF] Actual size: 252 × 75
+DEBUG barcode rendering:
+  symbology: Datamatrix
+  barcode.height field: Some(4)
+  using height: 4
+  module_width: 3
+  mode: None
+  data length: 51
+  ⚠️  Barcode type Datamatrix not yet implemented, using stub
+DEBUG barcode rendering:
+  symbology: Code128
+  barcode.height field: Some(240)
+  using height: 240
+  module_width: 5
+  mode: Some("A")
+  data length: 20
+  [Code128] Module width (px per module): 5
+  [Code128] Original data: 00770000000000000000
+  [Code128] Mode: Some("A")
+  [Code128] Processed data: 00770000000000000000
+  [Code128] Forcing Code Set C for numeric payload
+  [Code128] Module count: 145, margin: 10, width(px): 825, height(px): 240
+  [Code128] SSCC detected: 7700 0000 0000 0000 00
+  [Code128] Added SSCC lines at (325, 242) and (388, 260)
+DEBUG barcode rendering:
+  symbology: Code128
+  barcode.height field: Some(70)
+  using height: 70
+  module_width: 2
+  mode: Some("N")
+  data length: 13
+  [Code128] Module width (px per module): 2
+  [Code128] Original data: INV2025001234
+  [Code128] Mode: Some("N")
+  [Code128] Processed data: INV2025001234
+  [Code128] Module count: 134, margin: 10, width(px): 308, height(px): 70
+DEBUG barcode rendering:
+  symbology: Interleaved2of5
+  barcode.height field: Some(100)
+  using height: 100
+  module_width: 2
+  mode: Some("N")
+  data length: 8
+  [ITF] Encoding data: 12345678
+  [ITF] Estimated width: 112, height: 100
+  [ITF] Actual size: 112 × 100
+DEBUG barcode rendering:
+  symbology: Code128
+  barcode.height field: Some(104)
+  using height: 104
+  module_width: 4
+  mode: Some("N")
+  data length: 10
+  [Code128] Module width (px per module): 4
+  [Code128] Original data: ñ42077082
+  [Code128] Mode: Some("N")
+  [Code128] Processed data: ñ42077082
+  [Code128] Module count: 90, margin: 10, width(px): 440, height(px): 104
+DEBUG barcode rendering:
+  symbology: Code128
+  barcode.height field: Some(256)
+  using height: 256
+  module_width: 4
+  mode: Some("N")
+  data length: 22
+  [Code128] Module width (px per module): 4
+  [Code128] Original data: ñ00000280280000000680
+  [Code128] Mode: Some("N")
+  [Code128] Processed data: ñ00000280280000000680
+  [Code128] Module count: 156, margin: 10, width(px): 704, height(px): 256
+  [Code128] SSCC detected: 0002 8028 0000 0006 80
+  [Code128] Added SSCC lines at (265, 258) and (328, 276)
+DEBUG barcode rendering:
+  symbology: Code128
+  barcode.height field: Some(110)
+  using height: 110
+  module_width: 4
+  mode: Some("N")
+  data length: 10
+  [Code128] Module width (px per module): 4
+  [Code128] Original data: ñ42054956
+  [Code128] Mode: Some("N")
+  [Code128] Processed data: ñ42054956
+  [Code128] Module count: 90, margin: 10, width(px): 440, height(px): 110
+DEBUG barcode rendering:
+  symbology: Code128
+  barcode.height field: Some(276)
+  using height: 276
+  module_width: 4
+  mode: Some("N")
+  data length: 22
+  [Code128] Module width (px per module): 4
+  [Code128] Original data: ñ00000123455555555558
+  [Code128] Mode: Some("N")
+  [Code128] Processed data: ñ00000123455555555558
+  [Code128] Module count: 156, margin: 10, width(px): 704, height(px): 276
+  [Code128] SSCC detected: 0001 2345 5555 5555 58
+  [Code128] Added SSCC lines at (265, 278) and (328, 296)
+DEBUG barcode rendering:
+  symbology: Code128
+  barcode.height field: Some(270)
+  using height: 270
+  module_width: 5
+  mode: Some("N")
+  data length: 8
+  [Code128] Module width (px per module): 5
+  [Code128] Original data: 12345678
+  [Code128] Mode: Some("N")
+  [Code128] Processed data: 12345678
+  [Code128] Forcing Code Set C for numeric payload
+  [Code128] Module count: 79, margin: 10, width(px): 495, height(px): 270
+DEBUG barcode rendering:
+  symbology: Code128
+  barcode.height field: Some(100)
+  using height: 100
+  module_width: 3
+  mode: Some("N")
+  data length: 8
+  [Code128] Module width (px per module): 3
+  [Code128] Original data: 12345678
+  [Code128] Mode: Some("N")
+  [Code128] Processed data: 12345678
+  [Code128] Forcing Code Set C for numeric payload
+  [Code128] Module count: 79, margin: 10, width(px): 297, height(px): 100
+DEBUG barcode rendering:
+  symbology: Code128
+  barcode.height field: Some(100)
+  using height: 100
+  module_width: 3
+  mode: Some("N")
+  data length: 8
+  [Code128] Module width (px per module): 3
+  [Code128] Original data: 12345678
+  [Code128] Mode: Some("N")
+  [Code128] Processed data: 12345678
+  [Code128] Forcing Code Set C for numeric payload
+  [Code128] Module count: 79, margin: 10, width(px): 297, height(px): 100
+DEBUG barcode rendering:
+  symbology: QR
+  barcode.height field: Some(10)
+  using height: 10
+  module_width: 3
+  mode: None
+  data length: 8
+  [QR] Encoding data: QA,Track (8 bytes)
+  [QR] Estimated size: 100 × 100 (module_width=3)
+  [QR] Actual size from rxing: 100 × 100
+DEBUG barcode rendering:
+  symbology: QR
+  barcode.height field: Some(10)
+  using height: 10
+  module_width: 2
+  mode: None
+  data length: 22
+  [QR] Encoding data: QA,https://example.com (22 bytes)
+  [QR] Estimated size: 100 × 100 (module_width=2)
+  [QR] Actual size from rxing: 100 × 100
+DEBUG barcode rendering:
+  symbology: QR
+  barcode.height field: Some(10)
+  using height: 10
+  module_width: 2
+  mode: None
+  data length: 26
+  [QR] Encoding data: QA,john.smith@techcorp.com (26 bytes)
+  [QR] Estimated size: 100 × 100 (module_width=2)
+  [QR] Actual size from rxing: 100 × 100
+DEBUG barcode rendering:
+  symbology: Pdf417
+  barcode.height field: Some(6)
+  using height: 6
+  module_width: 2
+  mode: None
+  data length: 74
+  ⚠️  Barcode type Pdf417 not yet implemented, using stub
+DEBUG barcode rendering:
+  symbology: Aztec
+  barcode.height field: Some(10)
+  using height: 10
+  module_width: 2
+  mode: None
+  data length: 378
+  ⚠️  Barcode type Aztec not yet implemented, using stub
+DEBUG barcode rendering:
+  symbology: Code128
+  barcode.height field: Some(206)
+  using height: 206
+  module_width: 3
+  mode: Some("A")
+  data length: 28
+  [Code128] Module width (px per module): 3
+  [Code128] Original data: %002100003015151800000000000
+  [Code128] Mode: Some("A")
+  [Code128] Processed data: %002100003015151800000000000
+  [Code128] Module count: 211, margin: 10, width(px): 693, height(px): 206
+DEBUG barcode rendering:
+  symbology: Code128
+  barcode.height field: Some(10)
+  using height: 10
+  module_width: 3
+  mode: Some("N")
+  data length: 12
+  [Code128] Module width (px per module): 3
+  [Code128] Original data: PX6719400000
+  [Code128] Mode: Some("N")
+  [Code128] Processed data: PX6719400000
+  [Code128] Module count: 123, margin: 10, width(px): 429, height(px): 10
+DEBUG barcode rendering:
+  symbology: Datamatrix
+  barcode.height field: Some(6)
+  using height: 6
+  module_width: 3
+  mode: None
+  data length: 12
+  ⚠️  Barcode type Datamatrix not yet implemented, using stub
+DEBUG barcode rendering:
+  symbology: QR
+  barcode.height field: Some(10)
+  using height: 10
+  module_width: 2
+  mode: None
+  data length: 103
+  [QR] Encoding data: LA,{"orderId":"528173","pincode":"40259","parcels":1,"parcelId":"7f9753ad-a865-4769-94e9-7b9ef3c500e9"} (103 bytes)
+  [QR] Estimated size: 100 × 100 (module_width=2)
+  [QR] Actual size from rxing: 100 × 100
+DEBUG barcode rendering:
+  symbology: QR
+  barcode.height field: Some(10)
+  using height: 10
+  module_width: 2
+  mode: None
+  data length: 103
+  [QR] Encoding data: LA,{"orderId":"528173","pincode":"40259","parcels":1,"parcelId":"7f9753ad-a865-4769-94e9-7b9ef3c500e9"} (103 bytes)
+  [QR] Estimated size: 100 × 100 (module_width=2)
+  [QR] Actual size from rxing: 100 × 100
+DEBUG barcode rendering:
+  symbology: Code128
+  barcode.height field: Some(200)
+  using height: 200
+  module_width: 3
+  mode: Some("N")
+  data length: 18
+  [Code128] Module width (px per module): 3
+  [Code128] Original data: 011112230000002326
+  [Code128] Mode: Some("N")
+  [Code128] Processed data: 011112230000002326
+  [Code128] Forcing Code Set C for numeric payload
+  [Code128] Module count: 134, margin: 10, width(px): 462, height(px): 200
+DEBUG barcode rendering:
+  symbology: Code39
+  barcode.height field: Some(170)
+  using height: 170
+  module_width: 3
+  mode: Some("N")
+  data length: 13
+  [Code39] Encoding data: LB600000000NO
+  [Code39] Actual size: 507 × 170
+DEBUG barcode rendering:
+  symbology: Code128
+  barcode.height field: Some(100)
+  using height: 100
+  module_width: 2
+  mode: Some("N")
+  data length: 10
+  [Code128] Module width (px per module): 2
+  [Code128] Original data: WGT3000BLK
+  [Code128] Mode: Some("N")
+  [Code128] Processed data: WGT3000BLK
+  [Code128] Module count: 145, margin: 10, width(px): 330, height(px): 100
+DEBUG barcode rendering:
+  symbology: QR
+  barcode.height field: Some(10)
+  using height: 10
+  module_width: 2
+  mode: None
+  data length: 36
+  [QR] Encoding data: QA,https://example.com/product/12345 (36 bytes)
+  [QR] Estimated size: 100 × 100 (module_width=2)
+  [QR] Actual size from rxing: 100 × 100
+DEBUG barcode rendering:
+  symbology: QR
+  barcode.height field: Some(100)
+  using height: 100
+  module_width: 3
+  mode: None
+  data length: 12
+  [QR] Encoding data: EXAMPLE CODE (12 bytes)
+  [QR] Estimated size: 100 × 100 (module_width=3)
+  [QR] Actual size from rxing: 100 × 100
+DEBUG barcode rendering:
+  symbology: QR
+  barcode.height field: Some(10)
+  using height: 10
+  module_width: 2
+  mode: None
+  data length: 14
+  [QR] Encoding data: QA,Hello World (14 bytes)
+  [QR] Estimated size: 100 × 100 (module_width=2)
+  [QR] Actual size from rxing: 100 × 100
+DEBUG barcode rendering:
+  symbology: QR
+  barcode.height field: Some(10)
+  using height: 10
+  module_width: 2
+  mode: None
+  data length: 74
+  [QR] Encoding data: QA,https://system.com/#0000000000:test@ingrid.com:merchant?languageCode=no (74 bytes)
+  [QR] Estimated size: 100 × 100 (module_width=2)
+  [QR] Actual size from rxing: 100 × 100
+DEBUG barcode rendering:
+  symbology: Code128
+  barcode.height field: Some(100)
+  using height: 100
+  module_width: 2
+  mode: Some("N")
+  data length: 18
+  [Code128] Module width (px per module): 2
+  [Code128] Original data: 1Z999AA10123456784
+  [Code128] Mode: Some("N")
+  [Code128] Processed data: 1Z999AA10123456784
+  [Code128] Module count: 189, margin: 10, width(px): 418, height(px): 100
+DEBUG barcode rendering:
+  symbology: Code128
+  barcode.height field: Some(183)
+  using height: 183
+  module_width: 4
+  mode: Some("A")
+  data length: 18
+  [Code128] Module width (px per module): 4
+  [Code128] Original data: 996000000000000000
+  [Code128] Mode: Some("A")
+  [Code128] Processed data: 996000000000000000
+  [Code128] Forcing Code Set C for numeric payload
+  [Code128] Module count: 134, margin: 10, width(px): 616, height(px): 183
+DEBUG barcode rendering:
+  symbology: Code128
+  barcode.height field: Some(70)
+  using height: 70
+  module_width: 2
+  mode: Some("N")
+  data length: 5
+  [Code128] Module width (px per module): 2
+  [Code128] Original data: 12345
+  [Code128] Mode: Some("N")
+  [Code128] Processed data: 12345
+  [Code128] Module count: 79, margin: 10, width(px): 198, height(px): 70
+DEBUG barcode rendering:
+  symbology: QR
+  barcode.height field: Some(10)
+  using height: 10
+  module_width: 2
+  mode: None
+  data length: 97
+  [QR] Encoding data: MA,{"id":"d205df21-fcd8-47fe-bd79-092b1639414a","deliveryNoteNumber":"LS-2025-0001","boxIndex":0} (97 bytes)
+  [QR] Estimated size: 100 × 100 (module_width=2)
+  [QR] Actual size from rxing: 100 × 100
+DEBUG barcode rendering:
+  symbology: Maxicode
+  barcode.height field: Some(10)
+  using height: 10
+  module_width: 3
+  mode: Some("3")
+  data length: 96
+  ⚠️  Barcode type Maxicode not yet implemented, using stub
+DEBUG barcode rendering:
+  symbology: Datamatrix
+  barcode.height field: Some(4)
+  using height: 4
+  module_width: 3
+  mode: None
+  data length: 38
+  ⚠️  Barcode type Datamatrix not yet implemented, using stub
+DEBUG barcode rendering:
+  symbology: Maxicode
+  barcode.height field: Some(10)
+  using height: 10
+  module_width: 3
+  mode: Some("2")
+  data length: 114
+  ⚠️  Barcode type Maxicode not yet implemented, using stub
+DEBUG barcode rendering:
+  symbology: Code128
+  barcode.height field: Some(80)
+  using height: 80
+  module_width: 3
+  mode: Some("N")
+  data length: 9
+  [Code128] Module width (px per module): 3
+  [Code128] Original data: 7B-12-C04
+  [Code128] Mode: Some("N")
+  [Code128] Processed data: 7B-12-C04
+  [Code128] Module count: 134, margin: 10, width(px): 462, height(px): 80
+❌❌✅✅✅❌❌❌❌❌❌✅❌❌✅✅✅✅❌✅✅❌❌✅✅❌❌❌❌✅⊘ ⊘ ⊘ ⊘ ⊘ ⊘ ⊘ ❌✅✅✅✅❌❌❌❌❌❌✅✅✅✅✅❌❌✅✅✅✅✅❌✅✅❌❌❌✅✅✅✅✅✅✅❌❌❌✅❌✅✅✅✅✅❌✅✅✅✅✅✅❌❌✅❌✅✅✅✅✅✅✅✅✅✅✅❌❌❌❌✅
+
+📊 Test Results Summary
+=======================
+Total:   110
+Passed:  61 ✅
+Failed:  42 ❌
+Skipped: 7 ⊘  (no golden image)
+
+📋 Detailed Results:
+-------------------
+❌ FAIL  94.03% - advanced_features.zpl
+❌ FAIL  87.75% - amazon.zpl
+✅ PASS  96.25% - asset_tag.zpl
+✅ PASS  95.54% - aztec_ec.zpl
+✅ PASS  98.70% - barcode128.zpl
+❌ FAIL  91.20% - barcode128_default_width.zpl
+❌ FAIL  94.53% - barcode128_line.zpl
+❌ FAIL  94.53% - barcode128_line_above.zpl
+❌ FAIL  93.39% - barcode128_mode_a.zpl
+❌ FAIL  93.55% - barcode128_mode_d.zpl
+❌ FAIL  93.79% - barcode128_mode_n.zpl
+✅ PASS  95.48% - barcode128_mode_n_cba_sets.zpl
+❌ FAIL  94.68% - barcode128_mode_u.zpl
+❌ FAIL  93.97% - barcode128_rotated.zpl
+✅ PASS  98.90% - barcode39.zpl
+✅ PASS  98.70% - barcode_code128.zpl
+✅ PASS  98.90% - barcode_code39.zpl
+✅ PASS  96.11% - barcode_with_rotation.zpl
+❌ FAIL  90.50% - bstc.zpl
+✅ PASS  98.77% - codabar.zpl
+✅ PASS  98.93% - complex_label.zpl
+❌ FAIL  93.38% - complex_layout.zpl
+❌ FAIL  93.22% - complex_multiple_barcodes.zpl
+✅ PASS  98.22% - comprehensive_graphics.zpl
+✅ PASS  98.40% - datamatrix.zpl
+❌ FAIL  90.28% - dbs.zpl
+❌ FAIL  77.10% - dhlecommercetr.zpl
+❌ FAIL  88.81% - dhlpaket.zpl
+❌ FAIL  86.14% - dhlparceluk.zpl
+✅ PASS  99.63% - different_text_2.zpl
+⊘  SKIP   - doc_barcode_by.zpl (no golden)
+⊘  SKIP   - doc_change_font.zpl (no golden)
+⊘  SKIP   - doc_combined_elements.zpl (no golden)
+⊘  SKIP   - doc_comments_fx.zpl (no golden)
+⊘  SKIP   - doc_field_origin.zpl (no golden)
+⊘  SKIP   - doc_full_label_example.zpl (no golden)
+⊘  SKIP   - doc_graphic_circles.zpl (no golden)
+❌ FAIL  88.99% - dpdpl.zpl
+✅ PASS  98.33% - ean13.zpl
+✅ PASS  98.75% - ean13_barcode.zpl
+✅ PASS  97.20% - encodings_013.zpl
+✅ PASS  99.72% - example.zpl
+❌ FAIL   0.00% - examples_barcode_widths.zpl
+❌ FAIL   0.00% - examples_hello_world.zpl
+❌ FAIL   0.00% - examples_shipping_label.zpl
+❌ FAIL   0.00% - examples_simple_receipt.zpl
+❌ FAIL  73.50% - fedex.zpl
+❌ ERROR  - font.zpl (Failed to load golden: Format error decoding Png: Invalid PNG signature.)
+✅ PASS  99.63% - font_command.zpl
+✅ PASS  97.10% - food_label.zpl
+✅ PASS 100.00% - gb_0_height.zpl
+✅ PASS 100.00% - gb_0_width.zpl
+✅ PASS 100.00% - gb_normal.zpl
+❌ ERROR  - gb_rounded.zpl (Failed to load golden: Format error decoding Png: Invalid PNG signature.)
+❌ FAIL  87.09% - glsdk_return.zpl
+✅ PASS  99.91% - graphic_box.zpl
+✅ PASS  99.17% - graphic_circles.zpl
+✅ PASS  99.22% - graphic_diagonal_lines.zpl
+✅ PASS  99.23% - gs1_databar_stacked.zpl
+✅ PASS  99.77% - high_dpi.zpl
+❌ FAIL  91.76% - icapaket.zpl
+✅ PASS  96.85% - inventory_tag.zpl
+✅ PASS  99.01% - itf.zpl
+❌ FAIL  77.77% - jcpenney.zpl
+❌ FAIL  72.42% - kmart.zpl
+❌ FAIL  83.56% - labelary.zpl
+✅ PASS  97.75% - lc_code128.zpl
+✅ PASS  95.75% - lc_complex_layout.zpl
+✅ PASS 100.00% - lc_graphic_box.zpl
+✅ PASS  96.67% - lc_qr.zpl
+✅ PASS  99.81% - low_dpi.zpl
+✅ PASS  97.54% - name_badge.zpl
+✅ PASS  98.62% - pdf417.zpl
+❌ FAIL  78.28% - pnldpd.zpl
+❌ FAIL  85.65% - pocztex.zpl
+❌ FAIL  88.41% - porterbuddy.zpl
+✅ PASS  99.89% - position_1.zpl
+❌ FAIL  91.35% - posten.zpl
+✅ PASS  96.79% - product_barcode.zpl
+✅ PASS  95.98% - qr_code_ft_manual.zpl
+✅ PASS  97.90% - qr_code_label.zpl
+✅ PASS  98.34% - qr_code_offset.zpl
+✅ PASS  99.64% - qrcode.zpl
+❌ FAIL  90.72% - return_qrcode.zpl
+✅ PASS  98.83% - reverse.zpl
+✅ PASS  99.75% - rotation.zpl
+✅ PASS  95.45% - shipping_label.zpl
+✅ PASS  99.49% - simple_text.zpl
+✅ PASS  99.51% - special_characters.zpl
+✅ PASS  99.51% - special_chars.zpl
+❌ FAIL  90.30% - swisspost.zpl
+❌ FAIL  87.87% - test.zpl
+✅ PASS  98.93% - test_complex.zpl
+❌ FAIL  92.69% - text_fallback_default.zpl
+✅ PASS  99.78% - text_fo_b.zpl
+✅ PASS  99.78% - text_fo_i.zpl
+✅ PASS  99.78% - text_fo_n.zpl
+✅ PASS  99.78% - text_fo_r.zpl
+✅ PASS  98.47% - text_ft_auto_pos.zpl
+✅ PASS  99.90% - text_ft_b.zpl
+✅ PASS  99.90% - text_ft_i.zpl
+✅ PASS  99.85% - text_ft_n.zpl
+✅ PASS  99.78% - text_ft_r.zpl
+✅ PASS  98.77% - text_multiline.zpl
+✅ PASS  98.74% - upca.zpl
+❌ ERROR  - upca_barcode.zpl (Failed to load golden: Format error decoding Png: Invalid PNG signature.)
+❌ FAIL  75.42% - ups.zpl
+❌ FAIL  70.14% - ups_surepost.zpl
+❌ FAIL  82.56% - usps.zpl
+✅ PASS  96.03% - warehouse_label.zpl
+
+📈 Average Match: 90.73%
+
+💾 Output files:
+  Rendered:   comparison/regression/
+  Diff:       comparison/regression/diff/
+
+❌ 42 test(s) failed!

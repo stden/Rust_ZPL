@@ -21,16 +21,27 @@ use ab_glyph::{Font, FontVec, PxScale, ScaleFont};
 pub fn calculate_baseline_offset(font: &FontVec, scale: PxScale) -> i32 {
     let scaled_font = font.as_scaled(scale);
     let ascent = scaled_font.ascent();
+    let descent = scaled_font.descent();
+    let font_height = ascent - descent; // descent is negative
 
     // imageproc positions text at top of bounding box
     // We need to move up by the ascent to position at baseline
     // Labelary uses baseline positioning, so we subtract ascent
     //
-    // Add small calibration adjustment to match Labelary's text positioning
-    // Empirical testing shows Labelary positions text ~2px lower than pure baseline
-    const LABELARY_BASELINE_ADJUSTMENT: i32 = -2;
+    // Empirical testing shows Labelary's baseline adjustment varies with font size:
+    // - Small fonts (height < 20): -2px
+    // - Medium fonts (20-40): -3px  
+    // - Large fonts (> 40): -4px
+    // This compensates for rounding and hinting differences
+    let labelary_adjustment = if font_height < 20.0 {
+        -2
+    } else if font_height < 40.0 {
+        -3
+    } else {
+        -4
+    };
 
-    -(ascent.round() as i32) + LABELARY_BASELINE_ADJUSTMENT
+    -(ascent.round() as i32) + labelary_adjustment
 }
 
 /// Calculate proper pixel scale from ZPL height considering font metrics.
