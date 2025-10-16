@@ -30,7 +30,7 @@ pub fn calculate_baseline_offset(font: &FontVec, scale: PxScale) -> i32 {
     //
     // Empirical testing shows Labelary's baseline adjustment varies with font size:
     // - Small fonts (height < 20): -2px
-    // - Medium fonts (20-40): -3px  
+    // - Medium fonts (20-40): -3px
     // - Large fonts (> 40): -4px
     // This compensates for rounding and hinting differences
     let labelary_adjustment = if font_height < 20.0 {
@@ -117,5 +117,18 @@ mod tests {
         // Edge case: zero or very small height
         let scale = calculate_font_scale(1, &font, 8);
         assert!(scale.x > 0.0);
+    }
+
+    #[test]
+    fn test_font_scale_actual_height_debug() {
+        let font_data = include_bytes!("../../resources/DejaVuSans.ttf");
+        let font = FontVec::try_from_vec(font_data.to_vec()).expect("Failed to load font");
+
+        let zpl_height = 56;
+        let scale = calculate_font_scale(zpl_height, &font, 8);
+        let scaled_font = font.as_scaled(scale);
+        let actual_height = scaled_font.ascent() - scaled_font.descent();
+        dbg!(scale.x, actual_height);
+        assert!(actual_height > 0.0);
     }
 }
