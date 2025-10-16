@@ -426,7 +426,7 @@ Simple learning examples for quick start:
 - ✅ All files in `zpl/`
 - 📸 Each file has golden PNG: `<name>_labelary.png`
 
-> If you find a conflict between CLAUDE.md and AGENTS.md, AGENTS.md takes priority — update both files and mention the discrepancy in PR.
+> If you find a conflict between CLAUDE.md and AGENTS.md, CLAUDE.md takes priority — update both files and mention the discrepancy in PR.
 
 
 Run covertion from "zpl/test.zpl" to "zpl/test.png" and compare with "zpl/test_labelary.png", describe differences and fix Rust code!

@@ -23,6 +23,10 @@ jobs:
       with:
         shared-key: "visual-regression"
 
+    - name: Prepare regression directories
+      run: |
+        mkdir -p comparison/regression/diff
+
     - name: Build visual regression test tool
       run: cargo build --release --bin visual_regression_test
       env:
@@ -38,9 +42,19 @@ jobs:
     - name: Parse results
       id: parse
       run: |
-        PASSED=$(grep "Passed:" regression_output.txt | awk '{print $2}')
-        FAILED=$(grep "Failed:" regression_output.txt | awk '{print $2}')
-        AVERAGE=$(grep "Average Match:" regression_output.txt | awk '{print $3}' | tr -d '%')
+        if [ ! -f regression_output.txt ]; then
+          echo "Regression output not found" >&2
+          exit 1
+        fi
+
+        PASSED=$(awk '/Passed:/ {print $2}' regression_output.txt | head -n1)
+        FAILED=$(awk '/Failed:/ {print $2}' regression_output.txt | head -n1)
+        AVERAGE=$(awk '/Average Match:/ {gsub("%", "", $3); print $3}' regression_output.txt | head -n1)
+
+        PASSED=${PASSED:-0}
+        FAILED=${FAILED:-0}
+        AVERAGE=${AVERAGE:-0}
+
         echo "passed=$PASSED" >> $GITHUB_OUTPUT
         echo "failed=$FAILED" >> $GITHUB_OUTPUT
         echo "average=$AVERAGE" >> $GITHUB_OUTPUT
@@ -54,6 +68,7 @@ jobs:
           regression_output.txt
           comparison/regression/*.png
           comparison/regression/diff/*.png
+        if-no-files-found: warn
         retention-days: 7
 
     - name: Comment on PR (if PR)
@@ -82,7 +97,16 @@ jobs:
 
     - name: Check if passing threshold
       run: |
-        AVERAGE=$(grep "Average Match:" regression_output.txt | awk '{print $3}' | tr -d '%')
+        if [ ! -f regression_output.txt ]; then
+          echo "Regression output not found" >&2
+          exit 1
+        fi
+
+        AVERAGE=$(awk '/Average Match:/ {gsub("%", "", $3); print $3}' regression_output.txt | head -n1)
+        if [ -z "$AVERAGE" ]; then
+          echo "❌ Unable to determine average match percentage"
+          exit 1
+        fi
         THRESHOLD=93.0
         echo "Average match: $AVERAGE%"
         echo "Threshold: $THRESHOLD%"

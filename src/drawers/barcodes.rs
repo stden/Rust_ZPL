@@ -128,7 +128,7 @@ fn render_code128_with_mode(
     // Для чисто цифровых данных в режимах, позволяющих автоматику, принудительно используем Code Set C,
     // что совпадает с поведением Labelary/Zebra при длинных SSCC
     let is_numeric = processed_data.chars().all(|c| c.is_ascii_digit());
-    let even_length = processed_data.chars().count() % 2 == 0;
+    let even_length = processed_data.chars().count().is_multiple_of(2);
     if is_numeric && even_length {
         hints.ForceCodeSet = Some("C".to_string());
         eprintln!("  [Code128] Forcing Code Set C for numeric payload");
@@ -194,9 +194,19 @@ fn render_code128_with_mode(
             const BOTTOM_PADDING: i32 = 4;
 
             let primary_height = primary_scale.y.ceil() as i32;
-            let secondary_height = if is_sscc { secondary_scale.y.ceil() as i32 } else { 0 };
-            let text_block_height =
-                TOP_PADDING + primary_height + if is_sscc { LINE_GAP + secondary_height } else { 0 } + BOTTOM_PADDING;
+            let secondary_height = if is_sscc {
+                secondary_scale.y.ceil() as i32
+            } else {
+                0
+            };
+            let text_block_height = TOP_PADDING
+                + primary_height
+                + if is_sscc {
+                    LINE_GAP + secondary_height
+                } else {
+                    0
+                }
+                + BOTTOM_PADDING;
             let total_height = actual_height + text_block_height.max(0) as u32;
 
             let mut img_with_text: RgbaImage = ImageBuffer::from_pixel(
@@ -242,7 +252,8 @@ fn render_code128_with_mode(
                 let line_two = "SSCC";
                 let scaled_secondary = font.as_scaled(secondary_scale);
                 let secondary_width = measure_width(&scaled_secondary, line_two);
-                let text_x_secondary = (((actual_width as f32 - secondary_width) / 2.0).floor() as i32
+                let text_x_secondary = (((actual_width as f32 - secondary_width) / 2.0).floor()
+                    as i32
                     + LABELARY_TEXT_OFFSET)
                     .max(0);
 
@@ -260,7 +271,6 @@ fn render_code128_with_mode(
                     text_x_primary, text_y_primary, text_x_secondary, text_y_secondary
                 );
             }
-
 
             return Ok(img_with_text);
         }

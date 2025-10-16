@@ -25,10 +25,10 @@ pub fn is_notdef_only_font(font: &FontVec) -> bool {
 
     // Extended ASCII (common in Zebra fonts) - check as well.
     for ch in 160u16..=255u16 {
-        if let Some(ch) = char::from_u32(ch as u32) {
-            if font.glyph_id(ch) != GlyphId(0) {
-                return false;
-            }
+        if let Some(ch) = char::from_u32(ch as u32)
+            && font.glyph_id(ch) != GlyphId(0)
+        {
+            return false;
         }
     }
 
