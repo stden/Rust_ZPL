@@ -297,7 +297,20 @@ fn compare_images(img1: &RgbaImage, img2: &RgbaImage) -> (f64, RgbaImage) {
     }
 
     // Calculate match percentage
-    let match_percent = 100.0 * (1.0 - (different_pixels as f64 / total_pixels as f64));
+    let match_percent = if total_pixels == 0 {
+        100.0
+    } else {
+        100.0 * (1.0 - (different_pixels as f64 / total_pixels as f64))
+    };
+
+    if !match_percent.is_finite() {
+        eprintln!(
+            "Warning: match_percent is not finite ({}). This might be due to an overflow.",
+            match_percent
+        );
+        return (0.0, diff);
+    }
+
     (match_percent, diff)
 }
 
@@ -317,4 +330,29 @@ fn pad_image(img: &RgbaImage, target_width: u32, target_height: u32) -> RgbaImag
     }
 
     padded
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use image::RgbaImage;
+
+    #[test]
+    fn test_compare_large_images_no_overflow() {
+        let img1 = RgbaImage::new(4000, 4000);
+        let img2 = RgbaImage::new(4000, 4000);
+
+        let (match_percent, _) = compare_images(&img1, &img2);
+        assert!(match_percent.is_finite());
+        assert_eq!(match_percent, 100.0);
+    }
+
+    #[test]
+    fn test_compare_zero_sized_images() {
+        let img1 = RgbaImage::new(0, 0);
+        let img2 = RgbaImage::new(0, 0);
+
+        let (match_percent, _) = compare_images(&img1, &img2);
+        assert_eq!(match_percent, 100.0);
+    }
 }

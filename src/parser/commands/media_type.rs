@@ -16,6 +16,10 @@ impl CommandHandler for MediaTypeParser {
         command.starts_with("^MT") || command.starts_with("^Mt")
     }
 
+    fn is_pre_label_allowed(&self) -> bool {
+        true
+    }
+
     fn parse(&self, command: &str, state: &mut PrinterState) -> Result<CommandOutput, ParserError> {
         let params = command[3..].trim();
 

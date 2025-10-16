@@ -14,6 +14,10 @@ impl CommandHandler for ImageDeleteHandler {
         command.len() >= 3 && command[..3].eq_ignore_ascii_case("^ID")
     }
 
+    fn is_pre_label_allowed(&self) -> bool {
+        true
+    }
+
     fn parse(&self, command: &str, state: &mut PrinterState) -> Result<CommandOutput, ParserError> {
         let params = &command[3..];
 

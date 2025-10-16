@@ -8,7 +8,7 @@ pub mod images;
 pub mod notdef_decoder;
 pub mod notdef_renderer;
 
-use ab_glyph::{FontVec, PxScale};
+use ab_glyph::{Font, FontVec, GlyphId, PxScale};
 use image::{DynamicImage, ImageEncoder, Rgba, RgbaImage};
 use imageproc::{
     drawing::{
@@ -278,7 +278,13 @@ impl Drawer {
                             font_metrics::calculate_baseline_offset(&custom_font, scale);
                         let y = (base_y + baseline_offset).max(0);
 
-                        if notdef_renderer::is_notdef_only_font(&custom_font) {
+                        let only_notdef = notdef_renderer::is_notdef_only_font(&custom_font)
+                            || text_elem
+                                .text
+                                .chars()
+                                .all(|ch| custom_font.glyph_id(ch) == GlyphId(0));
+
+                        if only_notdef {
                             let decoded =
                                 notdef_decoder::decode_notdef_text(&text_elem.text, font_name);
                             draw_text_mut(target, COLOR_BLACK, x, y, scale, &self.font, &decoded);

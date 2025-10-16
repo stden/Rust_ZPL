@@ -18,6 +18,10 @@ impl CommandHandler for ChangeInternationalHandler {
         command.starts_with("^CI")
     }
 
+    fn is_pre_label_allowed(&self) -> bool {
+        true
+    }
+
     fn parse(
         &self,
         command: &str,

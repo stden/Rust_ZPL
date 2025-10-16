@@ -5,24 +5,34 @@
 //! Standard font rendering libraries skip .notdef glyphs per TrueType spec,
 //! but we need to render them for Zebra compatibility.
 
-use ab_glyph::{Font, FontVec, PxScale, ScaleFont};
+use ab_glyph::{Font, FontVec, GlyphId, PxScale, ScaleFont};
 use image::{Rgba, RgbaImage};
 
 /// Check if a font contains only .notdef glyphs (Zebra non-standard font)
 pub fn is_notdef_only_font(font: &FontVec) -> bool {
-    // Get glyph count
-    let glyph_count = font.glyph_count();
-
-    // If font has very few glyphs (< 50), it's likely a .notdef-only font
-    // Standard fonts have hundreds of glyphs
-    if glyph_count > 50 {
-        return false;
+    if font.glyph_count() <= 1 {
+        return true;
     }
 
-    // Check if first few glyphs are all .notdef variants
-    // We can't directly get glyph names from ab_glyph, but we can infer
-    // from the character count: .notdef-only fonts typically have 10-40 glyphs
-    glyph_count < 50
+    // Printable ASCII range (excluding control chars). If any character
+    // returns a non-zero glyph id we assume the font exposes real glyphs.
+    for ch in 32u8..=126u8 {
+        let glyph_id = font.glyph_id(ch as char);
+        if glyph_id != GlyphId(0) {
+            return false;
+        }
+    }
+
+    // Extended ASCII (common in Zebra fonts) - check as well.
+    for ch in 160u16..=255u16 {
+        if let Some(ch) = char::from_u32(ch as u32) {
+            if font.glyph_id(ch) != GlyphId(0) {
+                return false;
+            }
+        }
+    }
+
+    true
 }
 
 /// Render text using a font with .notdef glyphs

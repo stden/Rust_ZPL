@@ -14,6 +14,10 @@ impl CommandHandler for PrintWidthHandler {
         command.starts_with("^PW") || command.starts_with("^Pw")
     }
 
+    fn is_pre_label_allowed(&self) -> bool {
+        true
+    }
+
     fn parse(&self, command: &str, state: &mut PrinterState) -> Result<CommandOutput, ParserError> {
         let width = command[3..].trim();
 

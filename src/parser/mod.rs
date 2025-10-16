@@ -170,16 +170,13 @@ impl Parser {
                 continue;
             }
 
-            // ^XA and ^XZ are handled above, so any command reaching here is a regular command
-            // Allow setup commands outside ^XA...^XZ (issue #44)
-            // Setup commands configure printer state before label processing
-            if !in_label && !is_setup_command(&command) {
-                return Err(ParserError::UnexpectedCommand(command));
-            }
-
             let mut handled = false;
             for handler in &self.command_parsers {
                 if handler.can_parse(&command) {
+                    if !in_label && !handler.is_pre_label_allowed() {
+                        return Err(ParserError::UnexpectedCommand(command));
+                    }
+
                     handled = true;
                     let output = handler.parse(&command, &mut self.printer_state)?;
                     for kind in output.elements {
@@ -215,61 +212,15 @@ impl Parser {
     }
 }
 
-/// Check if a command is a setup command that can appear outside ^XA...^XZ.
-///
-/// Setup commands configure printer state before label processing starts.
-/// These include media settings, encoding, and graphics downloads.
-///
-/// # Examples
-/// - `^CI28` - Change International Font/Encoding (UTF-8)
-/// - `^MN` - Media Tracking
-/// - `^MM` - Print Mode
-/// - `^LT` - Label Top
-/// - `~DG` - Download Graphics
-/// - `~CC`, `~CD`, `~CT` - Change control characters
-/// - `^ID` - Image Delete
-/// - `^PW` - Print Width
-/// - `^LL` - Label Length
-fn is_setup_command(command: &str) -> bool {
-    // Extract command code (first 2-3 characters after ^ or ~)
-    let cmd_upper = command.to_uppercase();
-
-    // Tilde commands (immediate/setup)
-    if cmd_upper.starts_with("~DG")   // Download Graphics
-        || cmd_upper.starts_with("~DU")   // Download Font
-        || cmd_upper.starts_with("~CC")   // Change Caret
-        || cmd_upper.starts_with("~CD")   // Change Delimiter
-        || cmd_upper.starts_with("~CT")   // Change Tilde
-        || cmd_upper.starts_with("~TA")   // Tilde Absent (disable ~)
-        || cmd_upper.starts_with("~JSN")  // JSON enable
-        || cmd_upper.starts_with("~SD")
-    // Set Darkness
-    {
-        return true;
-    }
-
-    // Caret commands (configuration)
-    if cmd_upper.starts_with("^CI")   // Change International Font
-        || cmd_upper.starts_with("^MN")   // Media Tracking
-        || cmd_upper.starts_with("^MM")   // Print Mode
-        || cmd_upper.starts_with("^MT")   // Media Type
-        || cmd_upper.starts_with("^LT")   // Label Top
-        || cmd_upper.starts_with("^PW")   // Print Width
-        || cmd_upper.starts_with("^LL")   // Label Length
-        || cmd_upper.starts_with("^ID")   // Image Delete
-        || cmd_upper.starts_with("^PO")
-    // Print Orientation
-    {
-        return true;
-    }
-
-    false
-}
-
 /// Trait describing a single command handler (port of Go `CommandParser`).
 pub trait CommandHandler: std::fmt::Debug {
     /// Return true if the handler can process the provided command string.
     fn can_parse(&self, _command: &str) -> bool {
+        false
+    }
+
+    /// Return true if the command is allowed to appear before the ^XA command.
+    fn is_pre_label_allowed(&self) -> bool {
         false
     }
 

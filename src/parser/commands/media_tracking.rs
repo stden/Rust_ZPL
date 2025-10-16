@@ -16,6 +16,10 @@ impl CommandHandler for MediaTrackingParser {
         command.starts_with("^MN") || command.starts_with("^Mn")
     }
 
+    fn is_pre_label_allowed(&self) -> bool {
+        true
+    }
+
     fn parse(&self, command: &str, state: &mut PrinterState) -> Result<CommandOutput, ParserError> {
         let params = command[3..].trim();
         let (mode_raw, distance_raw) = if let Some((mode, distance)) = params.split_once(',') {

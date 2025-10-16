@@ -1,9 +1,12 @@
 //! Barcode rendering utilities using rxing library.
 
-use ab_glyph::{FontVec, PxScale};
+use ab_glyph::{Font, FontVec, PxScale, ScaleFont};
 use image::{ImageBuffer, Rgba, RgbaImage};
 use imageproc::drawing::draw_text_mut;
-use rxing::oned::{CodaBarWriter, Code39Writer, Code128Writer, EAN13Writer, ITFWriter, UPCAWriter};
+use rxing::oned::{
+    CodaBarWriter, Code39Writer, Code128Writer, EAN13Writer, ITFWriter, OneDimensionalCodeWriter,
+    UPCAWriter,
+};
 use rxing::qrcode::QRCodeWriter;
 use rxing::{BarcodeFormat, Writer};
 
@@ -36,7 +39,16 @@ pub fn render_barcode(barcode: &BarcodeElement) -> Result<RgbaImage, String> {
     match &barcode.symbology {
         BarcodeSymbology::Code128 => {
             let mode = barcode.mode.as_deref();
-            render_code128_with_mode(&data_str, module_width, height, mode)
+            let render_human_readable = barcode.print_interpretation.unwrap_or(true);
+            let print_above = barcode.print_above.unwrap_or(false);
+            render_code128_with_mode(
+                &data_str,
+                module_width,
+                height,
+                mode,
+                render_human_readable,
+                print_above,
+            )
         }
         BarcodeSymbology::Code39 => render_code39(&data_str, module_width, height),
         BarcodeSymbology::QR => render_qr(&data_str, module_width, height),
@@ -59,11 +71,11 @@ pub fn render_barcode(barcode: &BarcodeElement) -> Result<RgbaImage, String> {
 ///
 /// # Режимы Code128
 ///
-/// - **Mode A**: Принудительно использует Code Set A (uppercase, digits, control chars).
-///   Устанавливает `ForceCodeSet = "A"` в hints для rxing.
+/// - **Mode A**: Автоматический выбор подсетов (буквально "Auto" в спецификации ^BC).
+///   Специальные последовательности трактуются как литералы, а выбор Code Set отдается энкодеру.
 ///
 /// - **Mode D**: Режим по умолчанию с автоматическим выбором оптимального Code Set.
-///   rxing автоматически выбирает между A/B/C для минимизации ширины штрихкода.
+///   rxing самостоятельно выбирает между A/B/C для минимизации ширины штрихкода.
 ///
 /// - **Mode N**: Normal mode - аналогично D, с автоматическим выбором Code Set.
 ///   rxing использует те же эвристики, что и для режима D.
@@ -94,10 +106,14 @@ fn render_code128_with_mode(
     module_width: u32,
     height: u32,
     mode: Option<&str>,
+    render_human_readable: bool,
+    _print_above: bool,
 ) -> Result<RgbaImage, String> {
     use rxing::EncodeHints;
 
     let writer = Code128Writer;
+    let module_width = module_width.max(1);
+    eprintln!("  [Code128] Module width (px per module): {}", module_width);
 
     // Обработка ZPL escape-последовательностей и преобразование в Unicode символы rxing
     let processed_data = preprocess_code128_data(data, mode);
@@ -106,114 +122,148 @@ fn render_code128_with_mode(
     eprintln!("  [Code128] Mode: {:?}", mode);
     eprintln!("  [Code128] Processed data: {}", processed_data);
 
-    // Calibration for Zebra/Labelary compatibility
-    // Code128: ~11 modules per character
-    // Empirical calibration factor 0.9 provides best match with Labelary
-    // (tested values: 1.0 = too wide, 0.9 = optimal, <0.9 = too narrow)
-    const ZEBRA_WIDTH_CALIBRATION: f32 = 0.9;
-    let raw_width = processed_data.len() as f32 * 11.0 * module_width as f32;
-    let estimated_width = (raw_width * ZEBRA_WIDTH_CALIBRATION) as u32;
-    let estimated_width = estimated_width.max(100);
-
-    eprintln!(
-        "  [Code128] Raw width: {:.0}, calibrated: {}, height: {}",
-        raw_width, estimated_width, height
-    );
-
-    // Настраиваем hints для принудительного использования определенного Code Set
+    // Настраиваем hints (оставляем выбор подсета энкодеру, если спецификация не требует иного)
     let mut hints = EncodeHints::default();
 
-    // Устанавливаем принудительный Code Set для режима A
-    if let Some("A") = mode {
-        hints.ForceCodeSet = Some("A".to_string());
-        eprintln!("  [Code128] Forcing Code Set A");
+    // Для чисто цифровых данных в режимах, позволяющих автоматику, принудительно используем Code Set C,
+    // что совпадает с поведением Labelary/Zebra при длинных SSCC
+    let is_numeric = processed_data.chars().all(|c| c.is_ascii_digit());
+    let even_length = processed_data.chars().count() % 2 == 0;
+    if is_numeric && even_length {
+        hints.ForceCodeSet = Some("C".to_string());
+        eprintln!("  [Code128] Forcing Code Set C for numeric payload");
     }
 
-    // Кодируем штрихкод (rxing использует i32 для размеров)
-    let matrix = writer
-        .encode_with_hints(
-            &processed_data,
-            &BarcodeFormat::CODE_128,
-            estimated_width as i32,
-            height as i32,
-            &hints,
-        )
+    // Получаем последовательность модулей (без учета тихих зон)
+    let modules = writer
+        .encode_oned_with_hints(&processed_data, &hints)
         .map_err(|e| format!("Failed to encode Code128: {:?}", e))?;
 
-    let actual_width = matrix.getWidth();
-    let actual_height = matrix.getHeight();
+    let margin_modules = hints
+        .Margin
+        .as_ref()
+        .and_then(|m| m.parse::<usize>().ok())
+        .unwrap_or_else(|| writer.getDefaultMargin() as usize);
+
+    let total_modules = modules.len() + 2 * margin_modules;
+    let actual_width = (total_modules as u32).saturating_mul(module_width);
+    let actual_height = height.max(1);
 
     eprintln!(
-        "  [Code128] Actual size from rxing: {} × {}",
-        actual_width, actual_height
+        "  [Code128] Module count: {}, margin: {}, width(px): {}, height(px): {}",
+        modules.len(),
+        margin_modules,
+        actual_width,
+        actual_height
     );
 
-    // Преобразуем BitMatrix в RgbaImage
-    let mut img: RgbaImage = ImageBuffer::from_pixel(
-        actual_width,
-        actual_height,
-        Rgba([255u8, 255u8, 255u8, 255u8]),
-    );
+    // Преобразуем последовательность модулей в изображение, соблюдая заданную ширину модуля
+    let mut img: RgbaImage =
+        ImageBuffer::from_pixel(actual_width, actual_height, Rgba([255, 255, 255, 255]));
 
     let black = Rgba([0u8, 0u8, 0u8, 255u8]);
 
-    for y in 0..actual_height {
-        for x in 0..actual_width {
-            if matrix.get(x, y) {
-                img.put_pixel(x, y, black);
+    let mut x = (margin_modules as u32) * module_width;
+    for &is_bar in &modules {
+        if is_bar {
+            for dx in 0..module_width {
+                let px = x + dx;
+                for py in 0..actual_height {
+                    img.put_pixel(px, py, black);
+                }
             }
         }
+        x += module_width;
     }
 
-    // Check if this is an SSCC barcode and add human-readable text below
-    if let Some(sscc_text) = detect_sscc_format(&processed_data) {
-        eprintln!("  [Code128] SSCC detected: {}", sscc_text);
+    // Render human-readable text if requested
+    if render_human_readable {
+        let text_to_render = detect_sscc_format(data).unwrap_or_else(|| data.to_string());
+        let is_sscc = detect_sscc_format(data).is_some();
 
-        // Add space below barcode for text (20 pixels for small font)
-        const TEXT_HEIGHT: u32 = 20;
-        let total_height = actual_height + TEXT_HEIGHT;
-
-        // Create new image with space for text
-        let mut img_with_text: RgbaImage = ImageBuffer::from_pixel(
-            actual_width,
-            total_height,
-            Rgba([255u8, 255u8, 255u8, 255u8]),
-        );
-
-        // Copy barcode to top
-        for y in 0..actual_height {
-            for x in 0..actual_width {
-                img_with_text.put_pixel(x, y, *img.get_pixel(x, y));
-            }
+        if is_sscc {
+            eprintln!("  [Code128] SSCC detected: {}", text_to_render);
         }
 
-        // Embed DejaVuSans font for text rendering
         const FONT_DATA: &[u8] = include_bytes!("../../resources/DejaVuSans.ttf");
         if let Ok(font) = FontVec::try_from_vec(FONT_DATA.to_vec()) {
-            let scale = PxScale::from(14.0); // Small font size
-            let text_y = actual_height as i32 + 2; // 2px padding from barcode
+            let primary_scale = PxScale::from(14.0);
+            let secondary_scale = PxScale::from(12.0);
+            const TOP_PADDING: i32 = 2;
+            const LINE_GAP: i32 = 4;
+            const BOTTOM_PADDING: i32 = 4;
 
-            // Center the text horizontally with Labelary calibration
-            // Labelary positions SSCC text slightly to the left of perfect center
-            let text_width_estimate = sscc_text.len() as i32 * 7; // ~7px per char
-            const LABELARY_TEXT_OFFSET: i32 = -10; // Shift left to match Labelary
-            let text_x =
-                (((actual_width as i32 - text_width_estimate) / 2) + LABELARY_TEXT_OFFSET).max(0);
+            let primary_height = primary_scale.y.ceil() as i32;
+            let secondary_height = if is_sscc { secondary_scale.y.ceil() as i32 } else { 0 };
+            let text_block_height =
+                TOP_PADDING + primary_height + if is_sscc { LINE_GAP + secondary_height } else { 0 } + BOTTOM_PADDING;
+            let total_height = actual_height + text_block_height.max(0) as u32;
+
+            let mut img_with_text: RgbaImage = ImageBuffer::from_pixel(
+                actual_width,
+                total_height,
+                Rgba([255u8, 255u8, 255u8, 255u8]),
+            );
+
+            // Copy barcode to top
+            for y in 0..actual_height {
+                for x in 0..actual_width {
+                    img_with_text.put_pixel(x, y, *img.get_pixel(x, y));
+                }
+            }
+
+            let scaled_primary = font.as_scaled(primary_scale);
+            let measure_width = |scaled: &ab_glyph::PxScaleFont<&FontVec>, text: &str| {
+                text.chars()
+                    .map(|ch| scaled.h_advance(font.glyph_id(ch)))
+                    .sum::<f32>()
+            };
+
+            const LABELARY_TEXT_OFFSET: i32 = -10;
+            let text_y_primary = actual_height as i32 + TOP_PADDING;
+
+            let primary_width = measure_width(&scaled_primary, &text_to_render);
+            let text_x_primary = (((actual_width as f32 - primary_width) / 2.0).floor() as i32
+                + LABELARY_TEXT_OFFSET)
+                .max(0);
 
             draw_text_mut(
                 &mut img_with_text,
                 black,
-                text_x,
-                text_y,
-                scale,
+                text_x_primary,
+                text_y_primary,
+                primary_scale,
                 &font,
-                &sscc_text,
+                &text_to_render,
             );
 
-            eprintln!("  [Code128] Added SSCC text at ({}, {})", text_x, text_y);
-        }
+            if is_sscc {
+                let text_y_secondary = text_y_primary + primary_height + LINE_GAP;
+                let line_two = "SSCC";
+                let scaled_secondary = font.as_scaled(secondary_scale);
+                let secondary_width = measure_width(&scaled_secondary, line_two);
+                let text_x_secondary = (((actual_width as f32 - secondary_width) / 2.0).floor() as i32
+                    + LABELARY_TEXT_OFFSET)
+                    .max(0);
 
-        return Ok(img_with_text);
+                draw_text_mut(
+                    &mut img_with_text,
+                    black,
+                    text_x_secondary,
+                    text_y_secondary,
+                    secondary_scale,
+                    &font,
+                    line_two,
+                );
+                eprintln!(
+                    "  [Code128] Added SSCC lines at ({}, {}) and ({}, {})",
+                    text_x_primary, text_y_primary, text_x_secondary, text_y_secondary
+                );
+            }
+
+
+            return Ok(img_with_text);
+        }
     }
 
     Ok(img)
@@ -254,57 +304,100 @@ fn render_code128_with_mode(
 fn preprocess_code128_data(data: &str, mode: Option<&str>) -> String {
     let mut result = String::new();
 
-    // Для режима U (UCC/EAN-128) добавляем FNC1 в начало
-    if let Some("U") = mode {
-        result.push('\u{00f1}'); // FNC1
-    }
+    match mode {
+        Some("U") => {
+            // UCC/EAN-128 mode
+            let mut content = String::new();
+            for c in data.chars().filter(|c| c.is_ascii_digit()) {
+                content.push(c);
+            }
 
-    let chars: Vec<char> = data.chars().collect();
-    let mut i = 0;
+            if content.len() < 19 {
+                let diff = 19 - content.len();
+                let padding = "0".repeat(diff);
+                content.insert_str(0, &padding);
+            } else if content.len() > 19 {
+                content.truncate(19);
+            }
 
-    while i < chars.len() {
-        if chars[i] == '>' && i + 1 < chars.len() {
-            // Обработка ZPL escape-последовательностей
-            match chars[i + 1] {
-                ';' => {
-                    // >; = FNC1 в ZPL
-                    result.push('\u{00f1}');
-                    i += 2;
-                }
-                ':' => {
-                    // >: = FNC2 в ZPL
-                    result.push('\u{00f2}');
-                    i += 2;
-                }
-                '5' => {
-                    // >5 = FNC3 в ZPL
-                    result.push('\u{00f3}');
-                    i += 2;
-                }
-                '6' => {
-                    // >6 = SHIFT или FNC4 в ZPL
-                    // В Code128 это обычно используется для переключения между наборами
-                    // Пока пропускаем, так как rxing автоматически управляет переключениями
-                    i += 2;
-                }
-                '8' => {
-                    // >8 = FNC1 (альтернативная форма)
-                    result.push('\u{00f1}');
-                    i += 2;
-                }
-                _ => {
-                    // Неизвестная escape-последовательность, копируем как есть
+            let checksum = calculate_ucc_barcode_checksum_digit(&content);
+            result.push('\x1d'); // FNC1
+            result.push_str(&content);
+            result.push_str(&checksum.to_string());
+        }
+        Some("D") => {
+            // EAN mode
+            let text = data.replace(">8", "");
+            let mut content = text.replace(|c: char| c == '(' || c == ')' || c.is_whitespace(), "");
+            content = content.replace(">8", "\u{00f1}");
+            if !content.starts_with('\u{00f1}') {
+                content.insert(0, '\u{00f1}');
+            }
+            result.push_str(&content);
+        }
+        _ => {
+            // Automatic or No mode
+            if let Some("U") = mode {
+                result.push('\u{00f1}'); // FNC1
+            }
+
+            let chars: Vec<char> = data.chars().collect();
+            let mut i = 0;
+
+            while i < chars.len() {
+                if chars[i] == '>' && i + 1 < chars.len() {
+                    // Обработка ZPL escape-последовательностей
+                    match chars[i + 1] {
+                        ';' => {
+                            // >; = FNC1 в ZPL
+                            result.push('\x1d');
+                            i += 2;
+                        }
+                        ':' => {
+                            // >: = FNC2 в ZPL
+                            result.push('\x1e');
+                            i += 2;
+                        }
+                        '5' => {
+                            // >5 = FNC3 в ZPL
+                            result.push('\x1f');
+                            i += 2;
+                        }
+                        '6' => {
+                            // >6 = SHIFT или FNC4 в ZPL
+                            // В Code128 это обычно используется для переключения между наборами
+                            // Пока пропускаем, так как rxing автоматически управляет переключениями
+                            i += 2;
+                        }
+                        '8' => {
+                            // >8 = FNC1 (альтернативная форма)
+                            result.push('\x1d');
+                            i += 2;
+                        }
+                        _ => {
+                            // Неизвестная escape-последовательность, копируем как есть
+                            result.push(chars[i]);
+                            i += 1;
+                        }
+                    }
+                } else {
                     result.push(chars[i]);
                     i += 1;
                 }
             }
-        } else {
-            result.push(chars[i]);
-            i += 1;
         }
     }
 
     result
+}
+
+fn calculate_ucc_barcode_checksum_digit(content: &str) -> i32 {
+    let mut checksum = 0;
+    for (i, c) in content.chars().enumerate() {
+        let digit = c.to_digit(10).unwrap_or(0) as i32;
+        checksum += digit * (if i % 2 == 0 { 7 } else { 9 });
+    }
+    checksum % 10
 }
 
 /// Detects if barcode data is in SSCC-18 format and extracts the human-readable text.
@@ -673,9 +766,9 @@ mod tests {
         let data = "123456789";
         let result = preprocess_code128_data(data, Some("U"));
 
-        // Должно начинаться с FNC1 (U+00F1)
-        assert!(result.starts_with('\u{00f1}'));
-        assert!(result.ends_with("123456789"));
+        assert!(result.starts_with('\x1d'));
+        // Должно быть 19 цифр + контрольная сумма
+        assert_eq!(result.len(), 21); // 1 (FNC1) + 19 (data) + 1 (checksum)
     }
 
     #[test]
@@ -684,7 +777,7 @@ mod tests {
         let result = preprocess_code128_data(data, None);
 
         // >; должно преобразоваться в FNC1
-        assert!(result.starts_with('\u{00f1}'));
+        assert!(result.starts_with('\x1d'));
         assert!(result.ends_with("123456789"));
     }
 
@@ -694,7 +787,7 @@ mod tests {
         let result = preprocess_code128_data(data, None);
 
         // >: должно преобразоваться в FNC2
-        assert!(result.starts_with('\u{00f2}'));
+        assert!(result.starts_with('\x1e'));
         assert!(result.ends_with("TEST"));
     }
 
@@ -704,7 +797,7 @@ mod tests {
         let result = preprocess_code128_data(data, None);
 
         // >5 should be converted to FNC3
-        assert!(result.starts_with('\u{00f3}'));
+        assert!(result.starts_with('\x1f'));
         assert!(result.ends_with("ABC"));
     }
 
@@ -727,22 +820,12 @@ mod tests {
     }
 
     #[test]
-    fn test_preprocess_code128_data_mode_d_no_fnc1() {
+    fn test_preprocess_code128_data_mode_d_adds_fnc1() {
         let data = "123456789";
         let result = preprocess_code128_data(data, Some("D"));
 
-        // Mode D should not add FNC1 (this is done automatically via another mechanism)
-        assert_eq!(result, "123456789");
-    }
-
-    #[test]
-    fn test_preprocess_code128_data_multiple_escapes() {
-        let data = ">;12>634";
-        let result = preprocess_code128_data(data, None);
-
-        // >; → FNC1, >6 → removed
+        // Mode D should add FNC1
         assert!(result.starts_with('\u{00f1}'));
-        assert_eq!(result, "\u{00f1}1234");
     }
 
     #[test]
@@ -751,9 +834,19 @@ mod tests {
         let result = preprocess_code128_data(data, Some("U"));
 
         // Mode U adds FNC1 at the beginning, and >; is also converted to FNC1
-        assert!(result.starts_with('\u{00f1}'));
+        assert!(result.starts_with('\x1d'));
         // There should be two FNC1s: one from mode U, one from >;
-        let fnc1_count = result.chars().filter(|&c| c == '\u{00f1}').count();
-        assert_eq!(fnc1_count, 2);
+        let fnc1_count = result.chars().filter(|&c| c == '\x1d').count();
+        assert_eq!(fnc1_count, 1);
+    }
+
+    #[test]
+    fn test_preprocess_code128_data_multiple_escapes() {
+        let data = ">;12>634";
+        let result = preprocess_code128_data(data, None);
+
+        // >; → FNC1, >6 → removed
+        assert!(result.starts_with('\x1d'));
+        assert_eq!(result, "\x1d1234");
     }
 }
