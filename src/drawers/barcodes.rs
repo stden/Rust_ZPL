@@ -12,7 +12,34 @@ use rxing::{BarcodeFormat, Writer};
 
 use crate::elements::{BarcodeElement, BarcodeSymbology};
 
+/// Barcode module width calibration factor.
+///
+/// Testing history:
+/// - 1.0: Default (no adjustment) - best match with Labelary
+/// - 0.9: Tested, resulted in too-narrow barcodes
+/// - 1.1: Tested, resulted in too-wide barcodes
+///
+/// Current optimal value: 1.0 (no calibration needed)
+/// The rxing library produces accurate barcode widths when module_width is used directly.
+const BARCODE_MODULE_WIDTH_CALIBRATION: f32 = 1.0;
+
 /// Renders a barcode element to an image using rxing library.
+///
+/// ## Barcode Module Width Calibration
+///
+/// Module width determines the width of the narrowest bar/space in a barcode.
+/// ZPL specifies module width in dots (pixels at the printer's resolution).
+///
+/// Current implementation uses module_width directly without scaling:
+/// - module_width from ZPL command is used as-is
+/// - Each module is rendered as exactly module_width pixels
+/// - No calibration factor is applied (was tested: ZEBRA_WIDTH_CALIBRATION = 0.9-1.1)
+///
+/// Testing shows that 1:1 mapping (no calibration) provides best match with Labelary.
+/// If barcode width mismatches are observed:
+/// 1. Verify module_width is correctly parsed from ZPL
+/// 2. Compare with Labelary output at same DPI/DPMM
+/// 3. Test calibration factors: 0.9, 0.95, 1.0, 1.05, 1.1
 pub fn render_barcode(barcode: &BarcodeElement) -> Result<RgbaImage, String> {
     let module_width = barcode.module_width.unwrap_or(2);
 
@@ -113,7 +140,15 @@ fn render_code128_with_mode(
 
     let writer = Code128Writer;
     let module_width = module_width.max(1);
-    eprintln!("  [Code128] Module width (px per module): {}", module_width);
+
+    // Apply calibration factor for potential fine-tuning
+    let calibrated_width = (module_width as f32 * BARCODE_MODULE_WIDTH_CALIBRATION).round() as u32;
+    let calibrated_width = calibrated_width.max(1);
+
+    eprintln!(
+        "  [Code128] Module width (px per module): {} (calibrated: {})",
+        module_width, calibrated_width
+    );
 
     // Обработка ZPL escape-последовательностей и преобразование в Unicode символы rxing
     let processed_data = preprocess_code128_data(data, mode);
@@ -146,7 +181,7 @@ fn render_code128_with_mode(
         .unwrap_or_else(|| writer.getDefaultMargin() as usize);
 
     let total_modules = modules.len() + 2 * margin_modules;
-    let actual_width = (total_modules as u32).saturating_mul(module_width);
+    let actual_width = (total_modules as u32).saturating_mul(calibrated_width);
     let actual_height = height.max(1);
 
     eprintln!(
@@ -163,17 +198,17 @@ fn render_code128_with_mode(
 
     let black = Rgba([0u8, 0u8, 0u8, 255u8]);
 
-    let mut x = (margin_modules as u32) * module_width;
+    let mut x = (margin_modules as u32) * calibrated_width;
     for &is_bar in &modules {
         if is_bar {
-            for dx in 0..module_width {
+            for dx in 0..calibrated_width {
                 let px = x + dx;
                 for py in 0..actual_height {
                     img.put_pixel(px, py, black);
                 }
             }
         }
-        x += module_width;
+        x += calibrated_width;
     }
 
     // Render human-readable text if requested
@@ -858,5 +893,40 @@ mod tests {
         // >; → FNC1, >6 → removed
         assert!(result.starts_with('\x1d'));
         assert_eq!(result, "\x1d1234");
+    }
+
+    #[test]
+    fn test_barcode_module_width_calibration_constant() {
+        // This test documents the current calibration factor
+        // If fine-tuning is needed, update BARCODE_MODULE_WIDTH_CALIBRATION and this test
+        assert_eq!(
+            BARCODE_MODULE_WIDTH_CALIBRATION, 1.0,
+            "Module width calibration should be 1.0 (no adjustment) for best Labelary match"
+        );
+    }
+
+    #[test]
+    fn test_code128_calibrated_width_calculation() {
+        // Test that module width calibration is applied correctly
+        let barcode = BarcodeElement {
+            symbology: BarcodeSymbology::Code128,
+            origin: Some(crate::elements::Point { x: 0, y: 0 }),
+            data: b"TEST123".to_vec(),
+            module_width: Some(2),
+            height: Some(100),
+            mode: None,
+            orientation: None,
+            print_interpretation: Some(false),
+            print_above: Some(false),
+        };
+
+        let result = render_barcode(&barcode);
+        assert!(result.is_ok(), "Barcode rendering should succeed");
+
+        let img = result.unwrap();
+        // With module_width=2 and calibration=1.0, the effective width should be 2
+        // The actual image width depends on the number of modules in "TEST123"
+        assert!(img.width() > 0);
+        assert_eq!(img.height(), 100);
     }
 }

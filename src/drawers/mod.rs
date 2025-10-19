@@ -29,6 +29,19 @@ use images::{
 };
 
 /// Options controlling rasterisation behaviour.
+///
+/// ## DPI/DPMM Conversion
+///
+/// Zebra printers and Labelary use DPMM (dots per millimeter) while many
+/// graphics systems use DPI (dots per inch). The standard conversion is:
+/// - 203 DPI = 8 DPMM (203 / 25.4 ≈ 7.99)
+/// - 300 DPI = 11.8 DPMM (300 / 25.4 ≈ 11.81)
+/// - 600 DPI = 23.6 DPMM (600 / 25.4 ≈ 23.62)
+///
+/// Default settings match Labelary's 4×6 inch label at 8 dpmm:
+/// - Label size: 101.5mm × 152.25mm (4" × 6" at 25.4mm/inch)
+/// - Resolution: 812 × 1218 pixels (101.5 × 8 = 812, 152.25 × 8 = 1218)
+/// - DPI equivalent: 203 DPI
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct DrawerOptions {
     pub label_width_mm: f64,
@@ -106,7 +119,7 @@ impl Drawer {
     }
 
     /// Vertical zone adjustment based on analysis of 74 problematic regions.
-    /// 
+    ///
     /// Critical zones where text positioning needs fine-tuning:
     /// - y=800-820: 6 of top-10 worst regions, requires -3px upward shift
     /// - y=240-250: 4 of top-10 regions, requires -2px upward shift
@@ -114,10 +127,10 @@ impl Drawer {
     /// - y=890-900: Minor zone with +1px downward adjustment
     fn get_vertical_zone_adjustment(&self, y: i32) -> i32 {
         match y {
-            800..=820 => -3,  // Critical zone y=810
-            240..=250 => -2,  // Secondary zone y=243
-            720..=740 => -1,  // Tertiary zone y=729
-            890..=900 => 1,   // Quaternary zone y=891
+            800..=820 => -3, // Critical zone y=810
+            240..=250 => -2, // Secondary zone y=243
+            720..=740 => -1, // Tertiary zone y=729
+            890..=900 => 1,  // Quaternary zone y=891
             _ => 0,
         }
     }
@@ -258,7 +271,7 @@ impl Drawer {
 
             // Calculate preliminary Y coordinate (before zone adjustment)
             let preliminary_y = base_y + baseline_offset + LABELARY_VERTICAL_CALIBRATION;
-            
+
             // Apply zone-specific vertical adjustment based on final Y position
             let vertical_adjustment = self.get_vertical_zone_adjustment(preliminary_y);
             let y = (preliminary_y + vertical_adjustment).max(0);
@@ -313,7 +326,7 @@ impl Drawer {
 
                 // Calculate preliminary Y coordinate (before zone adjustment)
                 let preliminary_y = base_y + baseline_offset + LABELARY_VERTICAL_CALIBRATION;
-                
+
                 // Apply zone-specific vertical adjustment based on final Y position
                 let vertical_adjustment = self.get_vertical_zone_adjustment(preliminary_y);
                 let y = (preliminary_y + vertical_adjustment).max(0);
@@ -360,7 +373,7 @@ impl Drawer {
 
             // Calculate preliminary Y coordinate (before zone adjustment)
             let preliminary_y = base_y + baseline_offset + LABELARY_VERTICAL_CALIBRATION;
-            
+
             // Apply zone-specific vertical adjustment based on final Y position
             let vertical_adjustment = self.get_vertical_zone_adjustment(preliminary_y);
             let y = (preliminary_y + vertical_adjustment).max(0);
