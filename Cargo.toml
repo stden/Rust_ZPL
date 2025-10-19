@@ -59,7 +59,12 @@ name = "debug_label_dims"
 path = "tools/debug_label_dims.rs"
 
 [profile.release]
-opt-level = 3
+opt-level = 3           # Maximum optimization
+lto = "fat"             # Link-time optimization for maximum performance
+codegen-units = 1       # Single codegen unit for better optimization
+panic = "abort"         # Smaller binaries, faster unwinding
+strip = true            # Strip symbols for smaller binary
+overflow-checks = false # Disable overflow checks in release
 
 [profile.profiling]
 inherits = "release"

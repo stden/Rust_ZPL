@@ -431,3 +431,10 @@ Simple learning examples for quick start:
 
 Run covertion from "zpl/test.zpl" to "zpl/test.png" and compare with "zpl/test_labelary.png", describe differences and fix Rust code!
 env RUSTFLAGS="" ./target/release/rust_zpl zpl/test.zpl zpl/test.png
+
+
+### Принципы разработки проекта Rust_ZPL
+
+- **DRY (Don't Repeat Yourself)**: избегаем дублирования кода, знаний и логики; каждое знание фиксируем в одном источнике.
+- **Гибкость и модульность**: проектируем компоненты так, чтобы их можно было развивать и заменять; используем слабую связанность и чёткие интерфейсы.
+- **Контрактное программирование**: описываем ожидания и ответственность модулей через пред- и постусловия, тесты и ревью.
