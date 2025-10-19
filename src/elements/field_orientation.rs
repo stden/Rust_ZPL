@@ -51,8 +51,14 @@ mod tests {
     fn test_from_char() {
         assert_eq!(FieldOrientation::from_char('N'), FieldOrientation::Normal);
         assert_eq!(FieldOrientation::from_char('R'), FieldOrientation::Rotate90);
-        assert_eq!(FieldOrientation::from_char('I'), FieldOrientation::Rotate180);
-        assert_eq!(FieldOrientation::from_char('B'), FieldOrientation::Rotate270);
+        assert_eq!(
+            FieldOrientation::from_char('I'),
+            FieldOrientation::Rotate180
+        );
+        assert_eq!(
+            FieldOrientation::from_char('B'),
+            FieldOrientation::Rotate270
+        );
         assert_eq!(FieldOrientation::from_char('X'), FieldOrientation::Normal);
     }
 

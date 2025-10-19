@@ -20,28 +20,13 @@ use ab_glyph::{Font, FontVec, PxScale, ScaleFont};
 /// Y offset in pixels to add to the Y coordinate (negative = move up)
 pub fn calculate_baseline_offset(font: &FontVec, scale: PxScale) -> i32 {
     let scaled_font = font.as_scaled(scale);
-    let ascent = scaled_font.ascent();
-    let descent = scaled_font.descent();
-    let font_height = ascent - descent; // descent is negative
 
-    // imageproc positions text at top of bounding box
-    // We need to move up by the ascent to position at baseline
-    // Labelary uses baseline positioning, so we subtract ascent
-    //
-    // Empirical testing shows Labelary's baseline adjustment varies with font size:
-    // - Small fonts (height < 20): -2px
-    // - Medium fonts (20-40): -3px
-    // - Large fonts (> 40): -4px
-    // This compensates for rounding and hinting differences
-    let labelary_adjustment = if font_height < 20.0 {
-        -2
-    } else if font_height < 40.0 {
-        -3
-    } else {
-        -4
-    };
-
-    -(ascent.round() as i32) + labelary_adjustment
+    // imageproc::draw_text_mut expects the provided y coordinate to represent the
+    // top-left corner of the bounding box.  ZPL coordinates, however, refer to the
+    // baseline of the text.  Converting from baseline to top-left therefore means
+    // subtracting the font ascent.  We ceil the ascent to make sure we never clip
+    // pixels that extend just above the baseline.
+    -(scaled_font.ascent().ceil() as i32)
 }
 
 /// Calculate proper pixel scale from ZPL height considering font metrics.

@@ -8,7 +8,7 @@ pub mod images;
 pub mod notdef_decoder;
 pub mod notdef_renderer;
 
-use ab_glyph::{Font, FontVec, GlyphId, PxScale};
+use ab_glyph::{Font, FontVec, GlyphId, PxScale, ScaleFont};
 use image::{DynamicImage, ImageEncoder, Rgba, RgbaImage};
 use imageproc::{
     drawing::{
@@ -22,7 +22,8 @@ use imageproc::{
 use crate::elements::LineColor;
 use crate::elements::{BarcodeElement, BarcodeSymbology, ElementKind, ImageElement, LabelInfo};
 use crate::elements::{
-    GraphicBoxElement, GraphicCircleElement, GraphicDiagonalLineElement, Point, TextElement,
+    FontRef, GraphicBoxElement, GraphicCircleElement, GraphicDiagonalLineElement, Point,
+    TextElement,
 };
 use images::{
     COLOR_BLACK, COLOR_TRANSPARENT, COLOR_WHITE, encode_monochrome, new_scaled, reverse_print,
@@ -103,23 +104,6 @@ impl Drawer {
         let mut drawer = Self::new();
         drawer.options = options;
         drawer
-    }
-
-    /// Vertical zone adjustment based on analysis of 74 problematic regions.
-    /// 
-    /// Critical zones where text positioning needs fine-tuning:
-    /// - y=800-820: 6 of top-10 worst regions, requires -3px upward shift
-    /// - y=240-250: 4 of top-10 regions, requires -2px upward shift
-    /// - y=720-740: Minor zone with -1px adjustment
-    /// - y=890-900: Minor zone with +1px downward adjustment
-    fn get_vertical_zone_adjustment(&self, y: i32) -> i32 {
-        match y {
-            800..=820 => -3,  // Critical zone y=810
-            240..=250 => -2,  // Secondary zone y=243
-            720..=740 => -1,  // Tertiary zone y=729
-            890..=900 => 1,   // Quaternary zone y=891
-            _ => 0,
-        }
     }
 
     /// Render a label to an RGBA image.
@@ -230,38 +214,97 @@ impl Drawer {
         Ok(())
     }
 
+    fn compute_text_position(
+        &self,
+        origin: Point,
+        home: Point,
+        _from_bottom: bool,
+        font: &FontVec,
+        scale: PxScale,
+        text: &str,
+    ) -> (i32, i32) {
+        let baseline_x = origin.x + home.x;
+        // Labelary treats ^FT coordinates the same as ^FO (Y from the top),
+        // so we intentionally ignore the `from_bottom` flag for positioning.
+        let baseline_y = origin.y + home.y;
+
+        let scaled_font = font.as_scaled(scale);
+        let mut pen_x = 0f32;
+        let mut min_x = 0f32;
+        let mut min_y = 0f32;
+        let mut last: Option<GlyphId> = None;
+
+        for ch in text.chars() {
+            let glyph_id = scaled_font.glyph_id(ch);
+
+            if let Some(prev) = last {
+                pen_x += scaled_font.kern(prev, glyph_id);
+            }
+
+            let glyph = glyph_id
+                .with_scale_and_position(scale, ab_glyph::point(pen_x, scaled_font.ascent()));
+
+            if let Some(outlined) = scaled_font.outline_glyph(glyph) {
+                let bounds = outlined.px_bounds();
+                if bounds.min.x < min_x {
+                    min_x = bounds.min.x;
+                }
+                if bounds.min.y < min_y {
+                    min_y = bounds.min.y;
+                }
+            }
+
+            pen_x += scaled_font.h_advance(glyph_id);
+            last = Some(glyph_id);
+        }
+
+        let x = baseline_x + min_x.floor() as i32;
+        let baseline_offset = font_metrics::calculate_baseline_offset(font, scale);
+        let y = baseline_y + baseline_offset + min_y.floor() as i32;
+
+        let final_x = x.max(0);
+        let final_y = y.max(0);
+
+        (final_x, final_y)
+    }
+
+    fn width_scale_factor(&self, font_ref: &FontRef) -> Option<f32> {
+        let width = font_ref.width?;
+        if width == 0 {
+            return None;
+        }
+
+        let height = font_ref.height.unwrap_or(width);
+        if height == 0 {
+            return None;
+        }
+
+        Some(width as f32 / height as f32)
+    }
+
     fn render_text(&self, target: &mut RgbaImage, text_elem: &TextElement, home: Point) {
         if let Some(origin) = text_elem.origin {
-            let scale = text_elem
+            let mut scale = text_elem
                 .font
                 .as_ref()
                 .and_then(|font_ref| font_ref.height)
                 .map(|h| font_metrics::calculate_font_scale(h, &self.font, self.options.dpmm))
                 .unwrap_or_else(|| PxScale::from(24.0));
 
-            // Labelary calibration: horizontal positioning
-            // Empirical testing shows Labelary shifts text slightly right
-            const LABELARY_HORIZONTAL_OFFSET: i32 = -6;
-            const LABELARY_VERTICAL_CALIBRATION: i32 = 8;
-            let x = (origin.x + home.x + LABELARY_HORIZONTAL_OFFSET).max(0);
-            let base_y = (origin.y + home.y).max(0);
-
-            // Apply baseline correction for proper text positioning
-            let mut baseline_offset = font_metrics::calculate_baseline_offset(&self.font, scale);
-
-            // Field blocks (^FB command) require additional vertical adjustment
-            // Empirical analysis shows consistent -10px offset for block-formatted text
-            if text_elem.field_block.is_some() {
-                const FIELD_BLOCK_VERTICAL_OFFSET: i32 = -10;
-                baseline_offset += FIELD_BLOCK_VERTICAL_OFFSET;
+            if let Some(font_ref) = &text_elem.font
+                && let Some(factor) = self.width_scale_factor(font_ref)
+            {
+                scale.x *= factor;
             }
 
-            // Calculate preliminary Y coordinate (before zone adjustment)
-            let preliminary_y = base_y + baseline_offset + LABELARY_VERTICAL_CALIBRATION;
-            
-            // Apply zone-specific vertical adjustment based on final Y position
-            let vertical_adjustment = self.get_vertical_zone_adjustment(preliminary_y);
-            let y = (preliminary_y + vertical_adjustment).max(0);
+            let (x, y) = self.compute_text_position(
+                origin,
+                home,
+                text_elem.from_bottom,
+                &self.font,
+                scale,
+                &text_elem.text,
+            );
 
             draw_text_mut(
                 target,
@@ -283,65 +326,45 @@ impl Drawer {
         stored_fonts: &std::collections::HashMap<String, Vec<u8>>,
     ) {
         if let Some(origin) = text_elem.origin {
-            // Labelary calibration: horizontal positioning
-            // Empirical testing shows Labelary shifts text slightly right
-            const LABELARY_HORIZONTAL_OFFSET: i32 = -6;
-            const LABELARY_VERTICAL_CALIBRATION: i32 = 8;
-            let x = (origin.x + home.x + LABELARY_HORIZONTAL_OFFSET).max(0);
-            let base_y = (origin.y + home.y).max(0);
-
             // Check if a custom font is requested
             if let Some(font_ref) = &text_elem.font
                 && let Some(font_name) = &font_ref.family
                 && let Some(font_data) = stored_fonts.get(font_name)
                 && let Ok(custom_font) = FontVec::try_from_vec(font_data.clone())
             {
-                let scale = if let Some(height) = font_ref.height {
-                    font_metrics::calculate_font_scale(height, &custom_font, self.options.dpmm)
-                } else {
-                    PxScale::from(24.0)
-                };
+                let mut scale = font_ref
+                    .height
+                    .map(|height| {
+                        font_metrics::calculate_font_scale(height, &custom_font, self.options.dpmm)
+                    })
+                    .unwrap_or_else(|| PxScale::from(24.0));
 
-                let mut baseline_offset =
-                    font_metrics::calculate_baseline_offset(&custom_font, scale);
-
-                // Field blocks (^FB command) require additional vertical adjustment
-                if text_elem.field_block.is_some() {
-                    const FIELD_BLOCK_VERTICAL_OFFSET: i32 = -10;
-                    baseline_offset += FIELD_BLOCK_VERTICAL_OFFSET;
+                if let Some(factor) = self.width_scale_factor(font_ref) {
+                    scale.x *= factor;
                 }
 
-                // Calculate preliminary Y coordinate (before zone adjustment)
-                let preliminary_y = base_y + baseline_offset + LABELARY_VERTICAL_CALIBRATION;
-                
-                // Apply zone-specific vertical adjustment based on final Y position
-                let vertical_adjustment = self.get_vertical_zone_adjustment(preliminary_y);
-                let y = (preliminary_y + vertical_adjustment).max(0);
+                let (x, y) = self.compute_text_position(
+                    origin,
+                    home,
+                    text_elem.from_bottom,
+                    &custom_font,
+                    scale,
+                    &text_elem.text,
+                );
 
-                let only_notdef = notdef_renderer::is_notdef_only_font(&custom_font)
-                    || text_elem
-                        .text
-                        .chars()
-                        .all(|ch| custom_font.glyph_id(ch) == GlyphId(0));
-
-                if only_notdef {
-                    let decoded = notdef_decoder::decode_notdef_text(&text_elem.text, font_name);
-                    draw_text_mut(target, COLOR_BLACK, x, y, scale, &self.font, &decoded);
-                } else {
-                    draw_text_mut(
-                        target,
-                        COLOR_BLACK,
-                        x,
-                        y,
-                        scale,
-                        &custom_font,
-                        &text_elem.text,
-                    );
-                }
+                draw_text_mut(
+                    target,
+                    COLOR_BLACK,
+                    x,
+                    y,
+                    scale,
+                    &custom_font,
+                    &text_elem.text,
+                );
                 return;
             }
             // Use default font with calibrated metrics
-            let scale = if let Some(font_ref) = &text_elem.font
+            let mut scale = if let Some(font_ref) = &text_elem.font
                 && let Some(height) = font_ref.height
             {
                 font_metrics::calculate_font_scale(height, &self.font, self.options.dpmm)
@@ -349,21 +372,20 @@ impl Drawer {
                 PxScale::from(24.0)
             };
 
-            // Apply baseline correction for proper text positioning
-            let mut baseline_offset = font_metrics::calculate_baseline_offset(&self.font, scale);
-
-            // Field blocks (^FB command) require additional vertical adjustment
-            if text_elem.field_block.is_some() {
-                const FIELD_BLOCK_VERTICAL_OFFSET: i32 = -10;
-                baseline_offset += FIELD_BLOCK_VERTICAL_OFFSET;
+            if let Some(font_ref) = &text_elem.font
+                && let Some(factor) = self.width_scale_factor(font_ref)
+            {
+                scale.x *= factor;
             }
 
-            // Calculate preliminary Y coordinate (before zone adjustment)
-            let preliminary_y = base_y + baseline_offset + LABELARY_VERTICAL_CALIBRATION;
-            
-            // Apply zone-specific vertical adjustment based on final Y position
-            let vertical_adjustment = self.get_vertical_zone_adjustment(preliminary_y);
-            let y = (preliminary_y + vertical_adjustment).max(0);
+            let (x, y) = self.compute_text_position(
+                origin,
+                home,
+                text_elem.from_bottom,
+                &self.font,
+                scale,
+                &text_elem.text,
+            );
 
             draw_text_mut(
                 target,
