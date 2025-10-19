@@ -225,7 +225,7 @@ impl Drawer {
             // Labelary calibration: horizontal positioning
             // Empirical testing shows Labelary shifts text slightly right
             const LABELARY_HORIZONTAL_OFFSET: i32 = -6;
-            const LABELARY_VERTICAL_CALIBRATION: i32 = 10;
+            const LABELARY_VERTICAL_CALIBRATION: i32 = 8;
             let x = (origin.x + home.x + LABELARY_HORIZONTAL_OFFSET).max(0);
             let base_y = (origin.y + home.y).max(0);
 
@@ -264,7 +264,7 @@ impl Drawer {
             // Labelary calibration: horizontal positioning
             // Empirical testing shows Labelary shifts text slightly right
             const LABELARY_HORIZONTAL_OFFSET: i32 = -6;
-            const LABELARY_VERTICAL_CALIBRATION: i32 = 10;
+            const LABELARY_VERTICAL_CALIBRATION: i32 = 8;
             let x = (origin.x + home.x + LABELARY_HORIZONTAL_OFFSET).max(0);
             let base_y = (origin.y + home.y).max(0);
 
@@ -574,8 +574,10 @@ impl Drawer {
         if let Some(origin) = barcode_elem.origin {
             match barcodes::render_barcode(barcode_elem) {
                 Ok(barcode_img) => {
-                    let ox = (origin.x + home.x).max(0);
-                    let mut oy = (origin.y + home.y).max(0);
+                    // Allow negative coordinates - overlay() handles clipping automatically
+                    // Critical for test.zpl which has barcode at X=-123
+                    let ox = origin.x + home.x;
+                    let mut oy = origin.y + home.y;
 
                     // Labelary compatibility: Code39 baseline adjustment
                     // Code39 barcodes are rendered slightly lower to match Labelary positioning
