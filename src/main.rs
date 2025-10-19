@@ -186,10 +186,8 @@ mod tests {
         let err = run(base_args(input.path().into(), output.path().into()))
             .expect_err("expected empty input to be rejected");
 
-        assert!(
-            err.to_string()
-                .contains("input did not produce any printable labels")
-        );
+        let io_error = err.downcast_ref::<std::io::Error>().expect("Error should be an io::Error");
+        assert_eq!(io_error.kind(), std::io::ErrorKind::InvalidData);
     }
 
     #[test]
