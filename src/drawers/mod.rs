@@ -224,7 +224,7 @@ impl Drawer {
 
             // Labelary calibration: horizontal positioning
             // Empirical testing shows Labelary shifts text slightly right
-            const LABELARY_HORIZONTAL_OFFSET: i32 = 4;
+            const LABELARY_HORIZONTAL_OFFSET: i32 = -1;
             let x = (origin.x + home.x + LABELARY_HORIZONTAL_OFFSET).max(0);
             let base_y = (origin.y + home.y).max(0);
 
@@ -262,7 +262,7 @@ impl Drawer {
         if let Some(origin) = text_elem.origin {
             // Labelary calibration: horizontal positioning
             // Empirical testing shows Labelary shifts text slightly right
-            const LABELARY_HORIZONTAL_OFFSET: i32 = 4;
+            const LABELARY_HORIZONTAL_OFFSET: i32 = -1;
             let x = (origin.x + home.x + LABELARY_HORIZONTAL_OFFSET).max(0);
             let base_y = (origin.y + home.y).max(0);
 

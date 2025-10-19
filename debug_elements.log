@@ -1,33 +1,101 @@
 Read 109296 bytes from zpl/test.zpl
 Parsed 7 labels
 Label 0: print_width: None, label_length: None
+Label 0 home: None
 Label 0 elements: 0
 Label 0 stored fonts: 0
 Label 1: print_width: None, label_length: None
+Label 1 home: None
 Label 1 elements: 0
 Label 1 stored fonts: 0
 Label 2: print_width: None, label_length: None
+Label 2 home: None
 Label 2 elements: 0
 Label 2 stored fonts: 6
+  Font 1 len=17364 head=["00", "01", "00", "00"]
+  Font R:1.FNT len=17364 head=["00", "01", "00", "00"]
+  Font R:1.TTF len=17364 head=["00", "01", "00", "00"]
+  Font 1.TTF len=17364 head=["00", "01", "00", "00"]
+  Font R:1 len=17364 head=["00", "01", "00", "00"]
+  Font 1.FNT len=17364 head=["00", "01", "00", "00"]
 Label 3: print_width: None, label_length: None
+Label 3 home: None
 Label 3 elements: 0
 Label 3 stored fonts: 6
+  Font R:1.TTF len=17364 head=["00", "01", "00", "00"]
+  Font 1.TTF len=17364 head=["00", "01", "00", "00"]
+  Font 1.FNT len=17364 head=["00", "01", "00", "00"]
+  Font 1 len=17364 head=["00", "01", "00", "00"]
+  Font R:1 len=17364 head=["00", "01", "00", "00"]
+  Font R:1.FNT len=17364 head=["00", "01", "00", "00"]
 Label 4: print_width: None, label_length: None
+Label 4 home: None
 Label 4 elements: 0
 Label 4 stored fonts: 12
+  Font 1.TTF len=17364 head=["00", "01", "00", "00"]
+  Font R:1 len=17364 head=["00", "01", "00", "00"]
+  Font R:2 len=22900 head=["00", "01", "00", "00"]
+  Font 2 len=22900 head=["00", "01", "00", "00"]
+  Font R:2.TTF len=22900 head=["00", "01", "00", "00"]
+  Font R:1.FNT len=17364 head=["00", "01", "00", "00"]
+  Font 2.TTF len=22900 head=["00", "01", "00", "00"]
+  Font 1.FNT len=17364 head=["00", "01", "00", "00"]
+  Font R:1.TTF len=17364 head=["00", "01", "00", "00"]
+  Font R:2.FNT len=22900 head=["00", "01", "00", "00"]
+  Font 2.FNT len=22900 head=["00", "01", "00", "00"]
+  Font 1 len=17364 head=["00", "01", "00", "00"]
 Label 5: print_width: None, label_length: None
+Label 5 home: None
 Label 5 elements: 0
 Label 5 stored fonts: 12
+  Font R:1 len=17364 head=["00", "01", "00", "00"]
+  Font 1 len=17364 head=["00", "01", "00", "00"]
+  Font 1.TTF len=17364 head=["00", "01", "00", "00"]
+  Font 2.FNT len=22900 head=["00", "01", "00", "00"]
+  Font R:1.TTF len=17364 head=["00", "01", "00", "00"]
+  Font 2.TTF len=22900 head=["00", "01", "00", "00"]
+  Font 1.FNT len=17364 head=["00", "01", "00", "00"]
+  Font R:2.TTF len=22900 head=["00", "01", "00", "00"]
+  Font 2 len=22900 head=["00", "01", "00", "00"]
+  Font R:2.FNT len=22900 head=["00", "01", "00", "00"]
+  Font R:1.FNT len=17364 head=["00", "01", "00", "00"]
+  Font R:2 len=22900 head=["00", "01", "00", "00"]
 Label 6: print_width: Some(812), label_length: None
+Label 6 home: None
 Label 6 elements: 25
 Label 6 stored fonts: 18
+  Font 1 len=17364 head=["00", "01", "00", "00"]
+  Font 1.TTF len=17364 head=["00", "01", "00", "00"]
+  Font R:3.TTF len=13708 head=["00", "01", "00", "00"]
+  Font 1.FNT len=17364 head=["00", "01", "00", "00"]
+  Font 2 len=22900 head=["00", "01", "00", "00"]
+  Font R:3 len=13708 head=["00", "01", "00", "00"]
+  Font R:2.TTF len=22900 head=["00", "01", "00", "00"]
+  Font R:1.FNT len=17364 head=["00", "01", "00", "00"]
+  Font R:1.TTF len=17364 head=["00", "01", "00", "00"]
+  Font 3 len=13708 head=["00", "01", "00", "00"]
+  Font 3.TTF len=13708 head=["00", "01", "00", "00"]
+  Font 2.TTF len=22900 head=["00", "01", "00", "00"]
+  Font R:2 len=22900 head=["00", "01", "00", "00"]
+  Font 3.FNT len=13708 head=["00", "01", "00", "00"]
+  Font R:2.FNT len=22900 head=["00", "01", "00", "00"]
+  Font R:3.FNT len=13708 head=["00", "01", "00", "00"]
+  Font R:1 len=17364 head=["00", "01", "00", "00"]
+  Font 2.FNT len=22900 head=["00", "01", "00", "00"]
   Element 0: Text(TextElement { text: "!!\"\"", font: Some(FontRef { family: Some("R:1.FNT"), height: Some(56), width: Some(0) }), origin: Some(Point { x: 61, y: 997 }), orientation: None, reverse_print: false, field_block: None, from_bottom: true })
+    decoded: SSee
   Element 1: Text(TextElement { text: "#$%&&'(')*", font: Some(FontRef { family: Some("R:1.FNT"), height: Some(56), width: Some(0) }), origin: Some(Point { x: 386, y: 459 }), orientation: None, reverse_print: false, field_block: None, from_bottom: true })
+    decoded: #t%nn'(')*
   Element 2: Text(TextElement { text: "+\",", font: Some(FontRef { family: Some("R:1.FNT"), height: Some(56), width: Some(0) }), origin: Some(Point { x: 148, y: 571 }), orientation: None, reverse_print: false, field_block: None, from_bottom: true })
+    decoded: +eN
   Element 3: Text(TextElement { text: "!\"#$%&'$%(&", font: Some(FontRef { family: Some("R:2.FNT"), height: Some(19), width: Some(0) }), origin: Some(Point { x: 54, y: 500 }), orientation: None, reverse_print: false, field_block: None, from_bottom: true })
+    decoded: Destination
   Element 4: Text(TextElement { text: ")*$%(&'+ -&.(/0'$%(&", font: Some(FontRef { family: Some("R:2.FNT"), height: Some(19), width: Some(0) }), origin: Some(Point { x: 54, y: 625 }), orientation: None, reverse_print: false, field_block: None, from_bottom: true })
+    decoded: Optional Information
   Element 5: Text(TextElement { text: "12 34*(/$ 5/'&67", font: Some(FontRef { family: Some("R:2.FNT"), height: Some(19), width: Some(0) }), origin: Some(Point { x: 54, y: 392 }), orientation: None, reverse_print: false, field_block: None, from_bottom: true })
+    decoded: KN Export Branch
   Element 6: Text(TextElement { text: "8($'+ 2(9 (. :;5 <%\"6\"#", font: Some(FontRef { family: Some("R:2.FNT"), height: Some(19), width: Some(0) }), origin: Some(Point { x: 332, y: 500 }), orientation: None, reverse_print: false, field_block: None, from_bottom: true })
+    decoded: Uotal No9 of TTB Vieces
   Element 7: Barcode(BarcodeElement { symbology: Code39, data: [49, 48, 51, 52, 52, 50, 56, 50, 53, 55], origin: Some(Point { x: 223, y: 208 }), height: Some(131), module_width: Some(2), mode: Some("N"), orientation: Some("N"), print_interpretation: Some(false), print_above: Some(false) })
   Element 8: GraphicBox(GraphicBoxElement { origin: Some(Point { x: 65, y: 160 }), width: 683, height: 0, border_thickness: 3, line_color: Some(Black), corner_rounding: 0, reverse_print: false })
   Element 9: GraphicBox(GraphicBoxElement { origin: Some(Point { x: 65, y: 364 }), width: 683, height: 0, border_thickness: 3, line_color: Some(Black), corner_rounding: 0, reverse_print: false })
@@ -35,18 +103,31 @@ Label 6 stored fonts: 18
   Element 11: GraphicBox(GraphicBoxElement { origin: Some(Point { x: 66, y: 595 }), width: 683, height: 0, border_thickness: 3, line_color: Some(Black), corner_rounding: 0, reverse_print: false })
   Element 12: GraphicBox(GraphicBoxElement { origin: Some(Point { x: 326, y: 364 }), width: 0, height: 230, border_thickness: 3, line_color: Some(Black), corner_rounding: 0, reverse_print: false })
   Element 13: Text(TextElement { text: "#", font: Some(FontRef { family: Some("R:1.FNT"), height: Some(56), width: Some(0) }), origin: Some(Point { x: 524, y: 571 }), orientation: None, reverse_print: false, field_block: None, from_bottom: true })
+    decoded: #
   Element 14: Text(TextElement { text: "-./0,/ 2 ,34/5 36!", font: Some(FontRef { family: Some("R:1.FNT"), height: Some(56), width: Some(0) }), origin: Some(Point { x: 158, y: 136 }), orientation: None, reverse_print: false, field_block: None, from_bottom: true })
+    decoded: KUEHNE + NAGEL A/S
   Element 15: Text(TextElement { text: "=>\"&$", font: Some(FontRef { family: Some("R:2.FNT"), height: Some(19), width: Some(0) }), origin: Some(Point { x: 54, y: 83 }), orientation: None, reverse_print: false, field_block: None, from_bottom: true })
+    decoded: WNent
   Element 16: Text(TextElement { text: "!!\"#!#$!%#%!&&!$&'!'", font: Some(FontRef { family: Some("R:3.FNT"), height: Some(22), width: Some(0) }), origin: Some(Point { x: 284, y: 944 }), orientation: None, reverse_print: false, field_block: None, from_bottom: true })
+    decoded: !!"#!#$!%#%!&&!$&'!'
   Element 17: Text(TextElement { text: "&!\"##('($)", font: Some(FontRef { family: Some("R:3.FNT"), height: Some(22), width: Some(0) }), origin: Some(Point { x: 344, y: 359 }), orientation: None, reverse_print: false, field_block: None, from_bottom: true })
+    decoded: &!"##('($)
   Element 18: Text(TextElement { text: ":(?#\" ;'@A%++ 2(9", font: Some(FontRef { family: Some("R:2.FNT"), height: Some(19), width: Some(0) }), origin: Some(Point { x: 332, y: 392 }), orientation: None, reverse_print: false, field_block: None, from_bottom: true })
+    decoded: ToCse TaARill No9
   Element 19: Text(TextElement { text: "30!", font: Some(FontRef { family: Some("R:1.FNT"), height: Some(56), width: Some(0) }), origin: Some(Point { x: 148, y: 459 }), orientation: None, reverse_print: false, field_block: None, from_bottom: true })
+    decoded: AHS
   Element 20: Text(TextElement { text: "+789", font: Some(FontRef { family: Some("R:1.FNT"), height: Some(56), width: Some(0) }), origin: Some(Point { x: 166, y: 692 }), orientation: None, reverse_print: false, field_block: None, from_bottom: true })
+    decoded: +IRT
   Element 21: Text(TextElement { text: "#", font: Some(FontRef { family: Some("R:1.FNT"), height: Some(56), width: Some(0) }), origin: Some(Point { x: 399, y: 692 }), orientation: None, reverse_print: false, field_block: None, from_bottom: true })
+    decoded: #
   Element 22: Text(TextElement { text: ":;", font: Some(FontRef { family: Some("R:1.FNT"), height: Some(56), width: Some(0) }), origin: Some(Point { x: 512, y: 692 }), orientation: None, reverse_print: false, field_block: None, from_bottom: true })
+    decoded: :;
   Element 23: Text(TextElement { text: "#", font: Some(FontRef { family: Some("R:1.FNT"), height: Some(56), width: Some(0) }), origin: Some(Point { x: 620, y: 692 }), orientation: None, reverse_print: false, field_block: None, from_bottom: true })
+    decoded: #
   Element 24: Barcode(BarcodeElement { symbology: Code128, data: [48, 48, 51, 52, 48, 52, 53, 48, 54, 52, 54, 48, 49, 49, 48, 53, 49, 56, 48, 56], origin: Some(Point { x: -123, y: 751 }), height: Some(171), module_width: Some(4), mode: Some("A"), orientation: Some("N"), print_interpretation: Some(false), print_above: Some(false) })
 
 Drawing label 6 which has print_width: Some(812), label_length: None and 25 elements
 Drawer default options: DrawerOptions { label_width_mm: 0.0, label_height_mm: 0.0, dpmm: 0 }
 Successfully created debug_label6.png
+Glyph IDs for R:1.FNT:
+!:7 ":15 #:23 $:24 %:21 &:20 ':22 (:17 ):19 *:18 +:11 ,:8 -:10 .:6 /:14 0:12 1:0 2:26 3:16 4:13 5:9 6:25 7:1 8:5 9:3 ::2 ;:4 <:0 =:0 >:0 ?:0 @:0 A:0 B:0 C:0 D:0 E:0 F:0 G:0 H:0 I:0 J:0 K:0 L:0 M:0 N:0 O:0 P:0 Q:0 R:0 S:0 T:0 U:0 V:0 W:0 X:0 Y:0 Z:0 

@@ -4,9 +4,9 @@ PNG COMPARISON REPORT
 
 Image size: 812x1218 pixels
 Total pixels: 989016
-Different pixels: 156656 (15.84%)
-RMSE: 95.47
-Regions with issues: 78
+Different pixels: 153483 (15.52%)
+RMSE: 94.40
+Regions with issues: 76
 
 ================================================================================
 TOP 20 REGIONS WITH DIFFERENCES
@@ -95,70 +95,70 @@ Region #12 - TEXT
       Expected improvement: 37.5%
 
 Region #13 - TEXT
-  Coordinates: x=81, y=891, w=81, h=81
-  Differences: 41.84% (2745/6561 pixels)
-  RMSE: 155.78
-  ⚠️  RECOMMENDATION: Shift by dx=5, dy=1
-      Expected improvement: 7.5%
+  Coordinates: x=405, y=405, w=81, h=81
+  Differences: 43.30% (2841/6561 pixels)
+  RMSE: 147.42
+  ⚠️  RECOMMENDATION: Shift by dx=5, dy=0
+      Expected improvement: 8.9%
 
 Region #14 - TEXT
+  Coordinates: x=243, y=81, w=81, h=81
+  Differences: 41.70% (2736/6561 pixels)
+  RMSE: 146.03
+  ⚠️  RECOMMENDATION: Shift by dx=5, dy=0
+      Expected improvement: 6.0%
+
+Region #15 - TEXT
+  Coordinates: x=162, y=405, w=81, h=81
+  Differences: 41.41% (2717/6561 pixels)
+  RMSE: 147.26
+  ⚠️  RECOMMENDATION: Shift by dx=-5, dy=0
+      Expected improvement: 10.7%
+
+Region #16 - TEXT
   Coordinates: x=243, y=729, w=81, h=81
   Differences: 41.37% (2714/6561 pixels)
   RMSE: 164.01
   ⚠️  RECOMMENDATION: Shift by dx=5, dy=0
       Expected improvement: 45.7%
 
-Region #15 - TEXT
+Region #17 - TEXT
   Coordinates: x=405, y=729, w=81, h=81
   Differences: 41.37% (2714/6561 pixels)
   RMSE: 164.01
   ⚠️  RECOMMENDATION: Shift by dx=5, dy=0
       Expected improvement: 30.4%
 
-Region #16 - TEXT
-  Coordinates: x=243, y=81, w=81, h=81
-  Differences: 41.32% (2711/6561 pixels)
-  RMSE: 146.08
-  ⚠️  RECOMMENDATION: Shift by dx=-5, dy=0
-      Expected improvement: 3.8%
-
-Region #17 - TEXT
-  Coordinates: x=567, y=405, w=81, h=81
-  Differences: 40.88% (2682/6561 pixels)
-  RMSE: 143.64
-  ⚠️  RECOMMENDATION: Shift by dx=5, dy=0
-      Expected improvement: 6.3%
-
 Region #18 - TEXT
-  Coordinates: x=405, y=405, w=81, h=81
-  Differences: 40.82% (2678/6561 pixels)
-  RMSE: 142.03
+  Coordinates: x=486, y=405, w=81, h=81
+  Differences: 40.94% (2686/6561 pixels)
+  RMSE: 143.33
   ⚠️  RECOMMENDATION: Shift by dx=-5, dy=0
-      Expected improvement: 9.4%
+      Expected improvement: 4.9%
 
 Region #19 - TEXT
-  Coordinates: x=324, y=81, w=81, h=81
-  Differences: 40.50% (2657/6561 pixels)
-  RMSE: 146.76
+  Coordinates: x=567, y=81, w=81, h=81
+  Differences: 40.86% (2681/6561 pixels)
+  RMSE: 144.11
   ⚠️  RECOMMENDATION: Shift by dx=5, dy=0
-      Expected improvement: 3.5%
+      Expected improvement: 4.3%
 
 Region #20 - TEXT
-  Coordinates: x=162, y=81, w=81, h=81
-  Differences: 40.45% (2654/6561 pixels)
-  RMSE: 144.54
-  ⚠️  RECOMMENDATION: Shift by dx=-5, dy=0
-      Expected improvement: 6.6%
+  Coordinates: x=81, y=891, w=81, h=81
+  Differences: 40.65% (2667/6561 pixels)
+  RMSE: 153.24
+  ⚠️  RECOMMENDATION: Shift by dx=5, dy=3
+      Expected improvement: 4.8%
 
 ================================================================================
 SUMMARY BY REGION TYPE
 ================================================================================
 
-TEXT (78 regions):
+TEXT (76 regions):
   • Region at y=810: 69.1% differences → shift (-5, -5)
   • Region at y=810: 56.8% differences → shift (5, -5)
   • Region at y=810: 56.8% differences → shift (5, -5)
   • Region at y=243: 55.6% differences → shift (3, -5)
   • Region at y=243: 54.3% differences → shift (-5, -5)
-  ... and 73 more
+  ... and 71 more
 

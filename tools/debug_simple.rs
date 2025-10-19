@@ -1,4 +1,5 @@
-use rust_zpl::{drawers::Drawer, parser::Parser as ZplParser};
+use ab_glyph::{Font, FontVec};
+use rust_zpl::{drawers::{notdef_decoder, Drawer}, parser::Parser as ZplParser};
 use std::fs::File;
 use std::io::{BufWriter, Write};
 
@@ -24,11 +25,22 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             "Label {}: print_width: {:?}, label_length: {:?}",
             i, label.print_width, label.label_length
         );
+        println!("Label {} home: {:?}", i, label.label_home);
         println!("Label {} elements: {}", i, label.elements.len());
         println!("Label {} stored fonts: {}", i, label.stored_fonts.len());
+        for (name, data) in &label.stored_fonts {
+            let preview: Vec<String> = data.iter().take(4).map(|b| format!("{:02X}", b)).collect();
+            println!("  Font {} len={} head={:?}", name, data.len(), preview);
+        }
 
         for (j, element) in label.elements.iter().enumerate() {
             println!("  Element {}: {:?}", j, element.kind);
+            if let rust_zpl::elements::ElementKind::Text(text) = &element.kind {
+                if let Some(font) = &text.font && let Some(name) = &font.family {
+                    let decoded = notdef_decoder::decode_notdef_text(&text.text, name);
+                    println!("    decoded: {}", decoded);
+                }
+            }
         }
     }
 
@@ -52,6 +64,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         writer.flush()?;
 
         println!("Successfully created debug_label6.png");
+
+        if let Some(font_data) = label.stored_fonts.get("R:1.FNT") {
+            if let Ok(font) = FontVec::try_from_vec(font_data.clone()) {
+                println!("Glyph IDs for R:1.FNT:");
+                for ch in "!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ".chars() {
+                    let glyph = font.glyph_id(ch);
+                    print!("{}:{} ", ch, glyph.0);
+                }
+                println!();
+            }
+        }
     }
 
     Ok(())
