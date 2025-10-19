@@ -2,42 +2,10 @@
   "width": 812,
   "height": 1218,
   "total_pixels": 989016,
-  "different_pixels": 138128,
-  "diff_percentage": 13.96620479345127,
-  "rmse": 89.5595380111064,
+  "different_pixels": 141775,
+  "diff_percentage": 14.334955147338366,
+  "rmse": 90.0519981638854,
   "regions": [
-    {
-      "x": 567,
-      "y": 810,
-      "width": 81,
-      "height": 81,
-      "diff_pixels": 4536,
-      "total_pixels": 6561,
-      "diff_percentage": 69.1358024691358,
-      "rmse": 212.02725191719,
-      "region_type": "Text",
-      "recommended_offset": [
-        -5,
-        -5
-      ],
-      "improvement_percentage": 25.0
-    },
-    {
-      "x": 243,
-      "y": 810,
-      "width": 81,
-      "height": 81,
-      "diff_pixels": 3726,
-      "total_pixels": 6561,
-      "diff_percentage": 56.79012345679012,
-      "rmse": 192.16601618854926,
-      "region_type": "Text",
-      "recommended_offset": [
-        5,
-        -5
-      ],
-      "improvement_percentage": 45.65217391304348
-    },
     {
       "x": 405,
       "y": 810,
@@ -49,10 +17,10 @@
       "rmse": 192.16601618854926,
       "region_type": "Text",
       "recommended_offset": [
-        5,
+        -5,
         -5
       ],
-      "improvement_percentage": 30.434782608695656
+      "improvement_percentage": 17.39130434782609
     },
     {
       "x": 405,
@@ -65,10 +33,10 @@
       "rmse": 190.06577808748213,
       "region_type": "Text",
       "recommended_offset": [
-        3,
+        -3,
         -5
       ],
-      "improvement_percentage": 8.88888888888889
+      "improvement_percentage": 11.111111111111116
     },
     {
       "x": 324,
@@ -81,26 +49,10 @@
       "rmse": 187.94207145347264,
       "region_type": "Text",
       "recommended_offset": [
-        -5,
+        2,
         -5
       ],
-      "improvement_percentage": 18.181818181818183
-    },
-    {
-      "x": 486,
-      "y": 810,
-      "width": 81,
-      "height": 81,
-      "diff_pixels": 3564,
-      "total_pixels": 6561,
-      "diff_percentage": 54.32098765432099,
-      "rmse": 187.94207145347264,
-      "region_type": "Text",
-      "recommended_offset": [
-        5,
-        -5
-      ],
-      "improvement_percentage": 63.63636363636363
+      "improvement_percentage": 20.45454545454546
     },
     {
       "x": 486,
@@ -126,61 +78,13 @@
       "rmse": 183.62098645488936,
       "region_type": "Text",
       "recommended_offset": [
-        -1,
+        1,
         -5
       ],
-      "improvement_percentage": 11.904761904761898
-    },
-    {
-      "x": 81,
-      "y": 810,
-      "width": 81,
-      "height": 81,
-      "diff_pixels": 3402,
-      "total_pixels": 6561,
-      "diff_percentage": 51.85185185185185,
-      "rmse": 183.62098645488936,
-      "region_type": "Text",
-      "recommended_offset": [
-        5,
-        -5
-      ],
-      "improvement_percentage": 9.523809523809526
+      "improvement_percentage": 14.285714285714283
     },
     {
       "x": 162,
-      "y": 810,
-      "width": 81,
-      "height": 81,
-      "diff_pixels": 3402,
-      "total_pixels": 6561,
-      "diff_percentage": 51.85185185185185,
-      "rmse": 183.62098645488936,
-      "region_type": "Text",
-      "recommended_offset": [
-        5,
-        -5
-      ],
-      "improvement_percentage": 42.85714285714286
-    },
-    {
-      "x": 567,
-      "y": 729,
-      "width": 81,
-      "height": 81,
-      "diff_pixels": 3304,
-      "total_pixels": 6561,
-      "diff_percentage": 50.35817710714831,
-      "rmse": 180.9569138328878,
-      "region_type": "Text",
-      "recommended_offset": [
-        -5,
-        -5
-      ],
-      "improvement_percentage": 25.90799031476998
-    },
-    {
-      "x": 324,
       "y": 810,
       "width": 81,
       "height": 81,
@@ -190,74 +94,113 @@
       "rmse": 179.19573407620817,
       "region_type": "Text",
       "recommended_offset": [
-        -3,
+        -2,
         -5
       ],
-      "improvement_percentage": 37.5
+      "improvement_percentage": 5.000000000000008
     },
     {
-      "x": 243,
-      "y": 729,
+      "x": 486,
+      "y": 810,
       "width": 81,
       "height": 81,
-      "diff_pixels": 2714,
+      "diff_pixels": 3240,
       "total_pixels": 6561,
-      "diff_percentage": 41.36564548087182,
-      "rmse": 164.00613090350282,
+      "diff_percentage": 49.382716049382715,
+      "rmse": 179.19573407620817,
       "region_type": "Text",
       "recommended_offset": [
-        5,
-        0
+        -2,
+        -5
       ],
-      "improvement_percentage": 45.652173913043484
+      "improvement_percentage": 5.000000000000008
     },
     {
-      "x": 405,
-      "y": 729,
+      "x": 81,
+      "y": 810,
       "width": 81,
       "height": 81,
-      "diff_pixels": 2714,
+      "diff_pixels": 2916,
       "total_pixels": 6561,
-      "diff_percentage": 41.36564548087182,
-      "rmse": 164.00613090350282,
+      "diff_percentage": 44.44444444444444,
+      "rmse": 170.0,
       "region_type": "Text",
-      "recommended_offset": [
-        5,
-        0
-      ],
-      "improvement_percentage": 30.434782608695656
+      "recommended_offset": null,
+      "improvement_percentage": null
+    },
+    {
+      "x": 567,
+      "y": 810,
+      "width": 81,
+      "height": 81,
+      "diff_pixels": 2916,
+      "total_pixels": 6561,
+      "diff_percentage": 44.44444444444444,
+      "rmse": 170.0,
+      "region_type": "Text",
+      "recommended_offset": null,
+      "improvement_percentage": null
     },
     {
       "x": 405,
       "y": 324,
       "width": 81,
       "height": 81,
-      "diff_pixels": 2684,
+      "diff_pixels": 2793,
       "total_pixels": 6561,
-      "diff_percentage": 40.9083981100442,
-      "rmse": 133.25436847806543,
+      "diff_percentage": 42.56973022405121,
+      "rmse": 135.03043626034483,
       "region_type": "Text",
-      "recommended_offset": [
-        3,
-        0
-      ],
-      "improvement_percentage": 3.017883755588678
+      "recommended_offset": null,
+      "improvement_percentage": null
     },
     {
-      "x": 486,
+      "x": 405,
       "y": 729,
       "width": 81,
       "height": 81,
-      "diff_pixels": 2596,
+      "diff_pixels": 2714,
       "total_pixels": 6561,
-      "diff_percentage": 39.56713915561652,
-      "rmse": 160.4011603322733,
+      "diff_percentage": 41.36564548087182,
+      "rmse": 164.00613090350282,
+      "region_type": "Text",
+      "recommended_offset": [
+        -5,
+        0
+      ],
+      "improvement_percentage": 17.391304347826082
+    },
+    {
+      "x": 567,
+      "y": 81,
+      "width": 81,
+      "height": 81,
+      "diff_pixels": 2702,
+      "total_pixels": 6561,
+      "diff_percentage": 41.18274653254077,
+      "rmse": 143.8403925455693,
+      "region_type": "Text",
+      "recommended_offset": [
+        -5,
+        0
+      ],
+      "improvement_percentage": 6.032568467801623
+    },
+    {
+      "x": 324,
+      "y": 324,
+      "width": 81,
+      "height": 81,
+      "diff_pixels": 2618,
+      "total_pixels": 6561,
+      "diff_percentage": 39.90245389422344,
+      "rmse": 133.9938656927476,
       "region_type": "Text",
       "recommended_offset": [
         5,
         0
       ],
-      "improvement_percentage": 63.63636363636365
+      "improvement_percentage": 2.4446142093200938
     },
     {
       "x": 648,
@@ -269,120 +212,107 @@
       "diff_percentage": 39.50617283950617,
       "rmse": 160.27753706895078,
       "region_type": "Text",
-      "recommended_offset": null,
-      "improvement_percentage": null
-    },
-    {
-      "x": 324,
-      "y": 324,
-      "width": 81,
-      "height": 81,
-      "diff_pixels": 2591,
-      "total_pixels": 6561,
-      "diff_percentage": 39.49093126047858,
-      "rmse": 131.9936613138622,
-      "region_type": "Text",
-      "recommended_offset": null,
-      "improvement_percentage": null
-    },
-    {
-      "x": 405,
-      "y": 891,
-      "width": 81,
-      "height": 81,
-      "diff_pixels": 2500,
-      "total_pixels": 6561,
-      "diff_percentage": 38.103947568968145,
-      "rmse": 140.10073454753558,
-      "region_type": "Text",
-      "recommended_offset": [
-        5,
-        3
-      ],
-      "improvement_percentage": 19.119999999999994
-    },
-    {
-      "x": 81,
-      "y": 729,
-      "width": 81,
-      "height": 81,
-      "diff_pixels": 2478,
-      "total_pixels": 6561,
-      "diff_percentage": 37.76863283036123,
-      "rmse": 156.71328436971254,
-      "region_type": "Text",
       "recommended_offset": [
         5,
         -5
       ],
-      "improvement_percentage": 12.348668280871685
+      "improvement_percentage": 6.249999999999992
     },
     {
-      "x": 162,
-      "y": 729,
+      "x": 486,
+      "y": 81,
       "width": 81,
       "height": 81,
-      "diff_pixels": 2478,
+      "diff_pixels": 2572,
       "total_pixels": 6561,
-      "diff_percentage": 37.76863283036123,
-      "rmse": 156.71328436971254,
+      "diff_percentage": 39.20134125895443,
+      "rmse": 140.13717831331573,
       "region_type": "Text",
       "recommended_offset": [
         5,
         0
       ],
-      "improvement_percentage": 42.85714285714286
+      "improvement_percentage": 2.993779160186639
     },
     {
-      "x": 324,
-      "y": 891,
+      "x": 486,
+      "y": 405,
       "width": 81,
       "height": 81,
-      "diff_pixels": 2444,
+      "diff_pixels": 2470,
       "total_pixels": 6561,
-      "diff_percentage": 37.25041914342326,
-      "rmse": 136.25354491444537,
+      "diff_percentage": 37.64670019814053,
+      "rmse": 133.28453610948208,
       "region_type": "Text",
       "recommended_offset": [
-        -3,
-        2
-      ],
-      "improvement_percentage": 20.29459901800327
-    },
-    {
-      "x": 162,
-      "y": 81,
-      "width": 81,
-      "height": 81,
-      "diff_pixels": 2376,
-      "total_pixels": 6561,
-      "diff_percentage": 36.21399176954733,
-      "rmse": 132.843258586682,
-      "region_type": "Text",
-      "recommended_offset": [
-        -5,
+        4,
         0
       ],
-      "improvement_percentage": 35.05892255892256
+      "improvement_percentage": 3.481781376518236
     },
     {
       "x": 243,
       "y": 81,
       "width": 81,
       "height": 81,
-      "diff_pixels": 2360,
+      "diff_pixels": 2449,
       "total_pixels": 6561,
-      "diff_percentage": 35.97012650510593,
-      "rmse": 134.27917604506501,
+      "diff_percentage": 37.32662703856119,
+      "rmse": 133.71601290761845,
+      "region_type": "Text",
+      "recommended_offset": null,
+      "improvement_percentage": null
+    },
+    {
+      "x": 324,
+      "y": 810,
+      "width": 81,
+      "height": 81,
+      "diff_pixels": 2430,
+      "total_pixels": 6561,
+      "diff_percentage": 37.03703703703704,
+      "rmse": 155.18805795979705,
+      "region_type": "Text",
+      "recommended_offset": [
+        -2,
+        -5
+      ],
+      "improvement_percentage": 3.3333333333333384
+    },
+    {
+      "x": 405,
+      "y": 891,
+      "width": 81,
+      "height": 81,
+      "diff_pixels": 2421,
+      "total_pixels": 6561,
+      "diff_percentage": 36.89986282578875,
+      "rmse": 136.95227497597236,
       "region_type": "Text",
       "recommended_offset": [
         -5,
         0
       ],
-      "improvement_percentage": 28.262711864406782
+      "improvement_percentage": 7.847996695580341
     },
     {
-      "x": 324,
+      "x": 405,
+      "y": 405,
+      "width": 81,
+      "height": 81,
+      "diff_pixels": 2420,
+      "total_pixels": 6561,
+      "diff_percentage": 36.884621246761164,
+      "rmse": 134.39684450247984,
+      "region_type": "Text",
+      "recommended_offset": [
+        -4,
+        0
+      ],
+      "improvement_percentage": 7.644628099173543
+    },
+    {
+      "x": 162,
       "y": 729,
       "width": 81,
       "height": 81,
@@ -392,138 +322,238 @@
       "rmse": 152.9365056484067,
       "region_type": "Text",
       "recommended_offset": [
-        -3,
+        -2,
         0
       ],
-      "improvement_percentage": 37.5
-    },
-    {
-      "x": 405,
-      "y": 81,
-      "width": 81,
-      "height": 81,
-      "diff_pixels": 2345,
-      "total_pixels": 6561,
-      "diff_percentage": 35.74150281969212,
-      "rmse": 132.7124587513129,
-      "region_type": "Text",
-      "recommended_offset": [
-        5,
-        0
-      ],
-      "improvement_percentage": 46.481876332622605
+      "improvement_percentage": 4.999999999999999
     },
     {
       "x": 486,
-      "y": 891,
+      "y": 729,
       "width": 81,
       "height": 81,
-      "diff_pixels": 2291,
+      "diff_pixels": 2360,
       "total_pixels": 6561,
-      "diff_percentage": 34.91845755220241,
-      "rmse": 135.87690889095433,
+      "diff_percentage": 35.97012650510593,
+      "rmse": 152.9365056484067,
       "region_type": "Text",
       "recommended_offset": [
-        5,
-        0
+        -2,
+        -5
       ],
-      "improvement_percentage": 34.39546049759931
+      "improvement_percentage": 11.355932203389829
     },
     {
-      "x": 162,
-      "y": 405,
+      "x": 324,
+      "y": 81,
       "width": 81,
       "height": 81,
-      "diff_pixels": 2147,
+      "diff_pixels": 2318,
       "total_pixels": 6561,
-      "diff_percentage": 32.72367017222984,
-      "rmse": 126.97192538870593,
+      "diff_percentage": 35.329980185947264,
+      "rmse": 132.7504847660034,
       "region_type": "Text",
       "recommended_offset": [
-        -5,
+        1,
         0
       ],
-      "improvement_percentage": 44.34094084769445
-    },
-    {
-      "x": 405,
-      "y": 405,
-      "width": 81,
-      "height": 81,
-      "diff_pixels": 2117,
-      "total_pixels": 6561,
-      "diff_percentage": 32.26642280140222,
-      "rmse": 121.04079583749035,
-      "region_type": "Text",
-      "recommended_offset": [
-        -5,
-        0
-      ],
-      "improvement_percentage": 10.344827586206891
-    },
-    {
-      "x": 243,
-      "y": 891,
-      "width": 81,
-      "height": 81,
-      "diff_pixels": 2075,
-      "total_pixels": 6561,
-      "diff_percentage": 31.626276482243558,
-      "rmse": 132.30875429248627,
-      "region_type": "Text",
-      "recommended_offset": [
-        5,
-        4
-      ],
-      "improvement_percentage": 32.09638554216866
+      "improvement_percentage": 1.7256255392579825
     },
     {
       "x": 567,
-      "y": 891,
+      "y": 405,
       "width": 81,
       "height": 81,
-      "diff_pixels": 2074,
+      "diff_pixels": 2294,
       "total_pixels": 6561,
-      "diff_percentage": 31.611034903215973,
-      "rmse": 138.8031581773707,
+      "diff_percentage": 34.96418228928517,
+      "rmse": 128.59373221603454,
       "region_type": "Text",
-      "recommended_offset": [
-        -5,
-        5
-      ],
-      "improvement_percentage": 20.781099324975884
+      "recommended_offset": null,
+      "improvement_percentage": null
+    },
+    {
+      "x": 0,
+      "y": 810,
+      "width": 81,
+      "height": 81,
+      "diff_pixels": 2268,
+      "total_pixels": 6561,
+      "diff_percentage": 34.5679012345679,
+      "rmse": 149.92590762699348,
+      "region_type": "Text",
+      "recommended_offset": null,
+      "improvement_percentage": null
+    },
+    {
+      "x": 243,
+      "y": 810,
+      "width": 81,
+      "height": 81,
+      "diff_pixels": 2268,
+      "total_pixels": 6561,
+      "diff_percentage": 34.5679012345679,
+      "rmse": 149.92590762699348,
+      "region_type": "Text",
+      "recommended_offset": null,
+      "improvement_percentage": null
     },
     {
       "x": 81,
       "y": 891,
       "width": 81,
       "height": 81,
-      "diff_pixels": 2030,
+      "diff_pixels": 2264,
       "total_pixels": 6561,
-      "diff_percentage": 30.940405426002133,
-      "rmse": 134.94749045124388,
+      "diff_percentage": 34.50693491845755,
+      "rmse": 140.91366569534063,
+      "region_type": "Text",
+      "recommended_offset": [
+        -2,
+        5
+      ],
+      "improvement_percentage": 10.51236749116607
+    },
+    {
+      "x": 162,
+      "y": 81,
+      "width": 81,
+      "height": 81,
+      "diff_pixels": 2235,
+      "total_pixels": 6561,
+      "diff_percentage": 34.064929126657525,
+      "rmse": 124.45603206388114,
+      "region_type": "Text",
+      "recommended_offset": [
+        2,
+        0
+      ],
+      "improvement_percentage": 2.0134228187919607
+    },
+    {
+      "x": 162,
+      "y": 405,
+      "width": 81,
+      "height": 81,
+      "diff_pixels": 2230,
+      "total_pixels": 6561,
+      "diff_percentage": 33.988721231519584,
+      "rmse": 128.39673194545185,
+      "region_type": "Text",
+      "recommended_offset": [
+        -4,
+        0
+      ],
+      "improvement_percentage": 3.228699551569489
+    },
+    {
+      "x": 486,
+      "y": 891,
+      "width": 81,
+      "height": 81,
+      "diff_pixels": 2147,
+      "total_pixels": 6561,
+      "diff_percentage": 32.72367017222984,
+      "rmse": 130.36831157184707,
+      "region_type": "Text",
+      "recommended_offset": [
+        -2,
+        5
+      ],
+      "improvement_percentage": 6.380996739636689
+    },
+    {
+      "x": 81,
+      "y": 729,
+      "width": 81,
+      "height": 81,
+      "diff_pixels": 2124,
+      "total_pixels": 6561,
+      "diff_percentage": 32.37311385459534,
+      "rmse": 145.0883085708515,
+      "region_type": "Text",
+      "recommended_offset": null,
+      "improvement_percentage": null
+    },
+    {
+      "x": 567,
+      "y": 729,
+      "width": 81,
+      "height": 81,
+      "diff_pixels": 2124,
+      "total_pixels": 6561,
+      "diff_percentage": 32.37311385459534,
+      "rmse": 145.0883085708515,
       "region_type": "Text",
       "recommended_offset": [
         -5,
-        2
+        -5
       ],
-      "improvement_percentage": 8.226600985221678
+      "improvement_percentage": 8.474576271186459
+    },
+    {
+      "x": 162,
+      "y": 486,
+      "width": 81,
+      "height": 81,
+      "diff_pixels": 2066,
+      "total_pixels": 6561,
+      "diff_percentage": 31.48910227099527,
+      "rmse": 125.38808039716179,
+      "region_type": "Text",
+      "recommended_offset": [
+        5,
+        3
+      ],
+      "improvement_percentage": 2.3717328170377368
+    },
+    {
+      "x": 324,
+      "y": 891,
+      "width": 81,
+      "height": 81,
+      "diff_pixels": 2028,
+      "total_pixels": 6561,
+      "diff_percentage": 30.90992226794696,
+      "rmse": 119.73376832856643,
+      "region_type": "Text",
+      "recommended_offset": [
+        -1,
+        0
+      ],
+      "improvement_percentage": 2.2189349112426084
     },
     {
       "x": 162,
       "y": 648,
       "width": 81,
       "height": 81,
-      "diff_pixels": 2014,
+      "diff_pixels": 2002,
       "total_pixels": 6561,
-      "diff_percentage": 30.696540161560737,
-      "rmse": 124.09335087645997,
+      "diff_percentage": 30.513641213229693,
+      "rmse": 117.14807073555,
       "region_type": "Text",
       "recommended_offset": [
-        -5,
-        -5
+        3,
+        -1
       ],
-      "improvement_percentage": 27.557100297914594
+      "improvement_percentage": 14.785214785214794
+    },
+    {
+      "x": 405,
+      "y": 81,
+      "width": 81,
+      "height": 81,
+      "diff_pixels": 1970,
+      "total_pixels": 6561,
+      "diff_percentage": 30.025910684346897,
+      "rmse": 122.59728895807167,
+      "region_type": "Text",
+      "recommended_offset": [
+        -3,
+        0
+      ],
+      "improvement_percentage": 2.741116751269032
     },
     {
       "x": 567,
@@ -535,34 +565,11 @@
       "diff_percentage": 29.629629629629626,
       "rmse": 138.80441875771342,
       "region_type": "Text",
-      "recommended_offset": null,
-      "improvement_percentage": null
-    },
-    {
-      "x": 0,
-      "y": 810,
-      "width": 81,
-      "height": 81,
-      "diff_pixels": 1944,
-      "total_pixels": 6561,
-      "diff_percentage": 29.629629629629626,
-      "rmse": 138.80441875771342,
-      "region_type": "Text",
-      "recommended_offset": null,
-      "improvement_percentage": null
-    },
-    {
-      "x": 486,
-      "y": 405,
-      "width": 81,
-      "height": 81,
-      "diff_pixels": 1942,
-      "total_pixels": 6561,
-      "diff_percentage": 29.599146471574457,
-      "rmse": 117.41803122086564,
-      "region_type": "Text",
-      "recommended_offset": null,
-      "improvement_percentage": null
+      "recommended_offset": [
+        5,
+        -5
+      ],
+      "improvement_percentage": 20.833333333333332
     },
     {
       "x": 648,
@@ -574,40 +581,69 @@
       "diff_percentage": 28.776101204084743,
       "rmse": 136.79056914844716,
       "region_type": "Text",
+      "recommended_offset": [
+        5,
+        -5
+      ],
+      "improvement_percentage": 14.194915254237289
+    },
+    {
+      "x": 162,
+      "y": 891,
+      "width": 81,
+      "height": 81,
+      "diff_pixels": 1853,
+      "total_pixels": 6561,
+      "diff_percentage": 28.24264593811919,
+      "rmse": 130.7798796613965,
+      "region_type": "Text",
+      "recommended_offset": [
+        -2,
+        0
+      ],
+      "improvement_percentage": 3.3998920669185106
+    },
+    {
+      "x": 324,
+      "y": 729,
+      "width": 81,
+      "height": 81,
+      "diff_pixels": 1770,
+      "total_pixels": 6561,
+      "diff_percentage": 26.977594878829446,
+      "rmse": 132.44689905754248,
+      "region_type": "Text",
+      "recommended_offset": [
+        -2,
+        0
+      ],
+      "improvement_percentage": 3.3333333333333326
+    },
+    {
+      "x": 0,
+      "y": 729,
+      "width": 81,
+      "height": 81,
+      "diff_pixels": 1652,
+      "total_pixels": 6561,
+      "diff_percentage": 25.179088553574154,
+      "rmse": 127.95586087382473,
+      "region_type": "Text",
       "recommended_offset": null,
       "improvement_percentage": null
     },
     {
-      "x": 567,
-      "y": 405,
+      "x": 243,
+      "y": 729,
       "width": 81,
       "height": 81,
-      "diff_pixels": 1812,
+      "diff_pixels": 1652,
       "total_pixels": 6561,
-      "diff_percentage": 27.61774119798811,
-      "rmse": 116.88410790474862,
+      "diff_percentage": 25.179088553574154,
+      "rmse": 127.95586087382473,
       "region_type": "Text",
-      "recommended_offset": [
-        5,
-        0
-      ],
-      "improvement_percentage": 9.768211920529799
-    },
-    {
-      "x": 162,
-      "y": 486,
-      "width": 81,
-      "height": 81,
-      "diff_pixels": 1761,
-      "total_pixels": 6561,
-      "diff_percentage": 26.84042066758116,
-      "rmse": 112.81235321790426,
-      "region_type": "Text",
-      "recommended_offset": [
-        -5,
-        -4
-      ],
-      "improvement_percentage": 15.445769449176591
+      "recommended_offset": null,
+      "improvement_percentage": null
     },
     {
       "x": 405,
@@ -620,26 +656,10 @@
       "rmse": 125.41330847396871,
       "region_type": "Text",
       "recommended_offset": [
-        3,
+        -3,
         0
       ],
-      "improvement_percentage": 7.309388783868926
-    },
-    {
-      "x": 486,
-      "y": 81,
-      "width": 81,
-      "height": 81,
-      "diff_pixels": 1567,
-      "total_pixels": 6561,
-      "diff_percentage": 23.883554336229235,
-      "rmse": 101.19199345651964,
-      "region_type": "Text",
-      "recommended_offset": [
-        4,
-        0
-      ],
-      "improvement_percentage": 27.632418634333135
+      "improvement_percentage": 9.514807813484552
     },
     {
       "x": 324,
@@ -652,26 +672,36 @@
       "rmse": 123.30135276615717,
       "region_type": "Text",
       "recommended_offset": [
-        -5,
+        2,
         0
       ],
-      "improvement_percentage": 15.1238591916558
+      "improvement_percentage": 17.405475880052144
     },
     {
-      "x": 162,
+      "x": 648,
+      "y": 405,
+      "width": 81,
+      "height": 81,
+      "diff_pixels": 1516,
+      "total_pixels": 6561,
+      "diff_percentage": 23.10623380582228,
+      "rmse": 113.1069627952647,
+      "region_type": "Text",
+      "recommended_offset": null,
+      "improvement_percentage": null
+    },
+    {
+      "x": 243,
       "y": 891,
       "width": 81,
       "height": 81,
-      "diff_pixels": 1530,
+      "diff_pixels": 1514,
       "total_pixels": 6561,
-      "diff_percentage": 23.319615912208505,
-      "rmse": 121.2647727076266,
+      "diff_percentage": 23.07575064776711,
+      "rmse": 109.2354176400767,
       "region_type": "Text",
-      "recommended_offset": [
-        5,
-        0
-      ],
-      "improvement_percentage": 36.33986928104575
+      "recommended_offset": null,
+      "improvement_percentage": null
     },
     {
       "x": 243,
@@ -684,10 +714,10 @@
       "rmse": 122.41399096992625,
       "region_type": "Text",
       "recommended_offset": [
-        -1,
+        1,
         0
       ],
-      "improvement_percentage": 9.5899470899471
+      "improvement_percentage": 11.507936507936508
     },
     {
       "x": 486,
@@ -703,116 +733,174 @@
       "improvement_percentage": null
     },
     {
-      "x": 0,
-      "y": 729,
+      "x": 729,
+      "y": 81,
+      "width": 83,
+      "height": 81,
+      "diff_pixels": 1540,
+      "total_pixels": 6723,
+      "diff_percentage": 22.90644057712331,
+      "rmse": 111.85406229069038,
+      "region_type": "Text",
+      "recommended_offset": null,
+      "improvement_percentage": null
+    },
+    {
+      "x": 567,
+      "y": 891,
       "width": 81,
       "height": 81,
-      "diff_pixels": 1416,
+      "diff_pixels": 1437,
       "total_pixels": 6561,
-      "diff_percentage": 21.582075903063558,
-      "rmse": 118.46410788068712,
+      "diff_percentage": 21.902149062642888,
+      "rmse": 113.97975364163271,
       "region_type": "Text",
       "recommended_offset": [
-        -3,
-        -5
+        -5,
+        5
       ],
-      "improvement_percentage": 8.474576271186455
+      "improvement_percentage": 12.526096033402917
+    },
+    {
+      "x": 648,
+      "y": 81,
+      "width": 81,
+      "height": 81,
+      "diff_pixels": 1421,
+      "total_pixels": 6561,
+      "diff_percentage": 21.658283798201495,
+      "rmse": 107.76075551801095,
+      "region_type": "Text",
+      "recommended_offset": null,
+      "improvement_percentage": null
+    },
+    {
+      "x": 162,
+      "y": 567,
+      "width": 81,
+      "height": 81,
+      "diff_pixels": 1380,
+      "total_pixels": 6561,
+      "diff_percentage": 21.033379058070416,
+      "rmse": 93.68349543800174,
+      "region_type": "Text",
+      "recommended_offset": [
+        5,
+        0
+      ],
+      "improvement_percentage": 5.362318840579723
     },
     {
       "x": 81,
       "y": 972,
       "width": 81,
       "height": 81,
-      "diff_pixels": 1367,
+      "diff_pixels": 1369,
       "total_pixels": 6561,
-      "diff_percentage": 20.83523853071178,
-      "rmse": 98.67465426954455,
+      "diff_percentage": 20.865721688766957,
+      "rmse": 99.82582224745245,
       "region_type": "Text",
       "recommended_offset": [
         -5,
-        0
+        -1
       ],
-      "improvement_percentage": 18.141916605705923
-    },
-    {
-      "x": 486,
-      "y": 648,
-      "width": 81,
-      "height": 81,
-      "diff_pixels": 1243,
-      "total_pixels": 6561,
-      "diff_percentage": 18.94528273129096,
-      "rmse": 93.8855901564156,
-      "region_type": "Text",
-      "recommended_offset": [
-        2,
-        4
-      ],
-      "improvement_percentage": 9.814963797264664
+      "improvement_percentage": 9.934258582907239
     },
     {
       "x": 81,
       "y": 486,
       "width": 81,
       "height": 81,
-      "diff_pixels": 1222,
+      "diff_pixels": 1368,
       "total_pixels": 6561,
-      "diff_percentage": 18.62520957171163,
-      "rmse": 86.57439778993637,
+      "diff_percentage": 20.85048010973937,
+      "rmse": 89.84816486588251,
       "region_type": "Text",
       "recommended_offset": [
-        -4,
+        5,
+        -5
+      ],
+      "improvement_percentage": 39.1812865497076
+    },
+    {
+      "x": 0,
+      "y": 891,
+      "width": 81,
+      "height": 81,
+      "diff_pixels": 1248,
+      "total_pixels": 6561,
+      "diff_percentage": 19.021490626428896,
+      "rmse": 107.43193915960349,
+      "region_type": "Text",
+      "recommended_offset": [
+        5,
         5
       ],
-      "improvement_percentage": 15.793780687397707
+      "improvement_percentage": 16.185897435897424
     },
     {
-      "x": 567,
-      "y": 81,
+      "x": 486,
+      "y": 486,
       "width": 81,
       "height": 81,
-      "diff_pixels": 1124,
+      "diff_pixels": 1198,
       "total_pixels": 6561,
-      "diff_percentage": 17.13153482700808,
-      "rmse": 78.42938589498227,
+      "diff_percentage": 18.259411675049535,
+      "rmse": 83.72649003370329,
       "region_type": "Text",
       "recommended_offset": [
-        2,
-        0
+        3,
+        -5
       ],
-      "improvement_percentage": 9.163701067615651
+      "improvement_percentage": 20.116861435726214
     },
     {
-      "x": 81,
-      "y": 324,
+      "x": 486,
+      "y": 648,
       "width": 81,
       "height": 81,
-      "diff_pixels": 1016,
+      "diff_pixels": 1156,
       "total_pixels": 6561,
-      "diff_percentage": 15.485444292028655,
-      "rmse": 74.17581901266931,
+      "diff_percentage": 17.61926535589087,
+      "rmse": 89.26090362708486,
       "region_type": "Text",
       "recommended_offset": [
-        4,
-        0
+        -2,
+        2
       ],
-      "improvement_percentage": 2.460629921259839
+      "improvement_percentage": 4.84429065743945
     },
     {
       "x": 81,
       "y": 567,
       "width": 81,
       "height": 81,
-      "diff_pixels": 1014,
+      "diff_pixels": 1029,
       "total_pixels": 6561,
-      "diff_percentage": 15.45496113397348,
-      "rmse": 74.3863356529285,
+      "diff_percentage": 15.683584819387288,
+      "rmse": 75.6241125664506,
       "region_type": "Text",
       "recommended_offset": [
-        -1,
+        5,
         0
       ],
-      "improvement_percentage": 1.3806706114398548
+      "improvement_percentage": 6.025267249757051
+    },
+    {
+      "x": 81,
+      "y": 324,
+      "width": 81,
+      "height": 81,
+      "diff_pixels": 1008,
+      "total_pixels": 6561,
+      "diff_percentage": 15.363511659807957,
+      "rmse": 75.39404588665656,
+      "region_type": "Text",
+      "recommended_offset": [
+        5,
+        0
+      ],
+      "improvement_percentage": 9.623015873015875
     },
     {
       "x": 648,
@@ -824,101 +912,43 @@
       "diff_percentage": 15.119646395366559,
       "rmse": 99.15417322829687,
       "region_type": "Text",
-      "recommended_offset": null,
-      "improvement_percentage": null
+      "recommended_offset": [
+        5,
+        5
+      ],
+      "improvement_percentage": 21.370967741935466
+    },
+    {
+      "x": 324,
+      "y": 486,
+      "width": 81,
+      "height": 81,
+      "diff_pixels": 959,
+      "total_pixels": 6561,
+      "diff_percentage": 14.61667428745618,
+      "rmse": 73.93242217265579,
+      "region_type": "Text",
+      "recommended_offset": [
+        0,
+        -5
+      ],
+      "improvement_percentage": 17.41397288842544
     },
     {
       "x": 405,
       "y": 486,
       "width": 81,
       "height": 81,
-      "diff_pixels": 991,
+      "diff_pixels": 940,
       "total_pixels": 6561,
-      "diff_percentage": 15.104404816338974,
-      "rmse": 72.0815005542061,
+      "diff_percentage": 14.327084285932024,
+      "rmse": 72.4801777189488,
       "region_type": "Text",
       "recommended_offset": [
-        -3,
-        5
-      ],
-      "improvement_percentage": 18.163471241170548
-    },
-    {
-      "x": 162,
-      "y": 567,
-      "width": 81,
-      "height": 81,
-      "diff_pixels": 991,
-      "total_pixels": 6561,
-      "diff_percentage": 15.104404816338974,
-      "rmse": 76.35745580993112,
-      "region_type": "Text",
-      "recommended_offset": null,
-      "improvement_percentage": null
-    },
-    {
-      "x": 0,
-      "y": 891,
-      "width": 81,
-      "height": 81,
-      "diff_pixels": 947,
-      "total_pixels": 6561,
-      "diff_percentage": 14.433775339125132,
-      "rmse": 93.71521912358634,
-      "region_type": "Text",
-      "recommended_offset": [
-        -5,
-        3
-      ],
-      "improvement_percentage": 17.84582893347414
-    },
-    {
-      "x": 324,
-      "y": 486,
-      "width": 81,
-      "height": 81,
-      "diff_pixels": 927,
-      "total_pixels": 6561,
-      "diff_percentage": 14.12894375857339,
-      "rmse": 70.20438730992065,
-      "region_type": "Text",
-      "recommended_offset": [
-        0,
-        5
-      ],
-      "improvement_percentage": 11.86623516720605
-    },
-    {
-      "x": 324,
-      "y": 81,
-      "width": 81,
-      "height": 81,
-      "diff_pixels": 898,
-      "total_pixels": 6561,
-      "diff_percentage": 13.686937966773357,
-      "rmse": 75.26866880841878,
-      "region_type": "Text",
-      "recommended_offset": [
-        -3,
-        0
-      ],
-      "improvement_percentage": 6.458797327394203
-    },
-    {
-      "x": 486,
-      "y": 486,
-      "width": 81,
-      "height": 81,
-      "diff_pixels": 891,
-      "total_pixels": 6561,
-      "diff_percentage": 13.580246913580247,
-      "rmse": 70.49801289166614,
-      "region_type": "Text",
-      "recommended_offset": [
-        0,
+        4,
         -5
       ],
-      "improvement_percentage": 9.090909090909092
+      "improvement_percentage": 43.08510638297872
     },
     {
       "x": 567,
@@ -930,8 +960,43 @@
       "diff_percentage": 12.802926383173297,
       "rmse": 91.24200173526684,
       "region_type": "Text",
-      "recommended_offset": null,
-      "improvement_percentage": null
+      "recommended_offset": [
+        5,
+        0
+      ],
+      "improvement_percentage": 20.83333333333333
+    },
+    {
+      "x": 162,
+      "y": 324,
+      "width": 81,
+      "height": 81,
+      "diff_pixels": 815,
+      "total_pixels": 6561,
+      "diff_percentage": 12.421886907483614,
+      "rmse": 71.90996228911038,
+      "region_type": "Text",
+      "recommended_offset": [
+        -1,
+        0
+      ],
+      "improvement_percentage": 1.3496932515337365
+    },
+    {
+      "x": 486,
+      "y": 324,
+      "width": 81,
+      "height": 81,
+      "diff_pixels": 812,
+      "total_pixels": 6561,
+      "diff_percentage": 12.376162170400853,
+      "rmse": 86.07097343246238,
+      "region_type": "Text",
+      "recommended_offset": [
+        3,
+        0
+      ],
+      "improvement_percentage": 2.2167487684729084
     },
     {
       "x": 162,
@@ -943,24 +1008,11 @@
       "diff_percentage": 12.345679012345679,
       "rmse": 89.59786703810408,
       "region_type": "Text",
-      "recommended_offset": null,
-      "improvement_percentage": null
-    },
-    {
-      "x": 486,
-      "y": 324,
-      "width": 81,
-      "height": 81,
-      "diff_pixels": 797,
-      "total_pixels": 6561,
-      "diff_percentage": 12.147538484987045,
-      "rmse": 85.6607249135479,
-      "region_type": "Text",
       "recommended_offset": [
-        5,
-        0
+        -5,
+        -5
       ],
-      "improvement_percentage": 6.775407779171886
+      "improvement_percentage": 30.000000000000004
     },
     {
       "x": 243,
@@ -973,119 +1025,164 @@
       "rmse": 88.59674212999812,
       "region_type": "Text",
       "recommended_offset": [
-        -1,
+        1,
         0
       ],
-      "improvement_percentage": 10.22727272727273
+      "improvement_percentage": 11.36363636363636
     },
     {
       "x": 162,
-      "y": 324,
+      "y": 972,
       "width": 81,
       "height": 81,
-      "diff_pixels": 673,
+      "diff_pixels": 748,
       "total_pixels": 6561,
-      "diff_percentage": 10.257582685566224,
-      "rmse": 66.68377923945563,
+      "diff_percentage": 11.400701112635268,
+      "rmse": 77.01851530272485,
       "region_type": "Text",
       "recommended_offset": [
-        5,
-        0
+        0,
+        5
       ],
-      "improvement_percentage": 4.30906389301634
+      "improvement_percentage": 5.213903743315489
     },
     {
       "x": 243,
       "y": 648,
       "width": 81,
       "height": 81,
-      "diff_pixels": 496,
+      "diff_pixels": 699,
       "total_pixels": 6561,
-      "diff_percentage": 7.559823197683279,
-      "rmse": 60.83591860514334,
+      "diff_percentage": 10.653863740283494,
+      "rmse": 70.26982745901869,
       "region_type": "Text",
       "recommended_offset": [
-        5,
-        -5
+        1,
+        4
       ],
-      "improvement_percentage": 42.74193548387096
+      "improvement_percentage": 8.58369098712447
+    },
+    {
+      "x": 243,
+      "y": 405,
+      "width": 81,
+      "height": 81,
+      "diff_pixels": 681,
+      "total_pixels": 6561,
+      "diff_percentage": 10.379515317786922,
+      "rmse": 76.59910941702375,
+      "region_type": "Text",
+      "recommended_offset": null,
+      "improvement_percentage": null
     },
     {
       "x": 324,
       "y": 405,
       "width": 81,
       "height": 81,
-      "diff_pixels": 456,
+      "diff_pixels": 453,
       "total_pixels": 6561,
-      "diff_percentage": 6.95016003657979,
-      "rmse": 53.98316389814133,
+      "diff_percentage": 6.9044352994970275,
+      "rmse": 54.48361598602804,
       "region_type": "Text",
       "recommended_offset": null,
       "improvement_percentage": null
     },
     {
-      "x": 0,
-      "y": 324,
+      "x": 81,
+      "y": 81,
       "width": 81,
       "height": 81,
-      "diff_pixels": 425,
+      "diff_pixels": 446,
       "total_pixels": 6561,
-      "diff_percentage": 6.477671086724585,
-      "rmse": 47.4145892193833,
+      "diff_percentage": 6.7977442463039175,
+      "rmse": 55.29183221184742,
       "region_type": "Text",
       "recommended_offset": [
-        -4,
+        5,
         0
       ],
-      "improvement_percentage": 4.4705882352941355
+      "improvement_percentage": 46.860986547085204
     },
     {
       "x": 0,
       "y": 486,
       "width": 81,
       "height": 81,
-      "diff_pixels": 407,
+      "diff_pixels": 436,
       "total_pixels": 6561,
-      "diff_percentage": 6.203322664228014,
-      "rmse": 45.99911366050657,
+      "diff_percentage": 6.645328456028045,
+      "rmse": 49.7556244183098,
       "region_type": "Text",
       "recommended_offset": [
-        -5,
-        5
+        5,
+        -5
       ],
-      "improvement_percentage": 21.867321867321877
+      "improvement_percentage": 30.504587155963314
+    },
+    {
+      "x": 0,
+      "y": 324,
+      "width": 81,
+      "height": 81,
+      "diff_pixels": 431,
+      "total_pixels": 6561,
+      "diff_percentage": 6.569120560890108,
+      "rmse": 50.01896302497877,
+      "region_type": "Text",
+      "recommended_offset": [
+        5,
+        -5
+      ],
+      "improvement_percentage": 11.832946635730854
+    },
+    {
+      "x": 567,
+      "y": 648,
+      "width": 81,
+      "height": 81,
+      "diff_pixels": 419,
+      "total_pixels": 6561,
+      "diff_percentage": 6.38622161255906,
+      "rmse": 52.49229989764622,
+      "region_type": "Text",
+      "recommended_offset": [
+        2,
+        4
+      ],
+      "improvement_percentage": 34.1288782816229
     },
     {
       "x": 81,
       "y": 405,
       "width": 81,
       "height": 81,
-      "diff_pixels": 402,
+      "diff_pixels": 414,
       "total_pixels": 6561,
-      "diff_percentage": 6.127114769090078,
-      "rmse": 54.46160811173446,
+      "diff_percentage": 6.310013717421124,
+      "rmse": 53.50734928375611,
       "region_type": "Text",
       "recommended_offset": [
-        -5,
+        4,
         0
       ],
-      "improvement_percentage": 56.71641791044776
+      "improvement_percentage": 38.40579710144927
     },
     {
       "x": 0,
       "y": 567,
       "width": 81,
       "height": 81,
-      "diff_pixels": 401,
+      "diff_pixels": 410,
       "total_pixels": 6561,
-      "diff_percentage": 6.11187319006249,
-      "rmse": 46.000813429253895,
+      "diff_percentage": 6.249047401310776,
+      "rmse": 47.974673245126745,
       "region_type": "Text",
       "recommended_offset": [
-        -3,
+        -5,
         0
       ],
-      "improvement_percentage": 4.987531172069826
+      "improvement_percentage": 1.7073170731707359
     },
     {
       "x": 567,
@@ -1097,8 +1194,11 @@
       "diff_percentage": 5.486968449931413,
       "rmse": 59.731911358736056,
       "region_type": "Text",
-      "recommended_offset": null,
-      "improvement_percentage": null
+      "recommended_offset": [
+        5,
+        0
+      ],
+      "improvement_percentage": 20.833333333333336
     },
     {
       "x": 162,
@@ -1110,41 +1210,12 @@
       "diff_percentage": 5.33455265965554,
       "rmse": 58.89645886588612,
       "region_type": "Text",
-      "recommended_offset": null,
-      "improvement_percentage": null
-    },
-    {
-      "x": 81,
-      "y": 81,
-      "width": 81,
-      "height": 81,
-      "diff_pixels": 334,
-      "total_pixels": 6561,
-      "diff_percentage": 5.090687395214144,
-      "rmse": 43.216251734287255,
-      "region_type": "Text",
       "recommended_offset": [
-        -4,
+        -5,
         0
       ],
-      "improvement_percentage": 32.93413173652695
-    },
-    {
-      "x": 567,
-      "y": 648,
-      "width": 81,
-      "height": 81,
-      "diff_pixels": 331,
-      "total_pixels": 6561,
-      "diff_percentage": 5.044962658131382,
-      "rmse": 44.690249628162356,
-      "region_type": "Text",
-      "recommended_offset": [
-        -1,
-        -4
-      ],
-      "improvement_percentage": 7.250755287009052
+      "improvement_percentage": 30.00000000000001
     }
   ],
-  "regions_with_issues": 74
+  "regions_with_issues": 79
 }
