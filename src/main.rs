@@ -169,13 +169,11 @@ mod tests {
         let input = temp.child("missing.zpl");
         let output = temp.child("output.png");
 
-        let err = run(base_args(
-            input.path().to_path_buf(),
-            output.path().to_path_buf(),
-        ))
-        .expect_err("expected missing input to fail");
+        let err = run(base_args(input.path().into(), output.path().into()))
+            .expect_err("expected missing input to fail");
 
-        assert!(err.to_string().contains("No such file"));
+        let io_error = err.downcast_ref::<std::io::Error>().expect("Error should be an io::Error");
+        assert_eq!(io_error.kind(), std::io::ErrorKind::NotFound);
     }
 
     #[test]
