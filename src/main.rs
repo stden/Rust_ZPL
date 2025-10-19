@@ -145,3 +145,132 @@ fn run(args: Args) -> Result<(), Box<dyn std::error::Error>> {
 
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use assert_fs::prelude::*;
+    use std::path::PathBuf;
+
+    fn base_args(input: PathBuf, output: PathBuf) -> Args {
+        Args {
+            input,
+            output,
+            width: 812,
+            height: 1218,
+            dpi: 203,
+            label: 0,
+        }
+    }
+
+    #[test]
+    fn run_returns_error_for_missing_input() {
+        let temp = assert_fs::TempDir::new().unwrap();
+        let input = temp.child("missing.zpl");
+        let output = temp.child("output.png");
+
+        let err = run(base_args(
+            input.path().to_path_buf(),
+            output.path().to_path_buf(),
+        ))
+        .expect_err("expected missing input to fail");
+
+        assert!(err.to_string().contains("No such file"));
+    }
+
+    #[test]
+    fn run_rejects_inputs_without_labels() {
+        let temp = assert_fs::TempDir::new().unwrap();
+        let input = temp.child("empty.zpl");
+        input.write_str("^XZ").unwrap();
+        let output = temp.child("output.png");
+
+        let err = run(base_args(input.path().into(), output.path().into()))
+            .expect_err("expected empty input to be rejected");
+
+        assert!(
+            err.to_string()
+                .contains("input did not produce any printable labels")
+        );
+    }
+
+    #[test]
+    fn run_errors_when_label_index_is_out_of_bounds() {
+        let temp = assert_fs::TempDir::new().unwrap();
+        let input = temp.child("single_label.zpl");
+        input.write_str("^XA^FO50,50^FDHello^FS^XZ").unwrap();
+        let output = temp.child("output.png");
+
+        let mut args = base_args(input.path().into(), output.path().into());
+        args.label = 5;
+
+        let err = run(args).expect_err("expected invalid label index to fail");
+
+        assert!(
+            err.to_string()
+                .contains("label index 5 is out of bounds (parsed 1 labels)")
+        );
+    }
+
+    #[test]
+    fn run_renders_first_printable_label_when_first_is_empty() {
+        let temp = assert_fs::TempDir::new().unwrap();
+        let input = temp.child("multi_label.zpl");
+        input.write_str("^XA^XZ^XA^FO30,30^FDHello^FS^XZ").unwrap();
+        let output = temp.child("output.png");
+
+        run(base_args(input.path().into(), output.path().into()))
+            .expect("expected render to succeed");
+
+        assert!(output.path().exists());
+        let metadata = std::fs::metadata(output.path()).unwrap();
+        assert!(metadata.len() > 0);
+    }
+
+    #[test]
+    fn run_handles_empty_selected_label_with_fallback() {
+        let temp = assert_fs::TempDir::new().unwrap();
+        let input = temp.child("fallback_label.zpl");
+        input
+            .write_str("^XA^FO20,20^FDPrimary^FS^XZ^XA^XZ^XA^FO40,40^FDSecondary^FS^XZ")
+            .unwrap();
+        let output = temp.child("output.png");
+
+        let mut args = base_args(input.path().into(), output.path().into());
+        args.label = 1; // Target the empty label in the middle
+
+        run(args).expect("expected render to succeed with fallback");
+
+        assert!(output.path().exists());
+        let metadata = std::fs::metadata(output.path()).unwrap();
+        assert!(metadata.len() > 0);
+    }
+
+    #[test]
+    fn run_renders_single_label_without_warnings() {
+        let temp = assert_fs::TempDir::new().unwrap();
+        let input = temp.child("single.zpl");
+        input.write_str("^XA^FO10,10^FDJust One^FS^XZ").unwrap();
+        let output = temp.child("output.png");
+
+        run(base_args(input.path().into(), output.path().into()))
+            .expect("expected single label render to succeed");
+
+        assert!(output.path().exists());
+        let metadata = std::fs::metadata(output.path()).unwrap();
+        assert!(metadata.len() > 0);
+    }
+
+    #[test]
+    fn run_propagates_parser_errors() {
+        let temp = assert_fs::TempDir::new().unwrap();
+        let input = temp.child("invalid.zpl");
+        input.write_str("^FDHELLO^XZ").unwrap();
+        let output = temp.child("output.png");
+
+        let err = run(base_args(input.path().into(), output.path().into()))
+            .expect_err("expected parser error to bubble up");
+
+        assert!(err.to_string().contains("^FDHELLO"));
+    }
+}
