@@ -7,6 +7,7 @@ pub mod font_metrics;
 pub mod images;
 pub mod notdef_decoder;
 pub mod notdef_renderer;
+pub mod zebra_fonts;
 
 use ab_glyph::{Font, FontVec, GlyphId, PxScale};
 use image::{DynamicImage, ImageEncoder, Rgba, RgbaImage};
@@ -106,7 +107,7 @@ impl Drawer {
     }
 
     /// Vertical zone adjustment based on analysis of 74 problematic regions.
-    /// 
+    ///
     /// Critical zones where text positioning needs fine-tuning:
     /// - y=800-820: 6 of top-10 worst regions, requires -3px upward shift
     /// - y=240-250: 4 of top-10 regions, requires -2px upward shift
@@ -114,10 +115,10 @@ impl Drawer {
     /// - y=890-900: Minor zone with +1px downward adjustment
     fn get_vertical_zone_adjustment(&self, y: i32) -> i32 {
         match y {
-            800..=820 => -3,  // Critical zone y=810
-            240..=250 => -2,  // Secondary zone y=243
-            720..=740 => -1,  // Tertiary zone y=729
-            890..=900 => 1,   // Quaternary zone y=891
+            800..=820 => -3, // Critical zone y=810
+            240..=250 => -2, // Secondary zone y=243
+            720..=740 => -1, // Tertiary zone y=729
+            890..=900 => 1,  // Quaternary zone y=891
             _ => 0,
         }
     }
@@ -258,7 +259,7 @@ impl Drawer {
 
             // Calculate preliminary Y coordinate (before zone adjustment)
             let preliminary_y = base_y + baseline_offset + LABELARY_VERTICAL_CALIBRATION;
-            
+
             // Apply zone-specific vertical adjustment based on final Y position
             let vertical_adjustment = self.get_vertical_zone_adjustment(preliminary_y);
             let y = (preliminary_y + vertical_adjustment).max(0);
@@ -290,7 +291,7 @@ impl Drawer {
             let x = (origin.x + home.x + LABELARY_HORIZONTAL_OFFSET).max(0);
             let base_y = (origin.y + home.y).max(0);
 
-            // Check if a custom font is requested
+            // Check if a custom downloaded font is requested (e.g., ^A@N,19,0,R:2.FNT)
             if let Some(font_ref) = &text_elem.font
                 && let Some(font_name) = &font_ref.family
                 && let Some(font_data) = stored_fonts.get(font_name)
@@ -313,7 +314,7 @@ impl Drawer {
 
                 // Calculate preliminary Y coordinate (before zone adjustment)
                 let preliminary_y = base_y + baseline_offset + LABELARY_VERTICAL_CALIBRATION;
-                
+
                 // Apply zone-specific vertical adjustment based on final Y position
                 let vertical_adjustment = self.get_vertical_zone_adjustment(preliminary_y);
                 let y = (preliminary_y + vertical_adjustment).max(0);
@@ -340,17 +341,46 @@ impl Drawer {
                 }
                 return;
             }
-            // Use default font with calibrated metrics
+
+            // Check for Zebra built-in fonts (^A0, ^AA, ^AB, etc.)
+            let text_to_render = if let Some(font_ref) = &text_elem.font
+                && let Some(font_name) = &font_ref.family
+                && zebra_fonts::is_standard_font(font_name)
+            {
+                // Font B renders text in uppercase (per Zebra printer behavior)
+                if font_name == "B" {
+                    text_elem.text.to_uppercase()
+                } else {
+                    text_elem.text.clone()
+                }
+            } else {
+                text_elem.text.clone()
+            };
+
+            // Select the appropriate font
+            let selected_font = if let Some(font_ref) = &text_elem.font
+                && let Some(font_name) = &font_ref.family
+                && zebra_fonts::is_standard_font(font_name)
+            {
+                zebra_fonts::get_font_for_zebra_name(font_name)
+            } else {
+                // Use default font - recreate it since FontVec doesn't implement Clone
+                let font_data = include_bytes!("../../resources/DejaVuSans.ttf");
+                FontVec::try_from_vec(font_data.to_vec()).expect("Failed to load embedded font")
+            };
+
+            // Calculate font scale
             let scale = if let Some(font_ref) = &text_elem.font
                 && let Some(height) = font_ref.height
             {
-                font_metrics::calculate_font_scale(height, &self.font, self.options.dpmm)
+                font_metrics::calculate_font_scale(height, &selected_font, self.options.dpmm)
             } else {
                 PxScale::from(24.0)
             };
 
             // Apply baseline correction for proper text positioning
-            let mut baseline_offset = font_metrics::calculate_baseline_offset(&self.font, scale);
+            let mut baseline_offset =
+                font_metrics::calculate_baseline_offset(&selected_font, scale);
 
             // Field blocks (^FB command) require additional vertical adjustment
             if text_elem.field_block.is_some() {
@@ -360,7 +390,7 @@ impl Drawer {
 
             // Calculate preliminary Y coordinate (before zone adjustment)
             let preliminary_y = base_y + baseline_offset + LABELARY_VERTICAL_CALIBRATION;
-            
+
             // Apply zone-specific vertical adjustment based on final Y position
             let vertical_adjustment = self.get_vertical_zone_adjustment(preliminary_y);
             let y = (preliminary_y + vertical_adjustment).max(0);
@@ -371,8 +401,8 @@ impl Drawer {
                 x,
                 y,
                 scale,
-                &self.font,
-                &text_elem.text,
+                &selected_font,
+                &text_to_render,
             );
         }
     }
