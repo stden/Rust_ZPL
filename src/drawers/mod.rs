@@ -1204,4 +1204,142 @@ mod tests {
         let result = drawer.draw_label(&label);
         assert!(result.is_ok());
     }
+
+    #[test]
+    fn test_render_with_zebra_font_0() {
+        let drawer = create_test_drawer();
+        let mut label = LabelInfo {
+            print_width: Some(812),
+            label_length: Some(1218),
+            ..Default::default()
+        };
+
+        label.elements.push(Element::new(
+            ElementId(0),
+            ElementKind::Text(TextElement {
+                origin: Some(Point { x: 50, y: 50 }),
+                text: "Font 0 Test".to_string(),
+                font: Some(FontRef {
+                    family: Some("0".to_string()),
+                    height: Some(30),
+                    width: None,
+                }),
+                reverse_print: false,
+                field_block: None,
+                from_bottom: false,
+                orientation: None,
+            }),
+        ));
+
+        let result = drawer.draw_label(&label);
+        assert!(result.is_ok());
+    }
+
+    #[test]
+    fn test_render_with_zebra_font_a() {
+        let drawer = create_test_drawer();
+        let mut label = LabelInfo {
+            print_width: Some(812),
+            label_length: Some(1218),
+            ..Default::default()
+        };
+
+        label.elements.push(Element::new(
+            ElementId(0),
+            ElementKind::Text(TextElement {
+                origin: Some(Point { x: 50, y: 100 }),
+                text: "Font A Test".to_string(),
+                font: Some(FontRef {
+                    family: Some("A".to_string()),
+                    height: Some(18),
+                    width: None,
+                }),
+                reverse_print: false,
+                field_block: None,
+                from_bottom: false,
+                orientation: None,
+            }),
+        ));
+
+        let result = drawer.draw_label(&label);
+        assert!(result.is_ok());
+    }
+
+    #[test]
+    fn test_render_with_zebra_font_b_uppercase() {
+        let drawer = create_test_drawer();
+        let mut label = LabelInfo {
+            print_width: Some(812),
+            label_length: Some(1218),
+            ..Default::default()
+        };
+
+        // Font B should render lowercase text as uppercase
+        label.elements.push(Element::new(
+            ElementId(0),
+            ElementKind::Text(TextElement {
+                origin: Some(Point { x: 50, y: 150 }),
+                text: "font b test".to_string(),
+                font: Some(FontRef {
+                    family: Some("B".to_string()),
+                    height: Some(22),
+                    width: None,
+                }),
+                reverse_print: false,
+                field_block: None,
+                from_bottom: false,
+                orientation: None,
+            }),
+        ));
+
+        let result = drawer.draw_label(&label);
+        assert!(result.is_ok());
+
+        // Note: Actual uppercase rendering is tested visually,
+        // here we just verify it doesn't crash
+    }
+
+    #[test]
+    fn test_render_with_multiple_zebra_fonts() {
+        let drawer = create_test_drawer();
+        let mut label = LabelInfo {
+            print_width: Some(812),
+            label_length: Some(1218),
+            ..Default::default()
+        };
+
+        // Test rendering multiple different Zebra fonts in one label
+        let fonts = vec![
+            ("0", 30, "Font 0"),
+            ("A", 18, "Font A"),
+            ("B", 22, "Font B"),
+            ("C", 36, "Font C"),
+            ("E", 56, "Font E"),
+        ];
+
+        for (idx, (font_name, height, text)) in fonts.iter().enumerate() {
+            label.elements.push(Element::new(
+                ElementId(idx as u32),
+                ElementKind::Text(TextElement {
+                    origin: Some(Point {
+                        x: 50,
+                        y: 50 + idx as i32 * 60,
+                    }),
+                    text: text.to_string(),
+                    font: Some(FontRef {
+                        family: Some(font_name.to_string()),
+                        height: Some(*height),
+                        width: None,
+                    }),
+                    reverse_print: false,
+                    field_block: None,
+                    from_bottom: false,
+                    orientation: None,
+                }),
+            ));
+        }
+
+        let result = drawer.draw_label(&label);
+        assert!(result.is_ok());
+    }
 }
