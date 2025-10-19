@@ -1,0 +1,44 @@
+Warning: parsed 7 labels (found 6 empty setup labels)
+Info: label 0 is empty; falling back to first printable label 6
+Info: rendering label 6 of 7
+DEBUG render_text_with_fonts origin=Point { x: 61, y: 997 }
+DEBUG render_text_with_fonts origin=Point { x: 386, y: 459 }
+DEBUG render_text_with_fonts origin=Point { x: 148, y: 571 }
+DEBUG render_text_with_fonts origin=Point { x: 54, y: 500 }
+DEBUG render_text_with_fonts origin=Point { x: 54, y: 625 }
+DEBUG render_text_with_fonts origin=Point { x: 54, y: 392 }
+DEBUG render_text_with_fonts origin=Point { x: 332, y: 500 }
+DEBUG barcode rendering:
+  symbology: Code39
+  barcode.height field: Some(131)
+  using height: 131
+  module_width: 2
+  mode: Some("N")
+  data length: 10
+  [Code39] Encoding data: 1034428257
+  [Code39] Actual size: 260 × 131
+DEBUG render_text_with_fonts origin=Point { x: 524, y: 571 }
+DEBUG render_text_with_fonts origin=Point { x: 158, y: 136 }
+DEBUG render_text_with_fonts origin=Point { x: 54, y: 83 }
+DEBUG render_text_with_fonts origin=Point { x: 284, y: 944 }
+DEBUG render_text_with_fonts origin=Point { x: 344, y: 359 }
+DEBUG render_text_with_fonts origin=Point { x: 332, y: 392 }
+DEBUG render_text_with_fonts origin=Point { x: 148, y: 459 }
+DEBUG render_text_with_fonts origin=Point { x: 166, y: 692 }
+DEBUG render_text_with_fonts origin=Point { x: 399, y: 692 }
+DEBUG render_text_with_fonts origin=Point { x: 512, y: 692 }
+DEBUG render_text_with_fonts origin=Point { x: 620, y: 692 }
+DEBUG barcode rendering:
+  symbology: Code128
+  barcode.height field: Some(171)
+  using height: 171
+  module_width: 4
+  mode: Some("A")
+  data length: 20
+  [Code128] Module width (px per module): 4
+  [Code128] Original data: 00340450646011051808
+  [Code128] Mode: Some("A")
+  [Code128] Processed data: 00340450646011051808
+  [Code128] Forcing Code Set C for numeric payload
+  [Code128] Module count: 145, margin: 10, width(px): 660, height(px): 171
+Successfully converted zpl/test.zpl to /tmp/test_debug.png

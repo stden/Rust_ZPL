@@ -260,6 +260,7 @@ impl Drawer {
         stored_fonts: &std::collections::HashMap<String, Vec<u8>>,
     ) {
         if let Some(origin) = text_elem.origin {
+            eprintln!("DEBUG render_text_with_fonts origin={:?}", origin);
             // Labelary calibration: horizontal positioning
             // Empirical testing shows Labelary shifts text slightly right
             const LABELARY_HORIZONTAL_OFFSET: i32 = -1;
@@ -310,6 +311,15 @@ impl Drawer {
                     );
                 }
                 return;
+            }
+            if let Some(font_ref) = &text_elem.font
+                && let Some(font_name) = &font_ref.family
+            {
+                eprintln!(
+                    "DEBUG missing stored font {}. Available keys: {:?}",
+                    font_name,
+                    stored_fonts.keys().collect::<Vec<_>>()
+                );
             }
 
             // Use default font with calibrated metrics

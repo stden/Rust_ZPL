@@ -26,6 +26,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         );
         println!("Label {} elements: {}", i, label.elements.len());
         println!("Label {} stored fonts: {}", i, label.stored_fonts.len());
+        if !label.stored_fonts.is_empty() {
+            let keys: Vec<_> = label.stored_fonts.keys().take(5).collect();
+            println!("  Sample font keys: {:?}", keys);
+        }
 
         // Show first few elements if any
         for (j, element) in label.elements.iter().take(3).enumerate() {
