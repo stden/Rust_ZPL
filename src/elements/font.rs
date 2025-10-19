@@ -183,4 +183,16 @@ mod tests {
         assert_eq!(font.width, 20.0);
         assert_eq!(font.height, 20.0);
     }
+
+    #[test]
+    fn test_get_width_to_height_ratio() {
+        let font = FontInfo::new("0".to_string(), 0.0, 0.0);
+        assert_eq!(font.get_width_to_height_ratio(), 1.0);
+
+        let font = FontInfo::new("GS".to_string(), 0.0, 0.0);
+        assert_eq!(font.get_width_to_height_ratio(), 1.0);
+
+        let font = FontInfo::new("A".to_string(), 0.0, 0.0);
+        assert_eq!(font.get_width_to_height_ratio(), 2.0);
+    }
 }

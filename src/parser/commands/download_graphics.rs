@@ -93,7 +93,6 @@ mod tests {
     use super::*;
 
     #[test]
-    #[ignore] // This handler is not used in runtime - ~DG commands are handled by immediate.rs
     fn download_graphics_stores_payload() {
         let handler = DownloadGraphicsHandler;
         let mut state = PrinterState::default();
@@ -113,7 +112,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore] // This handler is not used in runtime - ~DG commands are handled by immediate.rs
     fn download_graphics_normalizes_extension() {
         let handler = DownloadGraphicsHandler;
         let mut state = PrinterState::default();
@@ -126,7 +124,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore] // This handler is not used in runtime - ~DG commands are handled by immediate.rs
     fn download_graphics_errors_on_bad_hex() {
         let handler = DownloadGraphicsHandler;
         let mut state = PrinterState::default();

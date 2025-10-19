@@ -859,4 +859,75 @@ mod tests {
         assert!(result.starts_with('\x1d'));
         assert_eq!(result, "\x1d1234");
     }
+
+    #[test]
+    fn test_detect_sscc_format() {
+        let sscc1 = "00340450646011051808";
+        let sscc2 = "\u{00f1}00340450646011051808";
+        let not_sscc = "123456789";
+
+        assert!(detect_sscc_format(sscc1).is_some());
+        assert!(detect_sscc_format(sscc2).is_some());
+        assert!(detect_sscc_format(not_sscc).is_none());
+    }
+
+    #[test]
+    fn test_calculate_ucc_barcode_checksum_digit() {
+        let content = "0034045064601105180";
+        let checksum = calculate_ucc_barcode_checksum_digit(content);
+        assert_eq!(checksum, 8);
+    }
+
+    #[test]
+    fn test_render_code39() {
+        let result = render_code39("TEST", 2, 100);
+        assert!(result.is_ok());
+    }
+
+    #[test]
+    fn test_render_qr() {
+        let result = render_qr("TEST", 2, 100);
+        assert!(result.is_ok());
+    }
+
+    #[test]
+    fn test_render_ean13() {
+        let result = render_ean13("9780201379624", 2, 100);
+        assert!(result.is_ok());
+    }
+
+    #[test]
+    fn test_render_upca() {
+        let result = render_upca("012345678905", 2, 100);
+        assert!(result.is_ok());
+    }
+
+    #[test]
+    fn test_render_itf() {
+        let result = render_itf("123456", 2, 100);
+        assert!(result.is_ok());
+    }
+
+    #[test]
+    fn test_render_codabar() {
+        let result = render_codabar("A123456B", 2, 100);
+        assert!(result.is_ok());
+    }
+
+    #[test]
+    fn test_render_stub_barcode() {
+        let barcode = BarcodeElement {
+            symbology: BarcodeSymbology::Other("stub".to_string()),
+            data: b"stub".to_vec(),
+            origin: None,
+            height: Some(100),
+            module_width: Some(2),
+            mode: None,
+            orientation: None,
+            print_interpretation: None,
+            print_above: None,
+        };
+        let result = render_stub_barcode(&barcode, 2, 100);
+        assert!(result.is_ok());
+    }
 }

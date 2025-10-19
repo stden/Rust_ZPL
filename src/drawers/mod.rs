@@ -105,23 +105,6 @@ impl Drawer {
         drawer
     }
 
-    /// Vertical zone adjustment based on analysis of 74 problematic regions.
-    /// 
-    /// Critical zones where text positioning needs fine-tuning:
-    /// - y=800-820: 6 of top-10 worst regions, requires -3px upward shift
-    /// - y=240-250: 4 of top-10 regions, requires -2px upward shift
-    /// - y=720-740: Minor zone with -1px adjustment
-    /// - y=890-900: Minor zone with +1px downward adjustment
-    fn get_vertical_zone_adjustment(&self, y: i32) -> i32 {
-        match y {
-            800..=820 => -3,  // Critical zone y=810
-            240..=250 => -2,  // Secondary zone y=243
-            720..=740 => -1,  // Tertiary zone y=729
-            890..=900 => 1,   // Quaternary zone y=891
-            _ => 0,
-        }
-    }
-
     /// Render a label to an RGBA image.
     pub fn draw_label(&self, label: &LabelInfo) -> Result<RgbaImage, DrawerError> {
         self.render_label_image(label)
@@ -256,12 +239,7 @@ impl Drawer {
                 baseline_offset += FIELD_BLOCK_VERTICAL_OFFSET;
             }
 
-            // Calculate preliminary Y coordinate (before zone adjustment)
-            let preliminary_y = base_y + baseline_offset + LABELARY_VERTICAL_CALIBRATION;
-            
-            // Apply zone-specific vertical adjustment based on final Y position
-            let vertical_adjustment = self.get_vertical_zone_adjustment(preliminary_y);
-            let y = (preliminary_y + vertical_adjustment).max(0);
+            let y = (base_y + baseline_offset + LABELARY_VERTICAL_CALIBRATION).max(0);
 
             draw_text_mut(
                 target,
@@ -311,12 +289,7 @@ impl Drawer {
                     baseline_offset += FIELD_BLOCK_VERTICAL_OFFSET;
                 }
 
-                // Calculate preliminary Y coordinate (before zone adjustment)
-                let preliminary_y = base_y + baseline_offset + LABELARY_VERTICAL_CALIBRATION;
-                
-                // Apply zone-specific vertical adjustment based on final Y position
-                let vertical_adjustment = self.get_vertical_zone_adjustment(preliminary_y);
-                let y = (preliminary_y + vertical_adjustment).max(0);
+                let y = (base_y + baseline_offset + LABELARY_VERTICAL_CALIBRATION).max(0);
 
                 let only_notdef = notdef_renderer::is_notdef_only_font(&custom_font)
                     || text_elem
@@ -358,12 +331,7 @@ impl Drawer {
                 baseline_offset += FIELD_BLOCK_VERTICAL_OFFSET;
             }
 
-            // Calculate preliminary Y coordinate (before zone adjustment)
-            let preliminary_y = base_y + baseline_offset + LABELARY_VERTICAL_CALIBRATION;
-            
-            // Apply zone-specific vertical adjustment based on final Y position
-            let vertical_adjustment = self.get_vertical_zone_adjustment(preliminary_y);
-            let y = (preliminary_y + vertical_adjustment).max(0);
+            let y = (base_y + baseline_offset + LABELARY_VERTICAL_CALIBRATION).max(0);
 
             draw_text_mut(
                 target,

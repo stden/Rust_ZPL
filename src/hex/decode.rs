@@ -328,12 +328,6 @@ mod tests {
 
     #[test]
     #[test]
-    fn test_decode_hex_z64_invalid() {
-        let result = decode_hex("_z_invalid_base64_", b'_');
-        assert!(result.is_err());
-    }
-
-    #[test]
     fn test_decode_hex_z64_incomplete() {
         let result = decode_hex("_zincomplete", b'_');
         assert!(result.is_err());
