@@ -106,7 +106,7 @@ impl Drawer {
     }
 
     /// Vertical zone adjustment based on analysis of 74 problematic regions.
-    /// 
+    ///
     /// Critical zones where text positioning needs fine-tuning:
     /// - y=800-820: 6 of top-10 worst regions, requires -3px upward shift
     /// - y=240-250: 4 of top-10 regions, requires -2px upward shift
@@ -114,10 +114,10 @@ impl Drawer {
     /// - y=890-900: Minor zone with +1px downward adjustment
     fn get_vertical_zone_adjustment(&self, y: i32) -> i32 {
         match y {
-            800..=820 => -3,  // Critical zone y=810
-            240..=250 => -2,  // Secondary zone y=243
-            720..=740 => -1,  // Tertiary zone y=729
-            890..=900 => 1,   // Quaternary zone y=891
+            800..=820 => -3, // Critical zone y=810
+            240..=250 => -2, // Secondary zone y=243
+            720..=740 => -1, // Tertiary zone y=729
+            890..=900 => 1,  // Quaternary zone y=891
             _ => 0,
         }
     }
@@ -258,20 +258,26 @@ impl Drawer {
 
             // Calculate preliminary Y coordinate (before zone adjustment)
             let preliminary_y = base_y + baseline_offset + LABELARY_VERTICAL_CALIBRATION;
-            
+
             // Apply zone-specific vertical adjustment based on final Y position
             let vertical_adjustment = self.get_vertical_zone_adjustment(preliminary_y);
-            let y = (preliminary_y + vertical_adjustment).max(0);
+            let mut current_y = (preliminary_y + vertical_adjustment).max(0);
 
-            draw_text_mut(
-                target,
-                COLOR_BLACK,
-                x,
-                y,
-                scale,
-                &self.font,
-                &text_elem.text,
-            );
+            // Split text by '&' for multi-line rendering
+            let lines: Vec<&str> = text_elem.text.split('&').collect();
+
+            // Calculate line height based on font size
+            let line_height = text_elem
+                .font
+                .as_ref()
+                .and_then(|font_ref| font_ref.height)
+                .unwrap_or(24) as i32;
+
+            // Render each line
+            for line in lines {
+                draw_text_mut(target, COLOR_BLACK, x, current_y, scale, &self.font, line);
+                current_y += line_height;
+            }
         }
     }
 
@@ -313,10 +319,10 @@ impl Drawer {
 
                 // Calculate preliminary Y coordinate (before zone adjustment)
                 let preliminary_y = base_y + baseline_offset + LABELARY_VERTICAL_CALIBRATION;
-                
+
                 // Apply zone-specific vertical adjustment based on final Y position
                 let vertical_adjustment = self.get_vertical_zone_adjustment(preliminary_y);
-                let y = (preliminary_y + vertical_adjustment).max(0);
+                let mut current_y = (preliminary_y + vertical_adjustment).max(0);
 
                 let only_notdef = notdef_renderer::is_notdef_only_font(&custom_font)
                     || text_elem
@@ -324,19 +330,29 @@ impl Drawer {
                         .chars()
                         .all(|ch| custom_font.glyph_id(ch) == GlyphId(0));
 
-                if only_notdef {
-                    let decoded = notdef_decoder::decode_notdef_text(&text_elem.text, font_name);
-                    draw_text_mut(target, COLOR_BLACK, x, y, scale, &self.font, &decoded);
-                } else {
-                    draw_text_mut(
-                        target,
-                        COLOR_BLACK,
-                        x,
-                        y,
-                        scale,
-                        &custom_font,
-                        &text_elem.text,
-                    );
+                // Split text by '&' for multi-line rendering
+                let lines: Vec<&str> = text_elem.text.split('&').collect();
+
+                // Calculate line height based on font size
+                let line_height = font_ref.height.unwrap_or(24) as i32;
+
+                // Render each line
+                for line in lines {
+                    if only_notdef {
+                        let decoded = notdef_decoder::decode_notdef_text(line, font_name);
+                        draw_text_mut(
+                            target,
+                            COLOR_BLACK,
+                            x,
+                            current_y,
+                            scale,
+                            &self.font,
+                            &decoded,
+                        );
+                    } else {
+                        draw_text_mut(target, COLOR_BLACK, x, current_y, scale, &custom_font, line);
+                    }
+                    current_y += line_height;
                 }
                 return;
             }
@@ -360,20 +376,26 @@ impl Drawer {
 
             // Calculate preliminary Y coordinate (before zone adjustment)
             let preliminary_y = base_y + baseline_offset + LABELARY_VERTICAL_CALIBRATION;
-            
+
             // Apply zone-specific vertical adjustment based on final Y position
             let vertical_adjustment = self.get_vertical_zone_adjustment(preliminary_y);
-            let y = (preliminary_y + vertical_adjustment).max(0);
+            let mut current_y = (preliminary_y + vertical_adjustment).max(0);
 
-            draw_text_mut(
-                target,
-                COLOR_BLACK,
-                x,
-                y,
-                scale,
-                &self.font,
-                &text_elem.text,
-            );
+            // Split text by '&' for multi-line rendering
+            let lines: Vec<&str> = text_elem.text.split('&').collect();
+
+            // Calculate line height based on font size
+            let line_height = text_elem
+                .font
+                .as_ref()
+                .and_then(|font_ref| font_ref.height)
+                .unwrap_or(24) as i32;
+
+            // Render each line
+            for line in lines {
+                draw_text_mut(target, COLOR_BLACK, x, current_y, scale, &self.font, line);
+                current_y += line_height;
+            }
         }
     }
 

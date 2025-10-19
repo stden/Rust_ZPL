@@ -107,6 +107,8 @@ impl CommandHandler for FieldSeparatorHandler {
                     None
                 };
 
+                // In ZPL, the '&' character is used as a line break in text fields
+                // We keep the text as-is with '&' characters - the drawer will handle multi-line rendering
                 let element = TextElement {
                     text,
                     font: state.current_font.clone(),

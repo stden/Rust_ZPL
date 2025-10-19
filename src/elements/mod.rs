@@ -85,7 +85,9 @@ impl Default for ElementKind {
     }
 }
 
-/// Placeholder for text element attributes (from ^FD, ^A, etc.).
+/// Text element that can contain multiple lines.
+/// In ZPL, the ampersand (&) character is used as a line break.
+/// Example: "Line 1&Line 2" renders as two lines.
 #[derive(Debug, Clone, Default)]
 pub struct TextElement {
     pub text: String,
