@@ -120,6 +120,11 @@ impl Parser {
             }
 
             if command.eq_ignore_ascii_case("^XZ") {
+                if self.printer_state.pending_field_data.is_some() {
+                    return Err(ParserError::UnexpectedCommand(
+                        "^FS".to_string(),
+                    ));
+                }
                 if !in_label && !label_aborted {
                     // Ignore ^XZ outside label - some files use ^XZ after setup commands like ^IDR
                     continue;
