@@ -1,5 +1,8 @@
 use ab_glyph::{Font, FontVec};
-use rust_zpl::{drawers::{notdef_decoder, Drawer}, parser::Parser as ZplParser};
+use rust_zpl::{
+    drawers::{Drawer, notdef_decoder},
+    parser::Parser as ZplParser,
+};
 use std::fs::File;
 use std::io::{BufWriter, Write};
 
@@ -35,11 +38,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
         for (j, element) in label.elements.iter().enumerate() {
             println!("  Element {}: {:?}", j, element.kind);
-            if let rust_zpl::elements::ElementKind::Text(text) = &element.kind {
-                if let Some(font) = &text.font && let Some(name) = &font.family {
-                    let decoded = notdef_decoder::decode_notdef_text(&text.text, name);
-                    println!("    decoded: {}", decoded);
-                }
+            if let rust_zpl::elements::ElementKind::Text(text) = &element.kind
+                && let Some(font) = &text.font
+                && let Some(name) = &font.family
+            {
+                let decoded = notdef_decoder::decode_notdef_text(&text.text, name);
+                println!("    decoded: {}", decoded);
             }
         }
     }
@@ -65,15 +69,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
         println!("Successfully created debug_label6.png");
 
-        if let Some(font_data) = label.stored_fonts.get("R:1.FNT") {
-            if let Ok(font) = FontVec::try_from_vec(font_data.clone()) {
-                println!("Glyph IDs for R:1.FNT:");
-                for ch in "!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ".chars() {
-                    let glyph = font.glyph_id(ch);
-                    print!("{}:{} ", ch, glyph.0);
-                }
-                println!();
+        if let Some(font_data) = label.stored_fonts.get("R:1.FNT")
+            && let Ok(font) = FontVec::try_from_vec(font_data.clone())
+        {
+            println!("Glyph IDs for R:1.FNT:");
+            for ch in "!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ".chars() {
+                let glyph = font.glyph_id(ch);
+                print!("{}:{} ", ch, glyph.0);
             }
+            println!();
         }
     }
 

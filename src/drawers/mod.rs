@@ -224,7 +224,8 @@ impl Drawer {
 
             // Labelary calibration: horizontal positioning
             // Empirical testing shows Labelary shifts text slightly right
-            const LABELARY_HORIZONTAL_OFFSET: i32 = -1;
+            const LABELARY_HORIZONTAL_OFFSET: i32 = -6;
+            const LABELARY_VERTICAL_CALIBRATION: i32 = 10;
             let x = (origin.x + home.x + LABELARY_HORIZONTAL_OFFSET).max(0);
             let base_y = (origin.y + home.y).max(0);
 
@@ -238,7 +239,7 @@ impl Drawer {
                 baseline_offset += FIELD_BLOCK_VERTICAL_OFFSET;
             }
 
-            let y = (base_y + baseline_offset).max(0);
+            let y = (base_y + baseline_offset + LABELARY_VERTICAL_CALIBRATION).max(0);
 
             draw_text_mut(
                 target,
@@ -262,7 +263,8 @@ impl Drawer {
         if let Some(origin) = text_elem.origin {
             // Labelary calibration: horizontal positioning
             // Empirical testing shows Labelary shifts text slightly right
-            const LABELARY_HORIZONTAL_OFFSET: i32 = -1;
+            const LABELARY_HORIZONTAL_OFFSET: i32 = -6;
+            const LABELARY_VERTICAL_CALIBRATION: i32 = 10;
             let x = (origin.x + home.x + LABELARY_HORIZONTAL_OFFSET).max(0);
             let base_y = (origin.y + home.y).max(0);
 
@@ -287,7 +289,7 @@ impl Drawer {
                     baseline_offset += FIELD_BLOCK_VERTICAL_OFFSET;
                 }
 
-                let y = (base_y + baseline_offset).max(0);
+                let y = (base_y + baseline_offset + LABELARY_VERTICAL_CALIBRATION).max(0);
 
                 let only_notdef = notdef_renderer::is_notdef_only_font(&custom_font)
                     || text_elem
@@ -329,7 +331,7 @@ impl Drawer {
                 baseline_offset += FIELD_BLOCK_VERTICAL_OFFSET;
             }
 
-            let y = (base_y + baseline_offset).max(0);
+            let y = (base_y + baseline_offset + LABELARY_VERTICAL_CALIBRATION).max(0);
 
             draw_text_mut(
                 target,
@@ -578,7 +580,7 @@ impl Drawer {
                     // Labelary compatibility: Code39 baseline adjustment
                     // Code39 barcodes are rendered slightly lower to match Labelary positioning
                     if matches!(barcode_elem.symbology, BarcodeSymbology::Code39) {
-                        const CODE39_BASELINE_OFFSET: i32 = 12;
+                        const CODE39_BASELINE_OFFSET: i32 = 6;
                         oy += CODE39_BASELINE_OFFSET;
                     }
 

@@ -4,8 +4,8 @@ PNG COMPARISON REPORT
 
 Image size: 812x1218 pixels
 Total pixels: 989016
-Different pixels: 153483 (15.52%)
-RMSE: 94.40
+Different pixels: 153165 (15.49%)
+RMSE: 94.28
 Regions with issues: 76
 
 ================================================================================
