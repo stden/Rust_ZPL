@@ -202,10 +202,8 @@ mod tests {
 
         let err = run(args).expect_err("expected invalid label index to fail");
 
-        assert!(
-            err.to_string()
-                .contains("label index 5 is out of bounds (parsed 1 labels)")
-        );
+        let io_error = err.downcast_ref::<std::io::Error>().expect("Error should be an io::Error");
+        assert_eq!(io_error.kind(), std::io::ErrorKind::InvalidInput);
     }
 
     #[test]
