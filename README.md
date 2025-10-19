@@ -276,6 +276,25 @@ cargo bench
 
 **Полный roadmap:** [ROADMAP.md](ROADMAP.md) (37-52 часа, ~1-1.5 недели)
 
+## Калибровка рендеринга
+
+Проект включает инфраструктуру для тонкой настройки метрик рендеринга для максимального соответствия выводу Labelary:
+
+- **[CALIBRATION_README.md](CALIBRATION_README.md)** - Краткое руководство по калибровке
+- **[CALIBRATION_GUIDE.md](CALIBRATION_GUIDE.md)** - Подробное руководство по тестированию констант калибровки
+- **[FINE_TUNING_SUMMARY.md](FINE_TUNING_SUMMARY.md)** - Технические детали и результаты
+- **test_calibration.sh** - Автоматизированный скрипт тестирования
+
+**Текущее состояние:** Все константы калибровки уже оптимизированы (~92% соответствие Labelary).
+
+**Ключевые константы:**
+- Font Scale Factor: 0.95
+- Horizontal Offset: -6px
+- Vertical Calibration: 8px
+- Barcode Module Width: 1.0
+
+Для разработчиков: см. CALIBRATION_GUIDE.md для инструкций по тестированию новых значений.
+
 ## Содействие проекту
 
 Приветствуются pull requests! Пожалуйста:
