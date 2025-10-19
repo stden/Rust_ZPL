@@ -60,3 +60,45 @@ impl GraphicBox {
         self
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::elements::LabelPosition;
+
+    #[test]
+    fn test_graphic_box_new() {
+        let gb = GraphicBox::new(200, 150);
+        assert_eq!(gb.width, 200);
+        assert_eq!(gb.height, 150);
+        assert_eq!(gb.border_thickness, 1);
+    }
+
+    #[test]
+    fn test_graphic_box_default() {
+        let gb = GraphicBox::default();
+        assert_eq!(gb.width, 100);
+        assert_eq!(gb.height, 100);
+        assert_eq!(gb.border_thickness, 1);
+        assert_eq!(gb.corner_rounding, 0);
+        assert_eq!(gb.line_color, LineColor::Black);
+        assert_eq!(gb.reverse_print, ReversePrint::default());
+    }
+
+    #[test]
+    fn test_graphic_box_builder() {
+        let pos = LabelPosition::new(10, 20);
+        let gb = GraphicBox::new(50, 50)
+            .with_position(pos)
+            .with_border_thickness(5)
+            .with_corner_rounding(2)
+            .with_line_color(LineColor::White)
+            .with_reverse_print(ReversePrint { value: true });
+
+        assert_eq!(gb.position, pos);
+        assert_eq!(gb.border_thickness, 5);
+        assert_eq!(gb.corner_rounding, 2);
+        assert_eq!(gb.line_color, LineColor::White);
+        assert_eq!(gb.reverse_print, ReversePrint { value: true });
+    }
+}

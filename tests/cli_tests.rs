@@ -75,5 +75,5 @@ fn test_cli_invalid_zpl() {
 
     assert!(!output.status.success());
     let stderr = String::from_utf8_lossy(&output.stderr);
-    assert!(stderr.contains("ZPL parsing error"));
+    assert!(stderr.contains("unexpected command outside label: ^FS"));
 }

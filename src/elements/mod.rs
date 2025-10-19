@@ -173,7 +173,7 @@ pub struct Point {
     pub y: i32,
 }
 
-#[derive(Debug, Clone, Copy, Default)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum Orientation {
     #[default]
     Normal,
@@ -182,7 +182,7 @@ pub enum Orientation {
     Rotated270,
 }
 
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct FontRef {
     pub family: Option<String>,
     pub height: Option<u32>,
@@ -207,7 +207,7 @@ impl Default for BarcodeDimensions {
     }
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum BarcodeSymbology {
     Code128,
     Code39,

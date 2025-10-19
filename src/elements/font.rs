@@ -119,3 +119,68 @@ impl FontInfo {
         sizes
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_font_info_get_size() {
+        let mut font = FontInfo::new("A".to_string(), 10.0, 20.0);
+        assert_eq!(font.get_size(), 20.0);
+
+        font.orientation = FieldOrientation::Rotate90;
+        assert_eq!(font.get_size(), 20.0);
+    }
+
+    #[test]
+    fn test_font_info_get_scale_x() {
+        let mut font = FontInfo::new("A".to_string(), 10.0, 20.0);
+        assert_eq!(font.get_scale_x(), 1.0);
+
+        font.orientation = FieldOrientation::Rotate90;
+        assert_eq!(font.get_scale_x(), 1.0);
+    }
+
+    #[test]
+    fn test_font_info_is_standard_font() {
+        let font = FontInfo::new("A".to_string(), 10.0, 20.0);
+        assert!(font.is_standard_font());
+
+        let font = FontInfo::new("0".to_string(), 10.0, 20.0);
+        assert!(font.is_standard_font());
+
+        let font = FontInfo::new("CUSTOM".to_string(), 10.0, 20.0);
+        assert!(!font.is_standard_font());
+    }
+
+    #[test]
+    fn test_font_info_with_adjusted_sizes_bitmap() {
+        let font = FontInfo::new("A".to_string(), 0.0, 0.0).with_adjusted_sizes();
+        assert_eq!(font.width, 5.0);
+        assert_eq!(font.height, 9.0);
+
+        let font = FontInfo::new("A".to_string(), 10.0, 0.0).with_adjusted_sizes();
+        assert_eq!(font.width, 10.0);
+        assert_eq!(font.height, 18.0);
+
+        let font = FontInfo::new("A".to_string(), 0.0, 18.0).with_adjusted_sizes();
+        assert_eq!(font.width, 10.0);
+        assert_eq!(font.height, 18.0);
+    }
+
+    #[test]
+    fn test_font_info_with_adjusted_sizes_scalable() {
+        let font = FontInfo::new("0".to_string(), 0.0, 0.0).with_adjusted_sizes();
+        assert_eq!(font.width, 0.0);
+        assert_eq!(font.height, 0.0);
+
+        let font = FontInfo::new("0".to_string(), 10.0, 0.0).with_adjusted_sizes();
+        assert_eq!(font.width, 10.0);
+        assert_eq!(font.height, 10.0);
+
+        let font = FontInfo::new("0".to_string(), 0.0, 20.0).with_adjusted_sizes();
+        assert_eq!(font.width, 20.0);
+        assert_eq!(font.height, 20.0);
+    }
+}
