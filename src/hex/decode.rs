@@ -91,8 +91,7 @@ pub fn decode_hex(value: &str, escape_char: u8) -> Result<Vec<u8>, HexDecodeErro
                     "Incomplete hex escape at end of string".to_string(),
                 ));
             }
-        }
-        else {
+        } else {
             result.push(bytes[i]);
             i += 1;
         }
