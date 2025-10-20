@@ -224,8 +224,11 @@ impl Drawer {
 
             // Labelary calibration: horizontal positioning
             // Empirical testing shows Labelary shifts text slightly right
-            const LABELARY_HORIZONTAL_OFFSET: i32 = -6;
-            const LABELARY_VERTICAL_CALIBRATION: i32 = 8;
+            // Updated from -6 to -8 based on pixel-perfect analysis of test.zpl
+            // This is a 2px increase in leftward shift from the previous -6 offset for better alignment
+            const LABELARY_HORIZONTAL_OFFSET: i32 = -8;
+            // Vertical calibration adjusted from 8 to 6 for better baseline alignment
+            const LABELARY_VERTICAL_CALIBRATION: i32 = 6;
             let x = (origin.x + home.x + LABELARY_HORIZONTAL_OFFSET).max(0);
             let base_y = (origin.y + home.y).max(0);
 
@@ -263,8 +266,11 @@ impl Drawer {
         if let Some(origin) = text_elem.origin {
             // Labelary calibration: horizontal positioning
             // Empirical testing shows Labelary shifts text slightly right
-            const LABELARY_HORIZONTAL_OFFSET: i32 = -6;
-            const LABELARY_VERTICAL_CALIBRATION: i32 = 8;
+            // Updated from -6 to -8 based on pixel-perfect analysis of test.zpl
+            // Most text regions show a 2px additional left shift (from -6 to -8) needed for better alignment
+            const LABELARY_HORIZONTAL_OFFSET: i32 = -8;
+            // Vertical calibration adjusted from 8 to 6 for better baseline alignment
+            const LABELARY_VERTICAL_CALIBRATION: i32 = 6;
             let x = (origin.x + home.x + LABELARY_HORIZONTAL_OFFSET).max(0);
             let base_y = (origin.y + home.y).max(0);
 
@@ -579,11 +585,20 @@ impl Drawer {
                     let ox = origin.x + home.x;
                     let mut oy = origin.y + home.y;
 
-                    // Labelary compatibility: Code39 baseline adjustment
-                    // Code39 barcodes are rendered slightly lower to match Labelary positioning
-                    if matches!(barcode_elem.symbology, BarcodeSymbology::Code39) {
-                        const CODE39_BASELINE_OFFSET: i32 = 6;
-                        oy += CODE39_BASELINE_OFFSET;
+                    // Labelary compatibility: barcode baseline adjustments
+                    // Different barcode types need different positioning to match Labelary
+                    match barcode_elem.symbology {
+                        BarcodeSymbology::Code39 => {
+                            const CODE39_BASELINE_OFFSET: i32 = 6;
+                            oy += CODE39_BASELINE_OFFSET;
+                        }
+                        BarcodeSymbology::Code128 => {
+                            // Code128 needs small vertical adjustment based on test.zpl analysis
+                            // Region #9 (bottom barcode) shows 2px down shift improves match by 0.6%
+                            const CODE128_BASELINE_OFFSET: i32 = 2;
+                            oy += CODE128_BASELINE_OFFSET;
+                        }
+                        _ => {}
                     }
 
                     image::imageops::overlay(target, &barcode_img, ox as i64, oy as i64);
