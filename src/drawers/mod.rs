@@ -267,7 +267,7 @@ impl Drawer {
             // Labelary calibration: horizontal positioning
             // Empirical testing shows Labelary shifts text slightly right
             // Updated from -6 to -8 based on pixel-perfect analysis of test.zpl
-            // Most text regions show 4px left shift needed for better alignment
+            // Most text regions show a 2px additional left shift (from -6 to -8) needed for better alignment
             const LABELARY_HORIZONTAL_OFFSET: i32 = -8;
             // Vertical calibration adjusted from 8 to 6 for better baseline alignment
             const LABELARY_VERTICAL_CALIBRATION: i32 = 6;
