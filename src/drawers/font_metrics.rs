@@ -29,16 +29,17 @@ pub fn calculate_baseline_offset(font: &FontVec, scale: PxScale) -> i32 {
     // Labelary uses baseline positioning, so we subtract ascent
     //
     // Empirical testing shows Labelary's baseline adjustment varies with font size:
-    // - Small fonts (height < 20): -2px
-    // - Medium fonts (20-40): -3px
-    // - Large fonts (> 40): -4px
+    // Updated based on test.zpl pixel-perfect analysis (2025-10-20)
+    // - Small fonts (height < 20): -3px (was -2px)
+    // - Medium fonts (20-40): -4px (was -3px)
+    // - Large fonts (> 40): -5px (was -4px)
     // This compensates for rounding and hinting differences
     let labelary_adjustment = if font_height < 20.0 {
-        -2
-    } else if font_height < 40.0 {
         -3
-    } else {
+    } else if font_height < 40.0 {
         -4
+    } else {
+        -5
     };
 
     -(ascent.round() as i32) + labelary_adjustment

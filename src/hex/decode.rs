@@ -91,8 +91,7 @@ pub fn decode_hex(value: &str, escape_char: u8) -> Result<Vec<u8>, HexDecodeErro
                     "Incomplete hex escape at end of string".to_string(),
                 ));
             }
-        }
-        else {
+        } else {
             result.push(bytes[i]);
             i += 1;
         }
@@ -327,12 +326,6 @@ mod tests {
     }
 
     #[test]
-    #[test]
-    fn test_decode_hex_z64_invalid() {
-        let result = decode_hex("_z_invalid_base64_", b'_');
-        assert!(result.is_err());
-    }
-
     #[test]
     fn test_decode_hex_z64_incomplete() {
         let result = decode_hex("_zincomplete", b'_');

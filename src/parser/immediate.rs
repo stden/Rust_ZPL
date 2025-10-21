@@ -530,4 +530,68 @@ mod tests {
         assert!(state.stored_fonts.contains_key("1"));
         assert_eq!(state.stored_fonts.get("1").unwrap().data, b"AB");
     }
+
+    #[test]
+    fn download_graphics_stores_payload() {
+        let mut state = PrinterState::default();
+        let mut in_label = false;
+        let mut elements = vec![];
+        let mut label_aborted = false;
+
+        handle_immediate_command(
+            "~DGLOGO.GRF,1,1,FF",
+            &mut state,
+            &mut in_label,
+            &mut elements,
+            &mut label_aborted,
+        )
+        .expect("expected stored graphic");
+
+        let stored = state
+            .stored_graphics
+            .get("LOGO.GRF")
+            .expect("graphic should be stored");
+
+        assert_eq!(stored.data, vec![0xFF]);
+        assert_eq!(stored.total_bytes, 1);
+        assert_eq!(stored.row_bytes, 1);
+    }
+
+    #[test]
+    fn download_graphics_normalizes_extension() {
+        let mut state = PrinterState::default();
+        let mut in_label = false;
+        let mut elements = vec![];
+        let mut label_aborted = false;
+
+        handle_immediate_command(
+            "~DGd:o.bin,0,1,",
+            &mut state,
+            &mut in_label,
+            &mut elements,
+            &mut label_aborted,
+        )
+        .expect("expected stored graphic");
+
+        assert!(state.stored_graphics.contains_key("d:o.GRF"));
+    }
+
+    #[test]
+    fn download_graphics_errors_on_bad_hex() {
+        let mut state = PrinterState::default();
+        let mut in_label = false;
+        let mut elements = vec![];
+        let mut label_aborted = false;
+
+        let err = handle_immediate_command(
+            "~DG,1,1,ZZ",
+            &mut state,
+            &mut in_label,
+            &mut elements,
+            &mut label_aborted,
+        )
+        .expect_err("expected decode failure");
+
+        assert!(matches!(err, ParserError::InvalidCommand(_)));
+    }
 }
