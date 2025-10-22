@@ -24,18 +24,7 @@ impl CommandHandler for DownloadGraphicsHandler {
 
     fn parse(&self, command: &str, state: &mut PrinterState) -> Result<CommandOutput, ParserError> {
         // Skip storage location prefix if present (~DGR:, ~DGE:, ~DGB:, etc.)
-        let params_start = if command.len() > 3 {
-            let next_char = command.chars().nth(3).unwrap_or(' ');
-            if next_char.is_ascii_alphabetic() {
-                // Skip storage location letter (R, E, B, etc.)
-                4
-            } else {
-                3
-            }
-        } else {
-            3
-        };
-        let params = &command[params_start..];
+        let params = if command.len() > 3 { &command[3..] } else { "" };
         let parts: Vec<&str> = params.splitn(4, ',').collect();
 
         let path_part = parts.first().copied().unwrap_or("").trim();
@@ -132,6 +121,45 @@ mod tests {
             .parse("~DG,1,1,ZZ", &mut state)
             .expect_err("expected decode failure");
 
-        assert!(matches!(err, ParserError::InvalidCommand(_)));
+        if let ParserError::InvalidCommand(message) = err {
+            assert!(message.contains("~DG"));
+            assert!(message.contains("Invalid hex"));
+        } else {
+            panic!("unexpected error variant: {err:?}");
+        }
+    }
+
+    #[test]
+    fn download_graphics_clamps_row_bytes() {
+        let handler = DownloadGraphicsHandler;
+        let mut state = PrinterState::default();
+
+        handler
+            .parse("~DGicon,10,100000,FF", &mut state)
+            .expect("expected stored graphic");
+
+        let stored = state
+            .stored_graphics
+            .get("icon.GRF")
+            .expect("graphic should be stored");
+
+        assert_eq!(stored.row_bytes, 99999);
+    }
+
+    #[test]
+    fn download_graphics_uses_total_bytes_for_missing_row_bytes() {
+        let handler = DownloadGraphicsHandler;
+        let mut state = PrinterState::default();
+
+        handler
+            .parse("~DGfoo,4,0,FFFF", &mut state)
+            .expect("expected stored graphic");
+
+        let stored = state
+            .stored_graphics
+            .get("foo.GRF")
+            .expect("graphic should be stored");
+
+        assert_eq!(stored.row_bytes, 4);
     }
 }

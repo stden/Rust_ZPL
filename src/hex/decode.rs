@@ -326,7 +326,6 @@ mod tests {
     }
 
     #[test]
-    #[test]
     fn test_decode_hex_z64_incomplete() {
         let result = decode_hex("_zincomplete", b'_');
         assert!(result.is_err());
@@ -372,5 +371,46 @@ mod tests {
         let encoded = ":Z64:eJwDAAAAAAE=";
         let decoded = decode_graphic_field_data(encoded, 1).unwrap();
         assert!(decoded.is_empty());
+    }
+
+    #[test]
+    fn test_decode_hex_z64_invalid_base64() {
+        let err = decode_hex("_z!!!!_", b'_').expect_err("expected base64 decode error");
+        match err {
+            HexDecodeError::Base64Error(_) => {}
+            other => panic!("unexpected error variant: {other:?}"),
+        }
+    }
+
+    #[test]
+    fn test_decode_hex_z64_decompression_error() {
+        // `AAEC` is valid base64 but not a valid zlib payload, triggering the
+        // decompression error branch.
+        let err = decode_hex("_zAAEC_", b'_').expect_err("expected decompression error");
+        match err {
+            HexDecodeError::DecompressionError(_) => {}
+            other => panic!("unexpected error variant: {other:?}"),
+        }
+    }
+
+    #[test]
+    fn test_decode_graphic_field_repeat_previous_line() {
+        let data = "F,:";
+        let decoded = decode_graphic_field_data(data, 1).unwrap();
+        assert_eq!(decoded, vec![0xF0, 0xF0]);
+    }
+
+    #[test]
+    fn test_decode_graphic_field_wraps_rows() {
+        let decoded = decode_graphic_field_data("1234", 1).unwrap();
+        assert_eq!(decoded, vec![0x12, 0x34]);
+    }
+
+    #[test]
+    fn test_decode_graphic_field_with_multiple_compression_tokens() {
+        // "H" expands to two repeats and "I" adds three more, giving five
+        // repetitions of the following nibble.
+        let decoded = decode_graphic_field_data("HI0,", 3).unwrap();
+        assert_eq!(decoded, vec![0x00, 0x00, 0x00]);
     }
 }

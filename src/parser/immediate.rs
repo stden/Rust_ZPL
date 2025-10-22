@@ -6,6 +6,7 @@
 
 use super::ParserError;
 use crate::hex::decode_graphic_field_data;
+use crate::printers::{STORED_GRAPHICS_DEFAULT_PATH, StoredGraphic};
 use crate::{Element, PrinterState};
 
 /// Attempt to handle an immediate (tilde-prefixed) command.
@@ -124,37 +125,46 @@ fn download_graphic(params: &str, state: &mut PrinterState) -> Result<(), Parser
     }
 
     let mut iter = payload.splitn(4, ',');
-    let name = iter.next().unwrap_or("").trim();
+    let raw_name = iter.next().unwrap_or("").trim();
     let total_bytes = iter
         .next()
-        .and_then(|value| value.trim().parse::<usize>().ok());
-    let _bytes_per_row = iter
+        .and_then(|value| value.trim().parse::<usize>().ok())
+        .unwrap_or(0);
+    let mut row_bytes = iter
         .next()
-        .and_then(|value| value.trim().parse::<usize>().ok());
+        .and_then(|value| value.trim().parse::<usize>().ok())
+        .unwrap_or(1)
+        .min(99999);
     let data_segment = iter.next().unwrap_or("").trim();
 
-    if name.is_empty() || data_segment.is_empty() {
-        return Ok(());
+    if row_bytes == 0 && total_bytes > 0 {
+        row_bytes = total_bytes;
     }
 
-    let row_bytes_val = _bytes_per_row.unwrap_or(0);
-    let graphic = decode_graphic_field_data(data_segment, row_bytes_val)
+    let graphic = decode_graphic_field_data(data_segment, row_bytes)
         .map_err(|e| ParserError::InvalidCommand(format!("~DG: {}", e)))?;
 
-    if let Some(expected) = total_bytes
-        && expected != graphic.len()
-    {
-        // Zebra printers accept commands even when the byte count does not
-        // match, but logging a mismatch helps to spot malformed fixtures.
-        // We keep the decoded data regardless of this discrepancy.
+    let mut path = if raw_name.is_empty() {
+        STORED_GRAPHICS_DEFAULT_PATH.to_string()
+    } else {
+        raw_name.to_string()
+    };
+
+    if let Some((base, _)) = path.split_once('.') {
+        path = format!("{base}.GRF");
+    } else {
+        path.push_str(".GRF");
     }
 
-    let row_bytes = _bytes_per_row.unwrap_or(0);
     state.stored_graphics.insert(
-        name.to_string(),
-        crate::printers::StoredGraphic {
+        path,
+        StoredGraphic {
             data: graphic.clone(),
-            total_bytes: total_bytes.unwrap_or(graphic.len()),
+            total_bytes: if total_bytes == 0 {
+                graphic.len()
+            } else {
+                total_bytes
+            },
             row_bytes,
         },
     );
