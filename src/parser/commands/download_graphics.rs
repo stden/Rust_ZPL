@@ -24,7 +24,11 @@ impl CommandHandler for DownloadGraphicsHandler {
 
     fn parse(&self, command: &str, state: &mut PrinterState) -> Result<CommandOutput, ParserError> {
         // Skip storage location prefix if present (~DGR:, ~DGE:, ~DGB:, etc.)
-        let params = if command.len() > 3 { &command[3..] } else { "" };
+        let mut params = if command.len() > 3 { &command[3..] } else { "" };
+        // Remove storage location prefix (e.g., R:, E:, B:) if present
+        if params.len() > 2 && params.chars().nth(1) == Some(':') && params.chars().nth(0).unwrap().is_ascii_alphabetic() {
+            params = &params[2..];
+        }
         let parts: Vec<&str> = params.splitn(4, ',').collect();
 
         let path_part = parts.first().copied().unwrap_or("").trim();
