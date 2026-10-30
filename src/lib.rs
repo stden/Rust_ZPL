@@ -1,5 +1,3 @@
-#![feature(let_chains)]
-
 /// ZPL (Zebra Printer Language) parser and converter
 ///
 /// This library provides functionality to parse and convert ZPL commands
