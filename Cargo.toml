@@ -38,7 +38,7 @@ name = "compare_with_labelary"
 path = "tools/compare_with_labelary.rs"
 
 [dependencies.regex]
-version = "1.13.1"
+version = "1.13.2"
 
 [[bin]]
 name = "visual_regression_test"
