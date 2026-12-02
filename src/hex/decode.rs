@@ -105,6 +105,12 @@ pub fn decode_z64(data: &str) -> Result<Vec<u8>, HexDecodeError> {
     // Decode base64
     let compressed = base64::engine::general_purpose::STANDARD.decode(data)?;
 
+    // An empty payload decodes to an empty result. flate2 1.1.11 reports
+    // zero-length zlib input as an incomplete stream, so handle it here.
+    if compressed.is_empty() {
+        return Ok(Vec::new());
+    }
+
     // Decompress with zlib
     let mut decoder = ZlibDecoder::new(&compressed[..]);
     let mut decompressed = Vec::new();
