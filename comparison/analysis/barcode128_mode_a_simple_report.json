@@ -1,0 +1,22 @@
+{
+  "image1": "comparison/ours/barcode128_mode_a.png",
+  "image2": "comparison/labelary/barcode128_mode_a.png",
+  "size1": [
+    812,
+    1218
+  ],
+  "size2": [
+    812,
+    1218
+  ],
+  "match_percentage": 92.35,
+  "diff_pixels": 75661,
+  "total_pixels": 989016,
+  "avg_diff": 246.24,
+  "diff_region": {
+    "x": 40,
+    "y": 926,
+    "width": 713,
+    "height": 242
+  }
+}

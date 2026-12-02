@@ -1,0 +1,8 @@
+^XA
+^FO50,50
+^GB200,100,3^FS
+^FO70,70
+^ADN,20,10
+^FDBox Test^FS
+^XZ
+
