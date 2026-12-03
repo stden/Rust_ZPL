@@ -39,13 +39,6 @@ jobs:
         key: ${{ runner.os }}-cargo-git-${{ hashFiles('**/Cargo.lock') }}
         restore-keys: ${{ runner.os }}-cargo-git-
 
-    - name: Cache cargo build
-      uses: actions/cache@v6.1.0
-      with:
-        path: target
-        key: ${{ runner.os }}-cargo-build-${{ hashFiles('**/Cargo.lock') }}
-        restore-keys: ${{ runner.os }}-cargo-build-
-
     - name: Check formatting
       run: cargo fmt -- --check
 
@@ -57,6 +50,10 @@ jobs:
 
     - name: Run tests
       run: cargo test --release -j 2
+
+    # Tarpaulin rebuilds with coverage instrumentation in a separate profile.
+    - name: Free build disk space before coverage
+      run: cargo clean
 
     - name: Install tarpaulin
       run: cargo install cargo-tarpaulin
