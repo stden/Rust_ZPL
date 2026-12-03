@@ -1,10 +1,11 @@
 //! Benchmarks for ZPL parsing and rendering performance.
 
-use criterion::{BenchmarkId, Criterion, black_box, criterion_group, criterion_main};
+use criterion::{BenchmarkId, Criterion, criterion_group, criterion_main};
 use rust_zpl::{
     drawers::{Drawer, DrawerOptions},
     parser::Parser,
 };
+use std::hint::black_box;
 
 const SIMPLE_ZPL: &[u8] = b"^XA^FO50,50^FDHello^FS^XZ";
 const COMPLEX_ZPL: &[u8] = b"^XA\
