@@ -102,6 +102,10 @@ pub fn decode_hex(value: &str, escape_char: u8) -> Result<Vec<u8>, HexDecodeErro
 
 /// Decode Z64 format: base64-encoded zlib-compressed data
 pub fn decode_z64(data: &str) -> Result<Vec<u8>, HexDecodeError> {
+    if data.is_empty() {
+        return Ok(Vec::new());
+    }
+
     // Decode base64
     let compressed = base64::engine::general_purpose::STANDARD.decode(data)?;
 
