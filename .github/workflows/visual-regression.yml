@@ -75,29 +75,18 @@ jobs:
         if-no-files-found: warn
         retention-days: 7
 
-    - name: Comment on PR (if PR)
-      if: github.event_name == 'pull_request'
-      uses: actions/github-script@v9
-      with:
-        script: |
-          const passed = '${{ steps.parse.outputs.passed }}';
-          const failed = '${{ steps.parse.outputs.failed }}';
-          const average = '${{ steps.parse.outputs.average }}';
-          const body = `## 🧪 Visual Regression Test Results
-
-          - ✅ **Passed:** ${passed} tests
-          - ❌ **Failed:** ${failed} tests
-          - 📊 **Average Match:** ${average}%
-
-          Download the [regression artifacts](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}) to see detailed diff images.
-          `;
-
-          github.rest.issues.createComment({
-            issue_number: context.issue.number,
-            owner: context.repo.owner,
-            repo: context.repo.repo,
-            body: body
-          });
+    - name: Summarize visual regression results
+      env:
+        PASSED: ${{ steps.parse.outputs.passed }}
+        FAILED: ${{ steps.parse.outputs.failed }}
+        AVERAGE: ${{ steps.parse.outputs.average }}
+      run: |
+        {
+          printf '## Visual regression results\n\n'
+          printf -- '- Passed: %s tests\n' "$PASSED"
+          printf -- '- Failed: %s tests\n' "$FAILED"
+          printf -- '- Average match: %s%%\n' "$AVERAGE"
+        } >> "$GITHUB_STEP_SUMMARY"
 
     - name: Check if passing threshold
       run: |
