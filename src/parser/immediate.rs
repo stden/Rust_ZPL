@@ -4,7 +4,7 @@
 //! format blocks. The parser handles a subset of these commands to keep the
 //! virtual printer state in sync with what a physical printer would do.
 
-use super::ParserError;
+use super::{LabelState, ParserError};
 use crate::hex::decode_graphic_field_data;
 use crate::printers::{STORED_GRAPHICS_DEFAULT_PATH, StoredGraphic};
 use crate::{Element, PrinterState};
@@ -13,18 +13,16 @@ use crate::{Element, PrinterState};
 ///
 /// Returns `Ok(true)` when the command is recognised and processed, `Ok(false)`
 /// when the caller should treat it as unsupported.
-pub fn handle_immediate_command(
+pub(super) fn handle_immediate_command(
     command: &str,
     state: &mut PrinterState,
-    in_label: &mut bool,
+    label_state: &mut LabelState,
     elements: &mut Vec<Element>,
-    label_aborted: &mut bool,
 ) -> Result<bool, ParserError> {
     if command.eq_ignore_ascii_case("~JO") {
         state.reset_preserving_graphics();
         elements.clear();
-        *in_label = false;
-        *label_aborted = true;
+        *label_state = LabelState::Aborted;
         return Ok(true);
     }
 
@@ -66,10 +64,9 @@ pub fn handle_immediate_command(
         if matches!(mode, '0' | '2') {
             state.reset_preserving_graphics();
             elements.clear();
-            *in_label = false;
-            *label_aborted = true;
-        } else if mode == '1' {
-            *label_aborted = false;
+            *label_state = LabelState::Aborted;
+        } else if mode == '1' && *label_state == LabelState::Aborted {
+            *label_state = LabelState::Outside;
         }
         return Ok(true);
     }
@@ -267,17 +264,9 @@ mod tests {
     fn stores_downloaded_unbounded_font() {
         let mut state = PrinterState::default();
         let command = "~DUR:TEST.FNT,6,414243444546";
-        let mut in_label = false;
+        let mut label_state = LabelState::Outside;
         let mut elements = vec![];
-        let mut label_aborted = false;
-        handle_immediate_command(
-            command,
-            &mut state,
-            &mut in_label,
-            &mut elements,
-            &mut label_aborted,
-        )
-        .unwrap();
+        handle_immediate_command(command, &mut state, &mut label_state, &mut elements).unwrap();
 
         let stored = state
             .stored_fonts
@@ -291,18 +280,10 @@ mod tests {
     fn test_dur_stores_font_with_all_name_variants() {
         let mut state = PrinterState::default();
         let command = "~DUR:1,3,414243";
-        let mut in_label = false;
+        let mut label_state = LabelState::Outside;
         let mut elements = vec![];
-        let mut label_aborted = false;
 
-        handle_immediate_command(
-            command,
-            &mut state,
-            &mut in_label,
-            &mut elements,
-            &mut label_aborted,
-        )
-        .unwrap();
+        handle_immediate_command(command, &mut state, &mut label_state, &mut elements).unwrap();
 
         // Should store font with all name variants
         assert!(state.stored_fonts.contains_key("1"));
@@ -321,18 +302,10 @@ mod tests {
     fn test_dur_with_device_id_prefix() {
         let mut state = PrinterState::default();
         let command = "~DUR:R:2,4,41424344";
-        let mut in_label = false;
+        let mut label_state = LabelState::Outside;
         let mut elements = vec![];
-        let mut label_aborted = false;
 
-        handle_immediate_command(
-            command,
-            &mut state,
-            &mut in_label,
-            &mut elements,
-            &mut label_aborted,
-        )
-        .unwrap();
+        handle_immediate_command(command, &mut state, &mut label_state, &mut elements).unwrap();
 
         // Should store with the device name as-is
         assert!(state.stored_fonts.contains_key("R:2"));
@@ -346,17 +319,11 @@ mod tests {
 
         for command in test_cases {
             state.stored_fonts.clear();
-            let mut in_label = false;
+            let mut label_state = LabelState::Outside;
             let mut elements = vec![];
-            let mut label_aborted = false;
 
-            let result = handle_immediate_command(
-                command,
-                &mut state,
-                &mut in_label,
-                &mut elements,
-                &mut label_aborted,
-            );
+            let result =
+                handle_immediate_command(command, &mut state, &mut label_state, &mut elements);
 
             assert!(result.is_ok());
             assert!(state.stored_fonts.contains_key("1"));
@@ -368,17 +335,10 @@ mod tests {
     fn test_dur_invalid_hex_data() {
         let mut state = PrinterState::default();
         let command = "~DUR:1,2,GGGG"; // Invalid hex
-        let mut in_label = false;
+        let mut label_state = LabelState::Outside;
         let mut elements = vec![];
-        let mut label_aborted = false;
 
-        let result = handle_immediate_command(
-            command,
-            &mut state,
-            &mut in_label,
-            &mut elements,
-            &mut label_aborted,
-        );
+        let result = handle_immediate_command(command, &mut state, &mut label_state, &mut elements);
 
         // Should return error
         assert!(result.is_err());
@@ -388,17 +348,10 @@ mod tests {
     fn test_dur_empty_device_name() {
         let mut state = PrinterState::default();
         let command = "~DUR:,4,41424344";
-        let mut in_label = false;
+        let mut label_state = LabelState::Outside;
         let mut elements = vec![];
-        let mut label_aborted = false;
 
-        let result = handle_immediate_command(
-            command,
-            &mut state,
-            &mut in_label,
-            &mut elements,
-            &mut label_aborted,
-        );
+        let result = handle_immediate_command(command, &mut state, &mut label_state, &mut elements);
 
         // Should succeed but not store anything (empty name)
         assert!(result.is_ok());
@@ -411,17 +364,11 @@ mod tests {
         let test_cases = vec!["~DUR:", "~DUR:1", "~DUR:1,2"];
 
         for command in test_cases {
-            let mut in_label = false;
+            let mut label_state = LabelState::Outside;
             let mut elements = vec![];
-            let mut label_aborted = false;
 
-            let result = handle_immediate_command(
-                command,
-                &mut state,
-                &mut in_label,
-                &mut elements,
-                &mut label_aborted,
-            );
+            let result =
+                handle_immediate_command(command, &mut state, &mut label_state, &mut elements);
 
             // Should succeed but not store (invalid format)
             assert!(result.is_ok());
@@ -433,17 +380,10 @@ mod tests {
         let mut state = PrinterState::default();
         // Specify 10 bytes but only provide 3 bytes (6 hex chars)
         let command = "~DUR:1,10,414243";
-        let mut in_label = false;
+        let mut label_state = LabelState::Outside;
         let mut elements = vec![];
-        let mut label_aborted = false;
 
-        let result = handle_immediate_command(
-            command,
-            &mut state,
-            &mut in_label,
-            &mut elements,
-            &mut label_aborted,
-        );
+        let result = handle_immediate_command(command, &mut state, &mut label_state, &mut elements);
 
         // Should succeed and store what was provided
         assert!(result.is_ok());
@@ -457,18 +397,10 @@ mod tests {
         let commands = vec!["~DUR:1,2,4142", "~DUR:2,2,4344", "~DUR:3,2,4546"];
 
         for command in commands {
-            let mut in_label = false;
+            let mut label_state = LabelState::Outside;
             let mut elements = vec![];
-            let mut label_aborted = false;
 
-            handle_immediate_command(
-                command,
-                &mut state,
-                &mut in_label,
-                &mut elements,
-                &mut label_aborted,
-            )
-            .unwrap();
+            handle_immediate_command(command, &mut state, &mut label_state, &mut elements).unwrap();
         }
 
         // Should have all three fonts
@@ -484,31 +416,18 @@ mod tests {
     #[test]
     fn test_dur_font_overwrite() {
         let mut state = PrinterState::default();
-        let mut in_label = false;
+        let mut label_state = LabelState::Outside;
         let mut elements = vec![];
-        let mut label_aborted = false;
 
         // First font
-        handle_immediate_command(
-            "~DUR:1,2,4142",
-            &mut state,
-            &mut in_label,
-            &mut elements,
-            &mut label_aborted,
-        )
-        .unwrap();
+        handle_immediate_command("~DUR:1,2,4142", &mut state, &mut label_state, &mut elements)
+            .unwrap();
 
         assert_eq!(state.stored_fonts.get("1").unwrap().data, b"AB");
 
         // Overwrite with new data
-        handle_immediate_command(
-            "~DUR:1,2,4344",
-            &mut state,
-            &mut in_label,
-            &mut elements,
-            &mut label_aborted,
-        )
-        .unwrap();
+        handle_immediate_command("~DUR:1,2,4344", &mut state, &mut label_state, &mut elements)
+            .unwrap();
 
         // Should be updated
         assert_eq!(state.stored_fonts.get("1").unwrap().data, b"CD");
@@ -517,19 +436,12 @@ mod tests {
     #[test]
     fn test_dur_preserved_across_reset() {
         let mut state = PrinterState::default();
-        let mut in_label = false;
+        let mut label_state = LabelState::Outside;
         let mut elements = vec![];
-        let mut label_aborted = false;
 
         // Store font
-        handle_immediate_command(
-            "~DUR:1,2,4142",
-            &mut state,
-            &mut in_label,
-            &mut elements,
-            &mut label_aborted,
-        )
-        .unwrap();
+        handle_immediate_command("~DUR:1,2,4142", &mut state, &mut label_state, &mut elements)
+            .unwrap();
 
         assert!(state.stored_fonts.contains_key("1"));
 
@@ -544,57 +456,47 @@ mod tests {
     #[test]
     fn test_sp1_resumes_printing() {
         let mut state = PrinterState::default();
-        let mut in_label = true;
+        let mut label_state = LabelState::InProgress;
         let mut elements = vec![];
-        let mut label_aborted = false;
 
-        let result = handle_immediate_command(
-            "~SP1",
-            &mut state,
-            &mut in_label,
-            &mut elements,
-            &mut label_aborted,
-        );
+        let result = handle_immediate_command("~SP1", &mut state, &mut label_state, &mut elements);
         assert!(result.is_ok());
-        assert!(!label_aborted);
+        assert_eq!(label_state, LabelState::InProgress);
+    }
+
+    #[test]
+    fn test_sp1_clears_abort_without_reopening_a_label() {
+        let mut state = PrinterState::default();
+        let mut label_state = LabelState::Aborted;
+        let mut elements = vec![];
+
+        let handled = handle_immediate_command("~SP1", &mut state, &mut label_state, &mut elements);
+        assert!(handled.unwrap());
+        assert_eq!(label_state, LabelState::Outside);
     }
 
     #[test]
     fn test_sp2_aborts_label() {
         let mut state = PrinterState::default();
-        let mut in_label = true;
+        let mut label_state = LabelState::InProgress;
         let mut elements = vec![Element::new(
             crate::ElementId(0),
             crate::elements::ElementKind::RawCommand("test".to_string()),
         )];
-        let mut label_aborted = false;
 
-        let result = handle_immediate_command(
-            "~SP2",
-            &mut state,
-            &mut in_label,
-            &mut elements,
-            &mut label_aborted,
-        );
+        let result = handle_immediate_command("~SP2", &mut state, &mut label_state, &mut elements);
         assert!(result.is_ok());
-        assert!(label_aborted);
+        assert_eq!(label_state, LabelState::Aborted);
         assert!(elements.is_empty());
     }
 
     #[test]
     fn test_bare_tilde_is_noop() {
         let mut state = PrinterState::default();
-        let mut in_label = false;
+        let mut label_state = LabelState::Outside;
         let mut elements = vec![];
-        let mut label_aborted = false;
 
-        let result = handle_immediate_command(
-            "~",
-            &mut state,
-            &mut in_label,
-            &mut elements,
-            &mut label_aborted,
-        );
+        let result = handle_immediate_command("~", &mut state, &mut label_state, &mut elements);
         assert!(result.is_ok());
         assert!(result.unwrap());
     }
@@ -602,17 +504,10 @@ mod tests {
     #[test]
     fn test_short_tilde_command_is_noop() {
         let mut state = PrinterState::default();
-        let mut in_label = false;
+        let mut label_state = LabelState::Outside;
         let mut elements = vec![];
-        let mut label_aborted = false;
 
-        let result = handle_immediate_command(
-            "~X",
-            &mut state,
-            &mut in_label,
-            &mut elements,
-            &mut label_aborted,
-        );
+        let result = handle_immediate_command("~X", &mut state, &mut label_state, &mut elements);
         assert!(result.is_ok());
         assert!(result.unwrap());
     }
@@ -620,17 +515,10 @@ mod tests {
     #[test]
     fn test_unknown_tilde_returns_false() {
         let mut state = PrinterState::default();
-        let mut in_label = false;
+        let mut label_state = LabelState::Outside;
         let mut elements = vec![];
-        let mut label_aborted = false;
 
-        let result = handle_immediate_command(
-            "~ZZZ",
-            &mut state,
-            &mut in_label,
-            &mut elements,
-            &mut label_aborted,
-        );
+        let result = handle_immediate_command("~ZZZ", &mut state, &mut label_state, &mut elements);
         assert!(result.is_ok());
         assert!(!result.unwrap());
     }
@@ -638,33 +526,24 @@ mod tests {
     #[test]
     fn test_download_graphic_empty_params() {
         let mut state = PrinterState::default();
-        let mut in_label = false;
+        let mut label_state = LabelState::Outside;
         let mut elements = vec![];
-        let mut label_aborted = false;
 
-        let result = handle_immediate_command(
-            "~DG",
-            &mut state,
-            &mut in_label,
-            &mut elements,
-            &mut label_aborted,
-        );
+        let result = handle_immediate_command("~DG", &mut state, &mut label_state, &mut elements);
         assert!(result.is_ok());
     }
 
     #[test]
     fn test_download_graphic_empty_name() {
         let mut state = PrinterState::default();
-        let mut in_label = false;
+        let mut label_state = LabelState::Outside;
         let mut elements = vec![];
-        let mut label_aborted = false;
 
         let result = handle_immediate_command(
             "~DG,4,2,FFFFFFFF",
             &mut state,
-            &mut in_label,
+            &mut label_state,
             &mut elements,
-            &mut label_aborted,
         );
         assert!(result.is_ok());
     }
@@ -672,17 +551,10 @@ mod tests {
     #[test]
     fn test_ct_command() {
         let mut state = PrinterState::default();
-        let mut in_label = false;
+        let mut label_state = LabelState::Outside;
         let mut elements = vec![];
-        let mut label_aborted = false;
 
-        let result = handle_immediate_command(
-            "~CT#",
-            &mut state,
-            &mut in_label,
-            &mut elements,
-            &mut label_aborted,
-        );
+        let result = handle_immediate_command("~CT#", &mut state, &mut label_state, &mut elements);
         assert!(result.is_ok());
         assert!(result.unwrap());
     }
@@ -690,16 +562,14 @@ mod tests {
     #[test]
     fn test_dy_command() {
         let mut state = PrinterState::default();
-        let mut in_label = false;
+        let mut label_state = LabelState::Outside;
         let mut elements = vec![];
-        let mut label_aborted = false;
 
         let result = handle_immediate_command(
             "~DYTMP.GRF,4,2,FFFFFFFF",
             &mut state,
-            &mut in_label,
+            &mut label_state,
             &mut elements,
-            &mut label_aborted,
         );
         assert!(result.is_ok());
         assert!(state.stored_graphics.contains_key("TMP.GRF"));
@@ -708,16 +578,14 @@ mod tests {
     #[test]
     fn test_dgr_command() {
         let mut state = PrinterState::default();
-        let mut in_label = false;
+        let mut label_state = LabelState::Outside;
         let mut elements = vec![];
-        let mut label_aborted = false;
 
         let result = handle_immediate_command(
             "~DGR:TEST.GRF,2,1,FFFF",
             &mut state,
-            &mut in_label,
+            &mut label_state,
             &mut elements,
-            &mut label_aborted,
         );
         assert!(result.is_ok());
         assert!(state.stored_graphics.contains_key("TEST.GRF"));
@@ -726,17 +594,10 @@ mod tests {
     #[test]
     fn test_dur_empty_payload() {
         let mut state = PrinterState::default();
-        let mut in_label = false;
+        let mut label_state = LabelState::Outside;
         let mut elements = vec![];
-        let mut label_aborted = false;
 
-        let result = handle_immediate_command(
-            "~DUR:",
-            &mut state,
-            &mut in_label,
-            &mut elements,
-            &mut label_aborted,
-        );
+        let result = handle_immediate_command("~DUR:", &mut state, &mut label_state, &mut elements);
         assert!(result.is_ok());
         assert!(state.stored_fonts.is_empty());
     }
@@ -744,17 +605,11 @@ mod tests {
     #[test]
     fn test_dur_empty_hex_data() {
         let mut state = PrinterState::default();
-        let mut in_label = false;
+        let mut label_state = LabelState::Outside;
         let mut elements = vec![];
-        let mut label_aborted = false;
 
-        let result = handle_immediate_command(
-            "~DUR:1,0,",
-            &mut state,
-            &mut in_label,
-            &mut elements,
-            &mut label_aborted,
-        );
+        let result =
+            handle_immediate_command("~DUR:1,0,", &mut state, &mut label_state, &mut elements);
         assert!(result.is_ok());
     }
 }

@@ -32,6 +32,13 @@ pub struct Parser {
     next_element_id: u32,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum LabelState {
+    Outside,
+    InProgress,
+    Aborted,
+}
+
 impl Parser {
     /// Construct a parser with default command handlers.
     pub fn new() -> Self {
@@ -94,8 +101,7 @@ impl Parser {
         let tokens = tokenizer::split_zpl_commands(input)?;
         let mut labels = Vec::new();
         let mut elements: Vec<Element> = Vec::new();
-        let mut in_label = false;
-        let mut label_aborted = false;
+        let mut label_state = LabelState::Outside;
 
         for token in tokens {
             let command = token
@@ -112,8 +118,7 @@ impl Parser {
                 self.printer_state.reset_preserving_graphics();
                 self.printer_state.reset_for_new_label();
                 elements.clear();
-                in_label = true;
-                label_aborted = false;
+                label_state = LabelState::InProgress;
                 continue;
             }
 
@@ -121,16 +126,16 @@ impl Parser {
                 if self.printer_state.pending_field_data.is_some() {
                     return Err(ParserError::UnexpectedCommand("^FS".to_string()));
                 }
-                if !in_label && !label_aborted {
-                    // Ignore ^XZ outside label - some files use ^XZ after setup commands like ^IDR
-                    continue;
-                }
-                if label_aborted {
-                    elements.clear();
-                    self.printer_state.reset_field_state();
-                    label_aborted = false;
-                    in_label = false;
-                    continue;
+                match label_state {
+                    // Some files use ^XZ after setup commands like ^IDR.
+                    LabelState::Outside => continue,
+                    LabelState::Aborted => {
+                        elements.clear();
+                        self.printer_state.reset_field_state();
+                        label_state = LabelState::Outside;
+                        continue;
+                    }
+                    LabelState::InProgress => {}
                 }
                 let mut label = LabelInfo::default();
                 label.elements.append(&mut elements);
@@ -146,7 +151,7 @@ impl Parser {
                     label.stored_fonts.insert(name.clone(), font.data.clone());
                 }
                 labels.push(label);
-                in_label = false;
+                label_state = LabelState::Outside;
                 continue;
             }
 
@@ -154,11 +159,10 @@ impl Parser {
                 if immediate::handle_immediate_command(
                     command,
                     &mut self.printer_state,
-                    &mut in_label,
+                    &mut label_state,
                     &mut elements,
-                    &mut label_aborted,
                 )? {
-                    if label_aborted {
+                    if label_state == LabelState::Aborted {
                         self.printer_state.reset_field_state();
                         elements.clear();
                     }
@@ -167,14 +171,14 @@ impl Parser {
                 return Err(ParserError::InvalidCommand(command.to_string()));
             }
 
-            if label_aborted {
+            if label_state == LabelState::Aborted {
                 continue;
             }
 
             let mut handled = false;
             for handler in &self.command_parsers {
                 if handler.can_parse(command) {
-                    if !in_label && !handler.is_pre_label_allowed() {
+                    if label_state == LabelState::Outside && !handler.is_pre_label_allowed() {
                         return Err(ParserError::UnexpectedCommand(command.to_string()));
                     }
 
