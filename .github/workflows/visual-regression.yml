@@ -1,0 +1,111 @@
+name: Visual Regression Tests
+
+on:
+  push:
+    branches: [main, work]
+  pull_request:
+    branches: [main, work]
+  workflow_dispatch:
+
+jobs:
+  visual-regression:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.100.1
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: "visual-regression"
+
+      - name: Prepare regression directories
+        run: |
+          mkdir -p comparison/regression/diff
+
+      - name: Build visual regression test tool
+        run: cargo build --release --bin visual_regression_test
+        env:
+          RUSTFLAGS: ""
+
+      - name: Run visual regression tests
+        id: regression
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          ./target/release/visual_regression_test 2>&1 | tee regression_output.txt
+
+      - name: Parse results
+        id: parse
+        run: |
+          if [ ! -f regression_output.txt ]; then
+            echo "Regression output not found" >&2
+            exit 1
+          fi
+
+          PASSED=$(awk '/Passed:/ {print $2}' regression_output.txt | head -n1)
+          FAILED=$(awk '/Failed:/ {print $2}' regression_output.txt | head -n1)
+          AVERAGE=$(awk '/Average Match:/ {gsub("%", "", $NF); print $NF}' regression_output.txt | head -n1)
+
+          PASSED=${PASSED:-0}
+          FAILED=${FAILED:-0}
+          AVERAGE=${AVERAGE:-0}
+
+          {
+            echo "passed=$PASSED"
+            echo "failed=$FAILED"
+            echo "average=$AVERAGE"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Upload regression results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: visual-regression-results
+          path: |
+            regression_output.txt
+            comparison/regression/*.png
+            comparison/regression/diff/*.png
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Summarize visual regression results
+        env:
+          PASSED: ${{ steps.parse.outputs.passed }}
+          FAILED: ${{ steps.parse.outputs.failed }}
+          AVERAGE: ${{ steps.parse.outputs.average }}
+        run: |
+          {
+            printf '## Visual regression results\n\n'
+            printf -- '- Passed: %s tests\n' "$PASSED"
+            printf -- '- Failed: %s tests\n' "$FAILED"
+            printf -- '- Average match: %s%%\n' "$AVERAGE"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Check if passing threshold
+        run: |
+          if [ ! -f regression_output.txt ]; then
+            echo "Regression output not found" >&2
+            exit 1
+          fi
+
+          AVERAGE=$(awk '/Average Match:/ {gsub("%", "", $NF); print $NF}' regression_output.txt | head -n1)
+          if [[ ! "$AVERAGE" =~ ^[0-9]+([.][0-9]+)?$ ]]; then
+            echo "❌ Unable to determine average match percentage"
+            exit 1
+          fi
+          THRESHOLD=93.0
+          echo "Average match: $AVERAGE%"
+          echo "Threshold: $THRESHOLD%"
+          if awk -v average="$AVERAGE" -v threshold="$THRESHOLD" 'BEGIN { exit !(average >= threshold) }'; then
+            echo "✅ Average match $AVERAGE% meets threshold $THRESHOLD%"
+          else
+            echo "❌ Average match $AVERAGE% is below threshold $THRESHOLD%"
+            exit 1
+          fi

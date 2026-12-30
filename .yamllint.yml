@@ -1,0 +1,15 @@
+extends: default
+
+ignore: |
+  target/
+  archive/
+  .venv/
+  node_modules/
+  build/
+  dist/
+
+rules:
+  line-length: disable
+  document-start: disable
+  truthy:
+    check-keys: false

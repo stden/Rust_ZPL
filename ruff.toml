@@ -1,0 +1,14 @@
+target-version = "py310"
+extend-exclude = [
+    ".venv",
+    "archive",
+    "build",
+    "dist",
+    "node_modules",
+    "target",
+    "__pycache__",
+]
+
+[lint]
+select = ["E", "F", "I", "W", "UP", "B"]
+ignore = ["E501"]

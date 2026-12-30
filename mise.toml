@@ -1,0 +1,14 @@
+[tools]
+rust = "1.100.1"
+
+[tasks.check]
+run = "git diff --check"
+
+[tasks."rust:check"]
+run = "cargo check"
+
+[tasks.test]
+run = "cargo test"
+
+[tasks.build]
+run = "cargo build"

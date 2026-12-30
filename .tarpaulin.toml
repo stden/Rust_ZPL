@@ -1,0 +1,6 @@
+[default]
+# Include the converter and all tool processes launched by the integration tests.
+engine = "Llvm"
+follow-exec = true
+skip-clean = true
+fail-under = 100.0

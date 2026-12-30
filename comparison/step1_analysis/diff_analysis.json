@@ -1,0 +1,230 @@
+{
+  "summary": {
+    "our_path": "zpl/test.png",
+    "labelary_path": "zpl/test_labelary.png",
+    "image_size": {
+      "width": 812,
+      "height": 1218
+    },
+    "total_regions": 9,
+    "regions_with_differences": 9
+  },
+  "regions": [
+    {
+      "id": 9,
+      "category": "barcode",
+      "bbox": {
+        "x": 133,
+        "y": 920,
+        "width": 528,
+        "height": 188,
+        "area": 93872
+      },
+      "stats": {
+        "diff_pixels": 48612,
+        "total_pixels": 99264,
+        "diff_percentage": 48.97243713733076,
+        "rmse": 176.85586648931385,
+        "offset": {
+          "dx": 1,
+          "dy": 2,
+          "improvement": 0.6140198014246128,
+          "current_rmse": 176.85586648931385,
+          "best_rmse": 175.7699364490884
+        }
+      }
+    },
+    {
+      "id": 6,
+      "category": "text_line",
+      "bbox": {
+        "x": 162,
+        "y": 691,
+        "width": 131,
+        "height": 56,
+        "area": 5875
+      },
+      "stats": {
+        "diff_pixels": 2761,
+        "total_pixels": 7336,
+        "diff_percentage": 37.63631406761178,
+        "rmse": 155.8906259794542,
+        "offset": {
+          "dx": -10,
+          "dy": 2,
+          "improvement": 0.818427106740126,
+          "current_rmse": 155.8906259794542,
+          "best_rmse": 154.61477483957148
+        }
+      }
+    },
+    {
+      "id": 2,
+      "category": "text_line",
+      "bbox": {
+        "x": 57,
+        "y": 134,
+        "width": 744,
+        "height": 57,
+        "area": 32207
+      },
+      "stats": {
+        "diff_pixels": 13363,
+        "total_pixels": 42408,
+        "diff_percentage": 31.5105640445199,
+        "rmse": 142.74027134673258,
+        "offset": {
+          "dx": 0,
+          "dy": 0,
+          "improvement": 0.0,
+          "current_rmse": 142.74027134673258,
+          "best_rmse": 142.74027134673258
+        }
+      }
+    },
+    {
+      "id": 5,
+      "category": "text_block",
+      "bbox": {
+        "x": 506,
+        "y": 690,
+        "width": 73,
+        "height": 57,
+        "area": 3020
+      },
+      "stats": {
+        "diff_pixels": 1290,
+        "total_pixels": 4161,
+        "diff_percentage": 31.002162941600574,
+        "rmse": 141.34687969298284,
+        "offset": {
+          "dx": -10,
+          "dy": 3,
+          "improvement": 1.3968790686666974,
+          "current_rmse": 141.34687969298284,
+          "best_rmse": 139.37243471633806
+        }
+      }
+    },
+    {
+      "id": 4,
+      "category": "text_line",
+      "bbox": {
+        "x": 47,
+        "y": 390,
+        "width": 181,
+        "height": 22,
+        "area": 2890
+      },
+      "stats": {
+        "diff_pixels": 1155,
+        "total_pixels": 3982,
+        "diff_percentage": 29.005524861878452,
+        "rmse": 133.4544506819864,
+        "offset": {
+          "dx": -10,
+          "dy": 6,
+          "improvement": 7.8570772339125945,
+          "current_rmse": 133.4544506819864,
+          "best_rmse": 122.96883141980894
+        }
+      }
+    },
+    {
+      "id": 1,
+      "category": "text_line",
+      "bbox": {
+        "x": 46,
+        "y": 81,
+        "width": 72,
+        "height": 22,
+        "area": 1147
+      },
+      "stats": {
+        "diff_pixels": 423,
+        "total_pixels": 1584,
+        "diff_percentage": 26.704545454545453,
+        "rmse": 126.38199920171473,
+        "offset": {
+          "dx": 0,
+          "dy": -10,
+          "improvement": 10.629724404744302,
+          "current_rmse": 126.38199920171473,
+          "best_rmse": 112.94794098936632
+        }
+      }
+    },
+    {
+      "id": 7,
+      "category": "text_block",
+      "bbox": {
+        "x": 396,
+        "y": 691,
+        "width": 36,
+        "height": 55,
+        "area": 1503
+      },
+      "stats": {
+        "diff_pixels": 508,
+        "total_pixels": 1980,
+        "diff_percentage": 25.656565656565654,
+        "rmse": 129.0431197998435,
+        "offset": {
+          "dx": -4,
+          "dy": -10,
+          "improvement": 5.214635125260025,
+          "current_rmse": 129.0431197998435,
+          "best_rmse": 122.3139919480295
+        }
+      }
+    },
+    {
+      "id": 8,
+      "category": "text_block",
+      "bbox": {
+        "x": 617,
+        "y": 691,
+        "width": 36,
+        "height": 55,
+        "area": 1503
+      },
+      "stats": {
+        "diff_pixels": 508,
+        "total_pixels": 1980,
+        "diff_percentage": 25.656565656565654,
+        "rmse": 129.0431197998435,
+        "offset": {
+          "dx": -4,
+          "dy": -10,
+          "improvement": 5.214635125260025,
+          "current_rmse": 129.0431197998435,
+          "best_rmse": 122.3139919480295
+        }
+      }
+    },
+    {
+      "id": 3,
+      "category": "barcode",
+      "bbox": {
+        "x": 47,
+        "y": 349,
+        "width": 712,
+        "height": 296,
+        "area": 71637
+      },
+      "stats": {
+        "diff_pixels": 39769,
+        "total_pixels": 210752,
+        "diff_percentage": 18.8700463103553,
+        "rmse": 105.81416792623017,
+        "offset": {
+          "dx": 0,
+          "dy": 0,
+          "improvement": 0.0,
+          "current_rmse": 105.81416792623017,
+          "best_rmse": 105.81416792623017
+        }
+      }
+    }
+  ]
+}

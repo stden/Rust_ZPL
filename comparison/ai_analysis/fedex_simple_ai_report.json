@@ -1,0 +1,45 @@
+{
+  "overall_similarity": 0.390625,
+  "metrics": {
+    "perceptual_hash": {
+      "similarity": 0.78125,
+      "distance": 14,
+      "hash1": "004af0dd0ff00bf0",
+      "hash2": "000111599eabbeba"
+    },
+    "ssim": {
+      "score": null
+    },
+    "pixel_level": {
+      "similarity": 0.0,
+      "different_pixels": 0,
+      "total_pixels": 0
+    },
+    "barcode_regions": {
+      "detected_ours": 1,
+      "detected_labelary": 2,
+      "regions_ours": [
+        [
+          0,
+          989,
+          800,
+          198
+        ]
+      ],
+      "regions_labelary": [
+        [
+          0,
+          31,
+          812,
+          198
+        ],
+        [
+          0,
+          627,
+          812,
+          159
+        ]
+      ]
+    }
+  }
+}

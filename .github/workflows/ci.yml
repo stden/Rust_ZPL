@@ -1,0 +1,75 @@
+name: Rust CI (Optimized)
+
+on:
+  push:
+    branches: [main, master, develop, dev]
+  pull_request:
+    branches: [main, master, develop, dev]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Lean toolchain manager
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y elan
+      - name: Check ZPL specifications
+        working-directory: lean
+        run: lake build
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.100.1
+          components: clippy, rustfmt, llvm-tools-preview
+
+      - name: Cache cargo registry
+        uses: actions/cache@v6.1.0
+        with:
+          path: ~/.cargo/registry/index
+          key: ${{ runner.os }}-cargo-registry-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: ${{ runner.os }}-cargo-registry-
+
+      - name: Cache cargo git
+        uses: actions/cache@v6.1.0
+        with:
+          path: ~/.cargo/git/db
+          key: ${{ runner.os }}-cargo-git-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: ${{ runner.os }}-cargo-git-
+
+      - name: Check formatting
+        run: cargo fmt -- --check
+
+      - name: Run clippy
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: Build
+        run: cargo build --release -j 2
+
+      - name: Run tests
+        run: cargo test --release -j 2
+
+      # Tarpaulin rebuilds with coverage instrumentation in a separate profile.
+      - name: Free build disk space before coverage
+        run: cargo clean
+
+      - name: Install tarpaulin
+        run: cargo install cargo-tarpaulin --version 0.39.0 --locked
+
+      - name: Require 100% Rust line coverage
+        run: cargo tarpaulin --locked --out xml --skip-clean -j 2

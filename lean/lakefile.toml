@@ -1,0 +1,8 @@
+name = "rust_zpl_specs"
+defaultTargets = ["Zpl"]
+
+[[lean_lib]]
+name = "Zpl"
+
+[leanOptions]
+warningAsError = true

@@ -1,0 +1,23 @@
+Rust line coverage
+==================
+
+Measured on 2026-12-30 with Rust 1.100.1 and cargo-tarpaulin 0.39.0
+using the LLVM engine with child processes enabled.
+
+Before (4b2c8bc)     78.46%    3,089 / 3,937 lines
+After               100.00%    3,855 / 3,855 lines
+
+Both runs measured the same 72 Rust source files, including the library,
+CLI and all five tool binaries. The total changed after removing duplicate
+and unreachable logic and simplifying error handling. No project files were
+excluded. These percentages measure line coverage only.
+
+cargo test --locked passed 1,009 tests including doctests, plus one
+Cucumber scenario. No tests failed or were ignored.
+
+Regenerate the current report using the settings in .tarpaulin.toml.
+
+    cargo tarpaulin --locked --out xml --output-dir target/coverage
+
+The generated report is target/coverage/cobertura.xml. The XML, HTML and
+text reports checked into coverage/ are historical snapshots.
